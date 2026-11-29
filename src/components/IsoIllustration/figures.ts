@@ -9,11 +9,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'tutorial-hub-hls'
   | 'tutorial-hub-webrtc-turn'
   | 'blog-release-gate'
+  | 'no-access'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate',
+  'blog-release-gate', 'no-access',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1323,6 +1324,59 @@ function blogReleaseGate(): FigureDrawing {
   ], [-20, 30], 540)
 }
 
+// A lowered barrier in front of a guard booth, with a keycard reader whose
+// light blinks: the Hub "you don't have access to this page" placeholder.
+function noAccess(): FigureDrawing {
+  const grid = range(0, 105, 15).map((at) =>
+    `<line class="iso-grid" x1="${at}" y1="-5" x2="${at}" y2="60"/>`,
+  ).join('') + range(0, 60, 15).map((at) =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="105" y2="${at}"/>`,
+  ).join('')
+
+  const stripes = range(0, 66, 12).map((u) =>
+    `<rect class="iso-no-access-stripe" x="${u + 3}" y="0" width="6" height="3"/>`,
+  ).join('')
+
+  const [haloX, haloY] = P(82, 44, 22)
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid + '<line class="iso-no-access-stop" x1="22" y1="38" x2="100" y2="38"/>'),
+
+    // Guard booth: body, windows on both faces and a door, then the roof.
+    box(8, 0, 0, 24, 16, 30),
+    onPlane(FRONT(8, 16, 30),
+      '<rect class="iso-pane" x="4" y="6" width="16" height="10"/>'
+      + '<line class="iso-no-access-mullion" x1="12" y1="6" x2="12" y2="16"/>'),
+    onPlane(SIDE(32, 16, 30),
+      '<rect class="iso-pane" x="3" y="6" width="10" height="10"/>'
+      + '<rect class="iso-detail" x="4" y="19" width="8" height="11"/>'),
+    box(6, -2, 30, 28, 20, 3),
+
+    // Barrier: the rest at the far end, the housing, then the lowered arm.
+    box(93, 28.5, 0, 3, 3, 15),
+    box(10, 26, 0, 10, 8, 20),
+    onPlane(FRONT(10, 34, 20), '<rect class="iso-detail" x="2" y="4" width="6" height="4"/>'),
+    box(20, 29, 15, 76, 2, 3),
+    onPlane(FRONT(20, 31, 18), stripes),
+
+    `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="18" ry="14"/>`,
+
+    // Keycard reader on a post, on the approach side of the barrier.
+    box(81, 44, 0, 2.5, 2.5, 16),
+    box(79, 42, 16, 6.5, 5, 8),
+    onPlane(FRONT(79, 47, 24),
+      '<rect class="iso-no-access-led iso-lit" x="1.5" y="1.5" width="3.5" height="1.5"/>'
+      + '<rect class="iso-detail" x="1.5" y="4" width="3.5" height="2.5"/>'),
+  ].join('')
+
+  return {
+    viewBox: frame([[6, -2, 33], [34, 18, 33], [0, -5, 0], [105, -5, 0], [105, 60, 0], [0, 60, 0], [96, 31, 18], [85.5, 47, 24]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1340,6 +1394,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'tutorial-hub-hls': tutorialHubHls,
   'tutorial-hub-webrtc-turn': tutorialHubWebrtcTurn,
   'blog-release-gate': blogReleaseGate,
+  'no-access': noAccess,
 }
 
 /**

@@ -275,6 +275,43 @@
   }
 }
 
+/* no-access: a lowered barrier in front of a guard booth; the keycard reader's
+   light blinks, and when the figure glows its halo breathes with it. */
+.iso-figure--no-access .iso-no-access-stop {
+  stroke: var(--iso-line);
+  stroke-width: 1;
+}
+
+.iso-figure--no-access .iso-no-access-stripe {
+  fill: var(--iso-line);
+}
+
+.iso-figure--no-access .iso-no-access-mullion {
+  stroke: var(--iso-color);
+  stroke-width: 1;
+}
+
+.iso-figure--no-access .iso-no-access-led {
+  fill: var(--iso-color);
+  animation: iso-away-blink 2s ease-in-out infinite;
+}
+
+.iso-figure--no-access .iso-halo {
+  opacity: 0.3;
+  animation: iso-no-access-halo 2s ease-in-out infinite;
+}
+
+@keyframes iso-no-access-halo {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 0.1;
+  }
+}
+
 @keyframes iso-away-tick {
   to {
     transform: rotate(360deg);
@@ -1678,6 +1715,10 @@
   }
 
   .iso-figure--away :is(.iso-away-button, .iso-away-hand) {
+    animation: none;
+  }
+
+  .iso-figure--no-access :is(.iso-no-access-led, .iso-halo) {
     animation: none;
   }
 

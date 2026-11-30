@@ -362,6 +362,58 @@
   }
 }
 
+/* subscribe: three plan tiers as steps, a plan card hovering over the top one;
+   the card bobs, and when the figure glows its halo breathes with it. */
+.iso-figure--subscribe .iso-subscribe-dot {
+  fill: none;
+  stroke: var(--iso-detail);
+  stroke-width: 1;
+}
+
+.iso-figure--subscribe .iso-subscribe-dot--on {
+  fill: var(--iso-color);
+  stroke: var(--iso-color);
+}
+
+.iso-figure--subscribe .iso-subscribe-pad {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1;
+}
+
+.iso-figure--subscribe .iso-subscribe-card-face {
+  fill: var(--iso-color);
+}
+
+.iso-figure--subscribe .iso-subscribe-chip {
+  fill: var(--iso-pane);
+}
+
+.iso-figure--subscribe .iso-subscribe-stripe {
+  stroke: var(--iso-pane);
+  stroke-width: 1;
+}
+
+.iso-figure--subscribe .iso-subscribe-card {
+  animation: iso-subscribe-drop 2.8s ease-in-out infinite;
+}
+
+.iso-figure--subscribe .iso-halo {
+  opacity: 0.3;
+  animation: iso-no-access-halo 2.8s ease-in-out infinite;
+}
+
+@keyframes iso-subscribe-drop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 @keyframes iso-away-tick {
   to {
     transform: rotate(360deg);
@@ -1773,6 +1825,10 @@
   }
 
   .iso-figure--lost-camera :is(.iso-lost-camera-ping, .iso-lost-camera-led, .iso-halo) {
+    animation: none;
+  }
+
+  .iso-figure--subscribe :is(.iso-subscribe-card, .iso-halo) {
     animation: none;
   }
 

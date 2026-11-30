@@ -17,7 +17,7 @@ const meta = {
       <Story />
     </div>,
   ],
-  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, and a wide banner per docs tutorial (tutorial-*). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
+  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), a workspace without a subscription (subscribe), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, and a wide banner per docs tutorial (tutorial-*). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
 } satisfies Meta<typeof IsoIllustration>
 
 export default meta
@@ -43,6 +43,13 @@ export const LostCamera: Story = {
   parameters: {
     isoWidth: '280px',
     docs: { description: { story: 'A camera on a pole in a big city, a question mark above it, for the Hub Devices page of a member who has no devices assigned ("No devices available"): its recording light blinks, the search rings around its foot pulse in turn and a few windows are lit.' } },
+  },
+}
+export const Subscribe: Story = {
+  args: { figure: 'subscribe' },
+  parameters: {
+    isoWidth: '220px',
+    docs: { description: { story: 'Three plan tiers as steps with a plan card hovering over the top one, for any "subscribe to a plan" state, such as the Hub Devices page of a workspace without an (active) subscription: each tier carries one more dot, the top tier is lit and the card bobs over it.' } },
   },
 }
 export const ControlTower: Story = { args: { figure: 'control-tower' }, parameters: { isoWidth: '160px' } }

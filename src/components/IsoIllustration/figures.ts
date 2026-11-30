@@ -11,11 +11,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'blog-release-gate'
   | 'no-access'
   | 'lost-camera'
+  | 'subscribe'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access', 'lost-camera',
+  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1448,6 +1449,54 @@ function lostCamera(): FigureDrawing {
   }
 }
 
+// Three plan tiers as steps, the highest at the back with a plan card hovering
+// over it: any "subscribe to a plan" state (the Hub Devices page of a workspace
+// without an active subscription). Each tier carries one more dot; the top
+// tier's dots, outline and card are lit, and the card bobs over the top tier.
+function subscribe(): FigureDrawing {
+  const grid = range(0, 75, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="0" x2="${at}" y2="45"/>`
+  ).join('') + range(0, 45, 15).map(at =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="75" y2="${at}"/>`
+  ).join('')
+
+  // Back to front: the top tier (level 2) first.
+  const tier = (x: number, h: number, level: number) => {
+    const dots = range(0, level, 1).map(k =>
+      `<circle class="iso-subscribe-dot${level === 2 ? ' iso-subscribe-dot--on' : ''}" cx="${8 - level * 2.5 + k * 5}" cy="5" r="1.4"/>`
+    ).join('')
+    return box(x, 14, 0, 16, 16, h) + onPlane(FRONT(x, 30, h), dots)
+  }
+
+  const [haloX, haloY] = P(16, 22, 42)
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid),
+
+    tier(8, 28, 2),
+    onPlane(TOP(8, 14, 28), '<rect class="iso-subscribe-pad" x="2" y="2" width="12" height="12"/>'),
+    tier(30, 18, 1),
+    tier(52, 10, 0),
+
+    `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="22" ry="16"/>`,
+
+    // The plan card over the top tier.
+    '<g class="iso-subscribe-card">'
+    + onPlane(FRONT(9, 22, 48),
+      '<rect class="iso-subscribe-card-face iso-lit" width="14" height="9" rx="1"/>'
+      + '<rect class="iso-subscribe-chip" x="2" y="2" width="3.4" height="2.6"/>'
+      + '<line class="iso-subscribe-stripe" x1="2" y1="6.6" x2="11" y2="6.6"/>')
+    + '</g>',
+  ].join('')
+
+  return {
+    viewBox: frame([[0, 0, 0], [75, 0, 0], [75, 45, 0], [0, 45, 0], [8, 14, 28], [24, 14, 28], [9, 22, 48], [23, 22, 48], [68, 30, 10]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1467,6 +1516,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'blog-release-gate': blogReleaseGate,
   'no-access': noAccess,
   'lost-camera': lostCamera,
+  subscribe,
 }
 
 /**

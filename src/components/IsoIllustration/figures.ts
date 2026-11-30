@@ -10,11 +10,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'tutorial-hub-webrtc-turn'
   | 'blog-release-gate'
   | 'no-access'
+  | 'lost-camera'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access',
+  'blog-release-gate', 'no-access', 'lost-camera',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1377,6 +1378,76 @@ function noAccess(): FigureDrawing {
   }
 }
 
+// A camera on a pole in the plaza of a big city, a question mark above it and
+// search rings around its foot: the Devices page of a member who has no
+// devices assigned ("which camera is mine?").
+function lostCamera(): FigureDrawing {
+  const grid = range(0, 120, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="0" x2="${at}" y2="100"/>`
+  ).join('') + range(0, 100, 15).map(at =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="120" y2="${at}"/>`
+  ).join('')
+
+  // Windows on a face, a few of them lit; the count keeps the pattern stable.
+  let windowIndex = 0
+  const windows = (w: number, h: number) => {
+    let out = ''
+    for (let u = 3; u + 2.5 <= w - 2; u += 6) {
+      for (let v = 5; v + 3.5 <= h - 3; v += 9) {
+        windowIndex++
+        out += (windowIndex * 7) % 13 === 0
+          ? `<rect class="iso-lost-camera-window" x="${u}" y="${v}" width="2.5" height="3.5"/>`
+          : `<rect class="iso-detail" x="${u}" y="${v}" width="2.5" height="3.5"/>`
+      }
+    }
+    return out
+  }
+  const tower = (x: number, y: number, w: number, d: number, h: number) =>
+    box(x, y, 0, w, d, h) + onPlane(FRONT(x, y + d, h), windows(w, h)) + onPlane(SIDE(x + w, y + d, h), windows(d, h))
+
+  const [haloX, haloY] = P(66, 76, 4)
+  const [markX, markY] = P(66, 73, 50)
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid
+      + '<path class="iso-wire iso-wire--dashed" d="M 0 24 H 120 M 24 24 V 100 M 92 24 V 100"/>'
+      + '<circle class="iso-lost-camera-ping" cx="66" cy="76" r="13"/>'
+      + '<circle class="iso-lost-camera-ping iso-lost-camera-ping--far" cx="66" cy="76" r="21"/>'),
+
+    // The city behind and beside the plaza, back to front.
+    tower(0, 0, 20, 18, 54),
+    tower(26, 0, 18, 18, 78),
+    tower(0, 30, 18, 20, 34),
+    tower(50, 0, 22, 16, 44),
+    tower(0, 58, 16, 16, 20),
+    tower(78, 0, 18, 18, 64),
+    tower(102, 0, 18, 16, 36),
+
+    `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="24" ry="16"/>`,
+
+    // The camera on its pole in the plaza: lens, recording light and the
+    // question mark above it.
+    box(64.5, 74.5, 0, 3, 3, 34),
+    box(61, 62, 34, 10, 22, 9),
+    onPlane(FRONT(61, 84, 43),
+      '<circle class="iso-face iso-top" cx="5" cy="4.5" r="3.4"/>'
+      + '<circle class="iso-detail" cx="5" cy="4.5" r="1.8"/>'),
+    onPlane(SIDE(71, 84, 43), `<circle class="iso-lost-camera-led iso-lit" cx="4" cy="3" r="1.1"/>`),
+    `<text class="iso-lost-camera-mark iso-lit" x="${markX}" y="${markY}" font-size="12" text-anchor="middle">?</text>`,
+
+    // The towers in front of the plaza, on the right.
+    tower(102, 30, 18, 20, 46),
+    tower(104, 60, 16, 16, 26),
+  ].join('')
+
+  return {
+    viewBox: frame([[0, 0, 54], [26, 0, 78], [44, 0, 78], [96, 0, 64], [120, 0, 36], [120, 30, 46], [120, 100, 0], [0, 100, 0], [0, 74, 0], [66, 73, 64]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1395,6 +1466,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'tutorial-hub-webrtc-turn': tutorialHubWebrtcTurn,
   'blog-release-gate': blogReleaseGate,
   'no-access': noAccess,
+  'lost-camera': lostCamera,
 }
 
 /**

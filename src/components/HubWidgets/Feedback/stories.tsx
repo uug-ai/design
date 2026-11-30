@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Plus } from 'iconoir-react'
 import { HubButton } from '../controls'
-import { HubBadge, HubBlockStatus, HubInfobox, HubPlaceholder, HubProgress, HubSpinner, HubStatus } from '../feedback'
+import { HubBadge, HubBlockStatus, HubCountBadge, HubInfobox, HubPlaceholder, HubProgress, HubSpinner, HubStatus } from '../feedback'
 import type { HubBadgeTone } from '../feedback'
 
 const meta = {
@@ -37,6 +37,23 @@ export const Badges: Story = {
       </div>
     </div>
   },
+}
+// The sidebar's outlined count chip: a menu entry's count, or "+n" after the
+// one item shown of a list. The small size sits inline in 11px text.
+export const CountBadges: Story = {
+  render: () => <div className="hub-stack">
+    <div className="hub-row">
+      <HubCountBadge>12</HubCountBadge>
+      <HubCountBadge>4/6</HubCountBadge>
+      <HubCountBadge label="1 more role">+1</HubCountBadge>
+      <HubCountBadge active>12</HubCountBadge>
+    </div>
+    <div className="hub-row">
+      <HubCountBadge size="small" label="1 more role">+1</HubCountBadge>
+      <HubCountBadge size="small" label="12 more roles">+12</HubCountBadge>
+      <HubCountBadge size="small" active label="1 more role">+1</HubCountBadge>
+    </div>
+  </div>,
 }
 export const Status: Story = {
   render: () => <div className="hub-row">

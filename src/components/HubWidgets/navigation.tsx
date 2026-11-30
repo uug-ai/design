@@ -2,6 +2,7 @@ import { useId, useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { MoreHoriz, NavArrowDown } from 'iconoir-react'
 import { HubMultiToggle, HubSelect } from './controls'
+import { HubCountBadge } from './feedback'
 import { usePopup } from './usePopup'
 
 export type HubMenuItem = {
@@ -102,4 +103,30 @@ export function HubLanguageSwitcher({ value, onChange, disabled = false }: {
   return <HubSelect label="Language" variant="filter" value={value} onChange={onChange} disabled={disabled} searchable={false}
     options={[{ value: 'en', text: 'English' }, { value: 'nl', text: 'Nederlands' },
       { value: 'fr', text: 'Français' }, { value: 'de', text: 'Deutsch' }, { value: 'ar', text: 'العربية' }]} />
+}
+
+// The user at the foot of the sidebar: their name and, under it, their role.
+// A member with several roles sees the most privileged one (roles[0]) with a
+// "+n" count badge for the others; the role name truncates, the badge stays.
+// Every role is in the line's tooltip.
+export function HubSidebarUser({ name, roles, domain, active = false }: {
+  name: string
+  roles: string[]
+  domain?: string
+  active?: boolean
+}) {
+  const [role, ...others] = roles
+  const initials = name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('')
+  return <a href="#profile" className={`hub-sidebar-user${active ? ' is-active' : ''}`} onClick={event => event.preventDefault()}>
+    <span className="hub-sidebar-user__photo" aria-hidden="true">{initials}</span>
+    <span className="hub-sidebar-user__info">
+      <span className="hub-sidebar-user__name">{name}</span>
+      <small className="hub-sidebar-user__role" title={roles.join(', ')}>
+        {domain && <span className="hub-sidebar-user__domain">{domain}</span>}
+        {role && <span className="hub-sidebar-user__role-name">{role}</span>}
+        {others.length > 0 && <HubCountBadge size="small" active={active}
+          label={`${others.length} more ${others.length === 1 ? 'role' : 'roles'}: ${others.join(', ')}`}>+{others.length}</HubCountBadge>}
+      </small>
+    </span>
+  </a>
 }

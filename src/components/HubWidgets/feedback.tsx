@@ -22,6 +22,21 @@ export function HubBadge({ title, tone = 'neutral', count, total, mobile = false
   </span>
 }
 
+// The sidebar's outlined count chip: a menu entry's count ("Recording 12",
+// "Devices 4/6"), or "+n" after the one item shown of a list. Small sits
+// inline in 11px text, such as the role under the user's name. label is what
+// a screen reader says and the tooltip shows ("1 more role").
+export function HubCountBadge({ children, label, size = 'default', active = false }: {
+  children: ReactNode
+  label?: string
+  size?: 'default' | 'small'
+  active?: boolean
+}) {
+  return <span className={`hub-count-badge${size === 'small' ? ' hub-count-badge--small' : ''}${active ? ' is-active' : ''}`} title={label}>
+    {label ? <><span aria-hidden="true">{children}</span><span className="hub-sr-only">{label}</span></> : children}
+  </span>
+}
+
 export function HubStatus({ children, tone = 'neutral', color }: { children: ReactNode; tone?: HubBadgeTone; color?: string }) {
   return <span className={`hub-status hub-badge--${tone}`}><span aria-hidden="true" style={{ backgroundColor: color }} />{children}</span>
 }

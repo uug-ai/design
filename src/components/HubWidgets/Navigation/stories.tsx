@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NavigationExample } from '../examples'
+import { HubSidebarUser } from '../navigation'
 
 const meta = {
   title: 'Components/Navigation',
@@ -13,3 +14,15 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const BreadcrumbAndLayout: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
+
+// The user at the foot of the sidebar. With several roles the most privileged
+// shows, followed by a "+n" count badge; the tooltip lists every role.
+export const SidebarUser: Story = {
+  render: () => <div className="hub-stack">
+    <HubSidebarUser name="cedricve" roles={['Owner']} />
+    <HubSidebarUser name="cedricve" roles={['Organisation manager', 'Project admin']} />
+    <HubSidebarUser name="cedricve" roles={['Organisation manager', 'Project admin', 'Viewer']} active />
+    <HubSidebarUser name="lars.janssens@example.com" roles={['Security operations coordinator (night shift)', 'Viewer', 'Auditor']} />
+    <HubSidebarUser name="cedricve" domain="acme" roles={['Organisation manager', 'Billing admin']} />
+  </div>,
+}

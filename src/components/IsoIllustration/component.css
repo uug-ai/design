@@ -312,6 +312,56 @@
   }
 }
 
+/* lost-camera: a camera on a pole in a big city's plaza, a question mark above
+   it. Its recording light blinks, the search rings around it pulse in turn, a
+   few windows are lit, and when the figure glows its halo breathes with them. */
+.iso-figure--lost-camera .iso-lost-camera-ping {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.55;
+  animation: iso-lost-camera-ping 2.4s ease-in-out infinite;
+}
+
+.iso-figure--lost-camera .iso-lost-camera-ping--far {
+  opacity: 0.3;
+  animation-delay: 1.2s;
+}
+
+.iso-figure--lost-camera .iso-lost-camera-window {
+  fill: var(--iso-pane);
+  stroke: var(--iso-color);
+  stroke-width: 1;
+}
+
+.iso-figure--lost-camera .iso-lost-camera-led {
+  fill: var(--iso-color);
+  animation: iso-away-blink 2.4s ease-in-out infinite;
+}
+
+.iso-figure--lost-camera .iso-lost-camera-mark {
+  fill: var(--iso-color);
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.iso-figure--lost-camera .iso-halo {
+  opacity: 0.3;
+  animation: iso-no-access-halo 2.4s ease-in-out infinite;
+}
+
+@keyframes iso-lost-camera-ping {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 0.15;
+  }
+}
+
 @keyframes iso-away-tick {
   to {
     transform: rotate(360deg);
@@ -1719,6 +1769,10 @@
   }
 
   .iso-figure--no-access :is(.iso-no-access-led, .iso-halo) {
+    animation: none;
+  }
+
+  .iso-figure--lost-camera :is(.iso-lost-camera-ping, .iso-lost-camera-led, .iso-halo) {
     animation: none;
   }
 

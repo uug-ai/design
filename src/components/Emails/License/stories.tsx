@@ -8,7 +8,7 @@ const meta = {
   tags: ['autodocs'],
   args: example('license'),
   argTypes: { template: { control: false } },
-  parameters: about('The license emails from hub-license: the license itself, with license.txt attached, sent when its pull request is merged; a reminder a month before it expires; and a notice once it has expired. The last two are proposed and not sent yet.', 'license', 'license_expiring', 'license_expired'),
+  parameters: about('The license emails from hub-license: the license itself, with license.yaml (ready for helm upgrade -f) and license.txt attached, sent when its pull request is merged; a reminder a month before it expires; and a notice once it has expired. The last two are proposed and not sent yet.', 'license', 'license_expiring', 'license_expired'),
 } satisfies Meta<typeof Email>
 
 export default meta

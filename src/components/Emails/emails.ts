@@ -33,6 +33,9 @@ export interface EmailContent {
   block?: string
   blockText?: string
   body?: string
+  // A shell command shown in its own box under the body, so it copies in one go.
+  // It wraps between words only, so a flag like --reuse-values never splits.
+  command?: string
   cta?: { label: string; href: string }
   secondary?: { label: string; href: string }
   // The small print under the card; defaults to the notification settings line.
@@ -190,16 +193,17 @@ export const NOTIFICATION_EMAILS: Record<NotificationFigure, EmailContent> = {
 // The license emails from uug-ai/hub-license. Their placeholders are hub-license's
 // string.Template ones ($company, ...), not the notification service's.
 // $expires is the end date, for the reminder a month before it and the notice after it.
-const renewal = 'Reply to this email to renew it; you will receive a new license.txt to put in place of the current one.'
+const renewal = 'Reply to this email to renew it; you will receive a new license.yaml to apply in place of the current one.'
 
 export const LICENSE_EMAILS: Record<LicenseFigure, EmailContent> = {
   license: {
     figure: 'license', category: 'license',
     subject: 'Your Augment Vision license for $company',
     title: 'Your Hub license',
-    intro: 'Your Hub license for $company is ready to use.<br>The key is attached to this email as license.txt.',
+    intro: 'Your Hub license for $company is ready to use.<br>It is attached to this email as license.yaml.',
     rows: [['Devices', '$cameras'], ['Issued', '$issued'], ['Valid', '$validity']],
-    body: `To activate it, paste the contents of license.txt into the ${code('license')} field of your Helm values.yaml and run ${code('helm upgrade')}.`,
+    body: `To activate it, apply license.yaml on top of your current Helm values with the command below. The same key is in license.txt, for the ${code('license')} field of your own values.yaml.`,
+    command: 'helm upgrade hub kerberos/hub -n kerberos-hub --reuse-values -f license.yaml',
     cta: { label: 'Activation guide', href: 'https://learn.uug.ai/docs/hub/license/' },
     footer: 'Keep this key private; it is tied to $company.',
   },
@@ -245,7 +249,10 @@ export function emailHtml(email: EmailContent) {
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:20px;margin-bottom:28px;">\n${email.rows.map((r, i) => row(r, i === email.rows!.length - 1)).join('\n')}\n</table>`
     : ''
   const block = email.block ? `<div style="margin-bottom:28px;">${email.block}</div>` : ''
-  const body = email.body ? `<p style="margin:0 0 28px;font-size:15px;line-height:24px;">${email.body}</p>` : ''
+  const body = email.body ? `<p style="margin:0 0 ${email.command ? 12 : 28}px;font-size:15px;line-height:24px;">${email.body}</p>` : ''
+  const command = email.command
+    ? `<div style="margin:0 0 28px;padding:12px 14px;border:1px solid #ebe8f2;border-radius:8px;background-color:#f7f6fa;font-family:Menlo,Consolas,monospace;font-size:13px;line-height:20px;color:#0b0b12;">${email.command.split(' ').map((word) => `<span style="white-space:nowrap;">${word}</span>`).join(' ')}</div>`
+    : ''
   const secondary = email.secondary
     ? `<td style="padding-left:16px;"><a href="${email.secondary.href}" style="font-size:14px;font-weight:500;color:${accent};text-decoration:none;">${email.secondary.label} &rarr;</a></td>`
     : ''
@@ -281,6 +288,7 @@ export function emailHtml(email: EmailContent) {
 ${rows}
 ${block}
 ${body}
+${command}
 ${cta}
 <p style="margin:0 0 32px;font-size:15px;line-height:24px;color:#626676;">Questions? Just reply to this email.<br>The Augment Vision team</p>
 </td></tr>
@@ -303,6 +311,7 @@ export function emailText(email: EmailContent) {
     email.rows?.map(([label, value]) => `  ${label}: ${plain(value)}`).join('\n'),
     email.blockText ?? (email.block && !email.block.includes('{{thumbnail}}') ? plain(email.block) : undefined),
     email.body && plain(email.body),
+    email.command && `    ${email.command}`,
     email.cta && `${email.cta.label}: ${email.cta.href}`,
     email.secondary && `${email.secondary.label}: ${email.secondary.href}`,
     'Questions? Just reply to this email.\nThe Augment Vision team',

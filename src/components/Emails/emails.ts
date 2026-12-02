@@ -202,7 +202,7 @@ export const LICENSE_EMAILS: Record<LicenseFigure, EmailContent> = {
     title: 'Your Hub license',
     intro: 'Your Hub license for $company is ready to use.<br>It is attached to this email as license.yaml.',
     rows: [['Devices', '$cameras'], ['Issued', '$issued'], ['Valid', '$validity']],
-    body: `To activate it, apply license.yaml on top of your current Helm values with the command below. The same key is in license.txt, for the ${code('license')} field of your own values.yaml.`,
+    body: `To activate it, apply license.yaml on top of your current Helm values with the command below. It sets the ${code('license')} field, so your own values.yaml stays as it is.`,
     command: 'helm upgrade hub kerberos/hub -n kerberos-hub --reuse-values -f license.yaml',
     cta: { label: 'Activation guide', href: 'https://learn.uug.ai/docs/hub/license/' },
     footer: 'Keep this key private; it is tied to $company.',

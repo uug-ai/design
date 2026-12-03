@@ -67,12 +67,14 @@ export function HubKpi({ value, total, unit, footer, change, regress, duration, 
   return <section className={`hub-kpi ${loading ? 'is-loading' : ''} ${overlay ? 'is-overlay' : ''}`} aria-busy={loading || undefined} aria-label={footer}>
     <div className="hub-kpi-title">
       {loading ? <span className="hub-sr-only">Loading {footer}</span> : <div>
-        <div>{mode === 'dwell' || mode === 'occupancy' ? duration : value}<span className="hub-kpi-unit">{total !== undefined ? `/\u2009${total}` : unit}</span></div>
+        <div className="hub-kpi-value">{mode === 'dwell' || mode === 'occupancy' ? duration : value}<span className="hub-kpi-unit">{total !== undefined ? `/\u2009${total}` : unit}</span></div>
         {count !== undefined && <div className="hub-kpi-count">(+{count})</div>}
-        {change !== undefined && <div className={`hub-kpi-change ${change < 0 ? 'is-negative' : ''}`}>
-          {change >= 0 ? '+' : ''}{change}
+        {(change !== undefined || regress !== undefined) && <div className="hub-kpi-changes">
+          {change !== undefined && <div className={`hub-kpi-change ${change < 0 ? 'is-negative' : ''}`}>
+            {change >= 0 ? '+' : ''}{change}
+          </div>}
+          {regress !== undefined && <div className="hub-kpi-change is-negative">-{Math.abs(regress)}</div>}
         </div>}
-        {regress !== undefined && <div className="hub-kpi-change is-negative">-{Math.abs(regress)}</div>}
       </div>}
     </div>
     <div className="hub-kpi-footer">{mode === 'dwell' && <Clock width={18} height={18} aria-hidden="true" />}{footer}</div>

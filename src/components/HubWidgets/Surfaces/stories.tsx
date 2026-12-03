@@ -66,7 +66,15 @@ export const Kpis: Story = {
     <HubKpi value={25} total={25} footer="Cameras online" />
     <HubKpi value={1284} change={24} footer="Recordings today" />
     <HubKpi value={68} unit="%" change={-3} footer="Storage used" />
-    <HubKpi value={0} footer="Loading recordings" loading />
+    <HubKpi value={0} footer="Recordings today" loading />
+  </div>,
+}
+/** An organisation without devices or sites: a total of 0 still shows as "0 / 0", never a lone "0". */
+export const EmptyKpis: Story = {
+  name: 'KPIs (empty organisation)',
+  render: () => <div className="hub-demo-grid">
+    <HubKpi value={0} total={0} footer="Devices online" />
+    <HubKpi value={0} total={0} footer="Sites online" />
   </div>,
 }
 export const AdvancedKpis: Story = {

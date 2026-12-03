@@ -248,10 +248,15 @@
 .hub-widgets .hub-kpi { height: 150px; display: flex; flex-direction: column; text-align: center; border-radius: var(--radius); background: var(--card); box-shadow: var(--hub-card-shadow); }
 .hub-widgets .hub-kpi-title { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--text-muted); box-shadow: 0 1px 1px rgb(0 0 0 / 7%); }
 .hub-widgets .hub-kpi-unit { font-size: 0.65em; color: var(--text-light); margin-inline-start: 0.2em; }
-.hub-widgets .hub-kpi-change { color: var(--success); font-size: 15px; font-weight: 500; margin-top: 3px; }
+/* Tight line boxes, so the figure and its change are centred by their glyphs, not by empty line space. */
+.hub-widgets .hub-kpi-value { line-height: 1; }
+/* Progress and regress side by side, as in the app's KPI (.progress-values). */
+.hub-widgets .hub-kpi-changes { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.hub-widgets .hub-kpi-change { color: var(--success); font-size: 15px; line-height: 1; font-weight: 500; }
 .hub-widgets .hub-kpi-change.is-negative { color: var(--alert); }
 .hub-widgets .hub-kpi-footer { background: var(--card-muted); padding: 12px 24px; font-weight: 500; border-radius: 0 0 var(--radius) var(--radius); }
-.hub-widgets .hub-kpi.is-loading :is(.hub-kpi-title, .hub-kpi-footer) { background: linear-gradient(110deg, var(--card) 8%, var(--bg-muted) 18%, var(--card) 33%); background-size: 200% 100%; animation: hub-shine 1.5s linear infinite; }
+/* Only the figure shimmers while loading; the footer keeps its label and colour. */
+.hub-widgets .hub-kpi.is-loading .hub-kpi-title { background: linear-gradient(110deg, var(--card) 8%, var(--bg-muted) 18%, var(--card) 33%); background-size: 200% 100%; animation: hub-shine 1.5s linear infinite; }
 .hub-widgets .hub-modal { position: fixed; inset: 0; width: min(90vw, 900px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 72px); margin: 12px auto auto; padding: 0; border: 0; border-radius: var(--radius); background: var(--bg-white); color: var(--text); box-shadow: var(--hub-modal-shadow); }
 .hub-widgets .hub-modal[open] { display: flex; flex-direction: column; }
 .hub-widgets .hub-modal::backdrop { background: rgb(0 0 0 / 25%); }

@@ -77,6 +77,14 @@ export const EmptyKpis: Story = {
     <HubKpi value={0} total={0} footer="Sites online" />
   </div>,
 }
+/** The two loading styles side by side: a sweeping highlight (shimmer, the default) and a slow blink (pulse). */
+export const LoadingKpis: Story = {
+  name: 'KPIs (loading styles)',
+  render: () => <div className="hub-demo-grid">
+    <HubKpi value={0} footer="Shimmer (default)" loading />
+    <HubKpi value={0} footer="Pulse" loading loadingStyle="pulse" />
+  </div>,
+}
 export const AdvancedKpis: Story = {
   render: () => <div className="hub-demo-grid">
     <HubKpi value={12} change={8} regress={3} mode="counting" footer="Directional count" />

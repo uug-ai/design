@@ -50,13 +50,15 @@ export function HubBlock({ title, children, footer, headerActions, expandable = 
   </section>
 }
 
-export function HubKpi({ value, total, unit, footer, change, regress, duration, count, mode = 'value', overlay = false, loading = false }: {
+export function HubKpi({ value, total, unit, footer, change, regress, duration, count, mode = 'value', overlay = false, loading = false, loadingStyle = 'shimmer' }: {
   value: number
   total?: number
   unit?: string
   footer: string
   change?: number
   loading?: boolean
+  /** How the figure area shows loading: a sweeping highlight (shimmer, the default) or a slow blink (pulse). */
+  loadingStyle?: 'shimmer' | 'pulse'
   regress?: number
   duration?: string
   count?: number
@@ -64,7 +66,7 @@ export function HubKpi({ value, total, unit, footer, change, regress, duration, 
   overlay?: boolean
 }) {
   if ((mode === 'dwell' || mode === 'occupancy') && !duration) throw new Error('Dwell and occupancy KPIs require a formatted duration')
-  return <section className={`hub-kpi ${loading ? 'is-loading' : ''} ${overlay ? 'is-overlay' : ''}`} aria-busy={loading || undefined} aria-label={footer}>
+  return <section className={`hub-kpi ${loading ? `is-loading is-loading-${loadingStyle}` : ''} ${overlay ? 'is-overlay' : ''}`} aria-busy={loading || undefined} aria-label={footer}>
     <div className="hub-kpi-title">
       {loading ? <span className="hub-sr-only">Loading {footer}</span> : <div>
         <div className="hub-kpi-value">{mode === 'dwell' || mode === 'occupancy' ? duration : value}<span className="hub-kpi-unit">{total !== undefined ? `/\u2009${total}` : unit}</span></div>

@@ -17,7 +17,7 @@ const meta = {
       <Story />
     </div>,
   ],
-  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), a workspace without a subscription (subscribe), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, and a wide banner per docs tutorial (tutorial-*). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
+  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), a workspace without a subscription (subscribe), the setup of a clean install before and after (platform-setup, platform-setup-done), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, and a wide banner per docs tutorial (tutorial-*). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
 } satisfies Meta<typeof IsoIllustration>
 
 export default meta
@@ -50,6 +50,20 @@ export const Subscribe: Story = {
   parameters: {
     isoWidth: '220px',
     docs: { description: { story: 'Three plan tiers as steps with a plan card hovering over the top one, for any "subscribe to a plan" state, such as the Hub Devices page of a workspace without an (active) subscription: each tier carries one more dot, the top tier is lit and the card bobs over it.' } },
+  },
+}
+export const PlatformSetup: Story = {
+  args: { figure: 'platform-setup' },
+  parameters: {
+    isoWidth: '200px',
+    docs: { description: { story: 'The setup of a clean install (Hub `/setup`): one person on a lit path walking up to the open gate of a park, ready for its first visitor. Only the gate\'s sign and the person\'s badge are lit.' } },
+  },
+}
+export const PlatformSetupDone: Story = {
+  args: { figure: 'platform-setup-done' },
+  parameters: {
+    isoWidth: '200px',
+    docs: { description: { story: 'The platform is set up: the person has walked through the gate and stands inside, under some confetti. Same frame as platform-setup, so only the person moves.' } },
   },
 }
 export const ControlTower: Story = { args: { figure: 'control-tower' }, parameters: { isoWidth: '160px' } }

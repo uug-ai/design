@@ -12,11 +12,13 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'no-access'
   | 'lost-camera'
   | 'subscribe'
+  | 'platform-setup'
+  | 'platform-setup-done'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe',
+  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1497,6 +1499,77 @@ function subscribe(): FigureDrawing {
   }
 }
 
+// The setup of a clean install (the Hub platform setup wizard): one person on
+// a lit path walking up to the open gate of a park that is ready for its first
+// visitor (platform-setup); once the platform is set up they have walked
+// through it and stand inside under some confetti (platform-setup-done). Only
+// the gate's sign, the person's badge and some confetti are lit.
+function platformSetup(entered: boolean): FigureDrawing {
+  const grid = range(25, 95, 14).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="20" x2="${at}" y2="90"/>`
+  ).join('') + range(20, 90, 14).map(at =>
+    `<line class="iso-grid" x1="25" y1="${at}" x2="95" y2="${at}"/>`
+  ).join('')
+
+  // Bars on an open gate leaf.
+  const bars = range(0, 4, 1).map(k => `<line class="iso-detail" x1="${2 + k * 2.6}" y1="2" x2="${2 + k * 2.6}" y2="22"/>`).join('')
+    + '<line class="iso-detail" x1="1" y1="3" x2="12" y2="3"/>'
+
+  const [signX, signY] = P(60, 47, 44)
+  // The first visitor: on the path in front of the gate, or through it.
+  const [px, py] = entered ? [55, 38] : [60.2, 70]
+  const [badgeX, badgeY] = P(px, py + 3.8, 14.5)
+  const visitor = box(px - 2.5, py - 1, 0, 2, 2, 8)
+    + box(px + 0.5, py - 1, 0, 2, 2, 8)
+    + cylinder(px, py, 8, 3.8, 10)
+    + sphere(px, py, 22.4, 3.1, 'iso-face iso-top')
+    + `<circle class="iso-led iso-lit" cx="${badgeX}" cy="${badgeY}" r="1.1"/>`
+
+  // Confetti over the gate once the visitor is in: flat strips and dots in
+  // screen space, a few lit, the rest paper and pale accent.
+  const PIECES: [number, number, number, number][] = [
+    [-44, -6, 30, 0], [-30, -16, -20, 1], [-18, -2, 55, 2], [-38, 14, -40, 1], [-8, -20, 10, 0],
+    [6, -12, -35, 2], [22, -22, 25, 1], [38, -10, -15, 0], [52, -18, 40, 2], [56, 4, -30, 1],
+    [44, 18, 15, 0], [-50, 26, 20, 2], [30, 4, 70, 3], [-24, 22, 0, 3], [12, -26, 0, 3], [62, 24, 0, 3],
+  ]
+  const confetti = PIECES.map(([x, y, angle, kind]) => kind === 3
+    ? `<circle class="iso-led iso-lit" cx="${x}" cy="${y}" r="1"/>`
+    : `<rect class="${['iso-led iso-lit', 'iso-pane', 'iso-face iso-top'][kind]}" x="-1.6" y="-0.7" width="3.2" height="1.4" transform="translate(${x} ${y}) rotate(${angle})"/>`,
+  ).join('')
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid
+      + '<rect class="iso-pane" x="51" y="20" width="18" height="70"/>'),
+
+    // The gate leaves stand open, swung back into the park.
+    box(48, 29, 0, 1, 13, 24),
+    onPlane(SIDE(49, 42, 24), bars),
+    box(71, 29, 0, 1, 13, 24),
+    onPlane(SIDE(72, 42, 24), bars),
+
+    entered ? visitor : '',
+
+    `<ellipse class="iso-halo" cx="${signX}" cy="${signY}" rx="24" ry="10"/>`,
+
+    // The arch: two pillars with round caps and the crossbeam with its sign.
+    box(40, 40, 0, 8, 8, 52),
+    box(72, 40, 0, 8, 8, 52),
+    box(38, 41, 40, 44, 6, 8),
+    onPlane(FRONT(38, 47, 48), '<rect class="iso-window iso-lit" x="10" y="2" width="24" height="4" rx="1"/>'),
+    sphere(44, 44, 55, 2.8, 'iso-face iso-top'),
+    sphere(76, 44, 55, 2.8, 'iso-face iso-top'),
+
+    entered ? confetti : visitor,
+  ].join('')
+
+  return {
+    viewBox: frame([[25, 20, 0], [95, 20, 0], [95, 90, 0], [25, 90, 0], [40, 40, 58], [80, 48, 58], [60.2, 70, 25.5], [55, 38, 25.5]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1517,6 +1590,8 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'no-access': noAccess,
   'lost-camera': lostCamera,
   subscribe,
+  'platform-setup': () => platformSetup(false),
+  'platform-setup-done': () => platformSetup(true),
 }
 
 /**

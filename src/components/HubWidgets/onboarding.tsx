@@ -4,12 +4,12 @@ import { Building, Check, CreditCard, Folder, Group, Home, Mail, Plus, Trash, Us
 import IsoIllustration from '../IsoIllustration'
 import { HubButton, HubInput, HubSelect, HubTextarea, HubToggle } from './controls'
 import type { HubOption } from './controls'
-import { ONBOARDING_ROLES, emptyOnboardingData } from './onboarding-data'
-import type { HubOnboardingContact, HubOnboardingData, HubOnboardingInvitation, HubOnboardingInvite, HubOnboardingStep, HubOnboardingTask } from './onboarding-data'
+import { ONBOARDING_ROLES, emptyOnboardingData, emptyPlatformAccount } from './onboarding-data'
+import type { HubOnboardingContact, HubOnboardingData, HubOnboardingInvitation, HubOnboardingInvite, HubOnboardingStep, HubOnboardingTask, HubPlatformAccount } from './onboarding-data'
 import { HubInfobox } from './feedback'
 import './onboarding.css'
 
-export type { HubOnboardingStep, HubOnboardingData, HubOnboardingInvitation, HubOnboardingTask } from './onboarding-data'
+export type { HubOnboardingStep, HubOnboardingData, HubOnboardingInvitation, HubOnboardingTask, HubPlatformAccount } from './onboarding-data'
 
 /**
  * The first sign-in of an account without an organisation (hub-api
@@ -23,12 +23,26 @@ export type { HubOnboardingStep, HubOnboardingData, HubOnboardingInvitation, Hub
  * the organisation's name, description, company details, regional settings,
  * financial and technical contacts and billing address; invitations with one
  * built-in role assignment; the project's name and description.
+ *
+ * variant="platform" is the setup of a clean install (hub-api
+ * PLATFORM_ONBOARDING_ENABLED, /setup): nobody is signed in yet, so the first
+ * step creates the account (with the setup token when the install asks for
+ * one), there is no team step, and one request creates the account, the
+ * organisation with its project and the subscription the install names.
  */
 const WIZARD: { step: HubOnboardingStep; label: string; icon: ReactNode; optional?: boolean }[] = [
   { step: 'profile', label: 'Your profile', icon: <User />, optional: true },
   { step: 'organisation', label: 'Organisation', icon: <Building /> },
   { step: 'billing', label: 'Billing & contacts', icon: <CreditCard />, optional: true },
   { step: 'team', label: 'Invite your team', icon: <Group />, optional: true },
+  { step: 'project', label: 'First project', icon: <Folder /> },
+  { step: 'review', label: 'Review', icon: <Check /> },
+]
+
+const PLATFORM_WIZARD: typeof WIZARD = [
+  { step: 'account', label: 'Your account', icon: <User /> },
+  { step: 'organisation', label: 'Organisation', icon: <Building /> },
+  { step: 'billing', label: 'Billing & contacts', icon: <CreditCard />, optional: true },
   { step: 'project', label: 'First project', icon: <Folder /> },
   { step: 'review', label: 'Review', icon: <Check /> },
 ]
@@ -58,10 +72,12 @@ const PROJECT_SLUG = 'project-1'
 
 /** Hub onboarding: welcome, wizard and creation for an account without an organisation. */
 export function HubOnboarding({
-  account, invitations = [], step: initialStep = 'welcome', data: initialData, errors: initialErrors = {},
+  account: signedIn, invitations = [], step: initialStep = 'welcome', data: initialData, errors: initialErrors = {},
   tasks, canCreate = true, onFinish, onSignOut, brand = 'Hub',
+  variant = 'organisation', platformAccount, setupTokenRequired = false, plan = 'enterprise',
 }: {
-  account: { username: string; email: string }
+  /** The signed-in account; the platform variant has none until its account step. */
+  account?: { username: string; email: string }
   /** Open invitations to the account's own address (GET /onboarding). */
   invitations?: HubOnboardingInvitation[]
   step?: HubOnboardingStep
@@ -75,7 +91,17 @@ export function HubOnboarding({
   onFinish?: (data: HubOnboardingData) => void
   onSignOut?: () => void
   brand?: string
+  /** organisation: an account without an organisation (/onboarding); platform: a clean install (/setup). */
+  variant?: 'organisation' | 'platform'
+  /** Platform: the first account's fields. */
+  platformAccount?: HubPlatformAccount
+  /** Platform: the install asks for its setup token (platformOnboarding.setupToken). */
+  setupTokenRequired?: boolean
+  /** Platform: the plan the first organisation gets (platformOnboarding.subscription). */
+  plan?: string
 }) {
+  const platform = variant === 'platform'
+  const [first, setFirst] = useState<HubPlatformAccount>(platformAccount ?? emptyPlatformAccount())
   const [step, setStep] = useState<HubOnboardingStep>(initialStep)
   const [data, setData] = useState<HubOnboardingData>(initialData ?? emptyOnboardingData())
   const [errors, setErrors] = useState<Record<string, string>>(initialErrors)
@@ -84,16 +110,24 @@ export function HubOnboarding({
   const set = <K extends keyof HubOnboardingData>(section: K, patch: Partial<HubOnboardingData[K]>) =>
     setData(current => ({ ...current, [section]: { ...(current[section] as object), ...patch } }))
   const field = (path: string) => errors[path]
+  const account = platform ? { username: first.username, email: first.email } : signedIn ?? { username: '', email: '' }
 
   const personal = data.organisation.kind === 'personal'
   // Personal use has no company and no one else to bill: no billing step.
-  const steps = WIZARD.filter(entry => !(personal && entry.step === 'billing'))
+  const steps = (platform ? PLATFORM_WIZARD : WIZARD).filter(entry => !(personal && entry.step === 'billing'))
   const index = steps.findIndex(entry => entry.step === step)
   const go = (next: HubOnboardingStep) => { setErrors({}); setStep(next) }
   const back = () => go(index > 0 ? steps[index - 1].step : 'welcome')
 
   const validate = (): Record<string, string> => {
     const found: Record<string, string> = {}
+    if (step === 'account' || (platform && step === 'review')) {
+      if (setupTokenRequired && !first.setupToken.trim()) found['account.setupToken'] = 'Enter the setup token.'
+      if (first.username.trim().length < 5 || /[\s@]/.test(first.username.trim())) found['account.username'] = 'Use 5 to 100 characters, without spaces or @.'
+      if (!emailLike(first.email)) found['account.email'] = 'Enter an email address, like name@company.com.'
+      if (first.password.length < 8 || first.password.length > 72) found['account.password'] = 'Use 8 to 72 characters.'
+      else if (first.password !== first.passwordConfirm) found['account.passwordConfirm'] = "The passwords don't match."
+    }
     if (step === 'organisation' && !data.organisation.name.trim()) found['organisation.name'] = 'Give your organisation a name.'
     if (step === 'organisation' && data.organisation.name.length > 100) found['organisation.name'] = 'Use at most 100 characters.'
     if (step === 'billing' && !data.billing.financialIsMe && data.billing.financial.email && !emailLike(data.billing.financial.email)) {
@@ -113,11 +147,20 @@ export function HubOnboarding({
     event?.preventDefault()
     const found = validate()
     setErrors(found)
-    if (Object.keys(found).length) return
+    if (Object.keys(found).length) {
+      if (step === 'review' && Object.keys(found).some(path => path.startsWith('account.'))) setStep('account')
+      return
+    }
     if (step === 'review') { onFinish?.(data); setStep('creating'); return }
     go(steps[index + 1].step)
   }
 
+  if (platform && step === 'welcome') {
+    return <PlatformWelcome onStart={() => go('account')} />
+  }
+  if (platform && (step === 'creating' || step === 'done')) {
+    return <PlatformCreating username={first.username} tasks={tasks ?? platformTasks(data, first.username, plan, step === 'done')} />
+  }
   if (step === 'welcome' || joined) {
     return <Welcome account={account} invitations={invitations} canCreate={canCreate} joined={joined}
       onJoin={setJoined} onCreate={() => go('profile')} onSignOut={onSignOut} brand={brand} />
@@ -131,7 +174,7 @@ export function HubOnboarding({
     <div className="hub-onboarding">
       <main className="hub-onboarding-card hub-onboarding-card--wizard">
         <aside className="hub-onboarding-rail" aria-label="Set-up steps">
-          <p className="hub-onboarding-brand">Set up {brand}</p>
+          <p className="hub-onboarding-brand">{platform ? 'Set up the platform' : `Set up ${brand}`}</p>
           <ol className="hub-onboarding-steps">
             {steps.map((entry, i) => (
               <li key={entry.step} className={`hub-onboarding-step ${i < index ? 'is-done' : ''} ${i === index ? 'is-current' : ''}`}
@@ -145,7 +188,7 @@ export function HubOnboarding({
               </li>
             ))}
           </ol>
-          <p className="hub-onboarding-account">Signed in as <strong>{account.email}</strong></p>
+          {!platform && <p className="hub-onboarding-account">Signed in as <strong>{account.email}</strong></p>}
         </aside>
 
         <form className="hub-onboarding-panel" onSubmit={next} noValidate>
@@ -154,11 +197,38 @@ export function HubOnboarding({
             <span className="hub-onboarding-progress-bar"><span style={{ width: `${((index + 1) / steps.length) * 100}%` }} /></span>
           </div>
           <header className="hub-onboarding-head">
-            <h1>{step === 'organisation' && personal ? 'Create your personal organisation' : TITLES[current.step].title}</h1>
-            <p>{step === 'organisation' && personal ? 'A personal organisation holds your own projects and subscription, without company details. You become its owner and can invite others later.' : TITLES[current.step].text}</p>
+            <h1>{step === 'organisation' && personal ? 'Create your personal organisation' : platform && step === 'review' ? 'Ready to set up' : TITLES[current.step].title}</h1>
+            <p>{step === 'organisation' && personal ? 'A personal organisation holds your own projects and subscription, without company details. You become its owner and can invite others later.'
+              : platform && step === 'review' ? 'Check the details. You can change everything except the username later.' : TITLES[current.step].text}</p>
           </header>
 
           <div className="hub-onboarding-body">
+            {step === 'account' && <>
+              {setupTokenRequired && <Section title="Setup token" note="This platform asks for the setup token it was installed with. Whoever installed it can find the token in the deployment settings.">
+                <HubInput label="Setup token" type="password" autoComplete="off" required value={first.setupToken} error={field('account.setupToken')}
+                  onChange={e => setFirst(a => ({ ...a, setupToken: e.target.value }))} />
+              </Section>}
+              <div className="hub-onboarding-grid">
+                <HubInput label="First name" autoComplete="given-name" value={data.profile.firstName}
+                  onChange={e => set('profile', { firstName: e.target.value })} />
+                <HubInput label="Last name" autoComplete="family-name" value={data.profile.lastName}
+                  onChange={e => set('profile', { lastName: e.target.value })} />
+                <HubInput label="Username" autoComplete="username" required maxLength={100} value={first.username} error={field('account.username')}
+                  onChange={e => setFirst(a => ({ ...a, username: e.target.value }))} />
+                <HubInput label="Email" type="email" autoComplete="email" required value={first.email} error={field('account.email')}
+                  onChange={e => setFirst(a => ({ ...a, email: e.target.value }))} />
+                <HubInput label="Password" type="password" autoComplete="new-password" required maxLength={72} value={first.password} error={field('account.password')}
+                  onChange={e => setFirst(a => ({ ...a, password: e.target.value }))} />
+                <HubInput label="Repeat password" type="password" autoComplete="new-password" required maxLength={72} value={first.passwordConfirm} error={field('account.passwordConfirm')}
+                  onChange={e => setFirst(a => ({ ...a, passwordConfirm: e.target.value }))} />
+                <HubSelect label="Time zone" options={TIMEZONES} value={data.profile.timezone}
+                  onChange={timezone => set('profile', { timezone })} />
+                <HubSelect label="Language" options={LANGUAGES} value={data.profile.language}
+                  onChange={language => set('profile', { language })} />
+              </div>
+              <p className="hub-onboarding-hint">This account can change everything on the platform: use a strong password.</p>
+            </>}
+
             {step === 'profile' && <>
               <div className="hub-onboarding-grid">
                 <HubInput label="First name" autoComplete="given-name" value={data.profile.firstName} autoFocus
@@ -286,14 +356,14 @@ export function HubOnboarding({
                 onChange={e => set('project', { description: e.target.value })} />
             </>}
 
-            {step === 'review' && <Review data={data} account={account} onEdit={go} errors={errors} />}
+            {step === 'review' && <Review data={data} account={account} onEdit={go} errors={errors} platform={platform} />}
           </div>
 
           <footer className="hub-onboarding-actions">
             <HubButton variant="outlined" onClick={back}>Back</HubButton>
             <span className="hub-onboarding-actions-gap" />
             {current.optional && <HubButton variant="borderless" onClick={() => go(steps[index + 1].step)}>Skip for now</HubButton>}
-            <HubButton type="submit">{step === 'review' ? `Create ${data.organisation.name || 'organisation'}` : 'Continue'}</HubButton>
+            <HubButton type="submit">{step === 'review' ? (platform ? 'Set up the platform' : `Create ${data.organisation.name || 'organisation'}`) : 'Continue'}</HubButton>
           </footer>
         </form>
       </main>
@@ -308,6 +378,7 @@ const KINDS: { value: 'business' | 'personal'; title: string; text: string; icon
 
 const TITLES: Record<HubOnboardingStep, { title: string; text: string }> = {
   welcome: { title: '', text: '' },
+  account: { title: 'Create the first account', text: 'You sign in with this account and become the owner of the organisation.' },
   profile: { title: 'Tell us about you', text: 'How your name shows to the people you work with. Everything here is optional.' },
   organisation: { title: 'Create your organisation', text: 'Your organisation holds your projects, members and subscription. You become its owner.' },
   billing: { title: 'Billing and contacts', text: 'Who we contact about invoices and the service. You can fill this in later.' },
@@ -342,14 +413,18 @@ function ContactFields({ value, prefix, errors, onChange }: {
   )
 }
 
-function Review({ data, account, onEdit, errors }: {
-  data: HubOnboardingData; account: { email: string }; onEdit: (step: HubOnboardingStep) => void; errors: Record<string, string>
+function Review({ data, account, onEdit, errors, platform = false }: {
+  data: HubOnboardingData; account: { username?: string; email: string }; onEdit: (step: HubOnboardingStep) => void; errors: Record<string, string>
+  platform?: boolean
 }) {
   const name = [data.profile.firstName, data.profile.lastName].filter(Boolean).join(' ')
   const invites = filled(data.invites)
   const contact = (isMe: boolean, contact: HubOnboardingContact) => isMe ? `You (${account.email})` : [contact.name, contact.email].filter(Boolean).join(', ') || 'Not set'
   const personal = data.organisation.kind === 'personal'
-  const rows: { step: HubOnboardingStep; title: string; lines: string[] }[] = [
+  type Row = { step: HubOnboardingStep; title: string; lines: string[]; fixed?: boolean }
+  const all: Row[] = [
+    { step: 'account', title: 'Your account', lines: [`${account.username} · ${account.email}`, name || 'No name yet',
+      `${data.profile.timezone} · ${LANGUAGES.find(l => l.value === data.profile.language)?.text}`] },
     { step: 'profile', title: 'Your profile', lines: [name || 'No name yet', `${data.profile.timezone} · ${LANGUAGES.find(l => l.value === data.profile.language)?.text}`] },
     { step: 'organisation', title: 'Organisation', lines: [data.organisation.name,
       personal ? 'Personal organisation' : [data.organisation.legalName, data.organisation.vatNumber].filter(Boolean).join(' · ') || 'No company details',
@@ -359,7 +434,9 @@ function Review({ data, account, onEdit, errors }: {
       [data.billing.address.street, data.billing.address.streetNumber, data.billing.address.postalCode, data.billing.address.city].filter(Boolean).join(' ') || 'No billing address yet'] },
     { step: 'team', title: 'Invitations', lines: invites.length ? invites.map(invite => `${invite.email} · ${roleText(invite.role)}`) : ['Nobody yet'] },
     { step: 'project', title: 'First project', lines: [`${data.project.name} (${PROJECT_SLUG})`, data.project.description || 'No description'] },
+    { step: 'done', title: 'Subscription', lines: ['The plan this platform was installed with'], fixed: true },
   ]
+  const rows = all.filter(row => platform ? !['profile', 'team'].includes(row.step) : !['account', 'done'].includes(row.step))
   return <>
     {errors.create && <HubInfobox tone="error">{errors.create}</HubInfobox>}
     <dl className="hub-onboarding-review">
@@ -367,7 +444,7 @@ function Review({ data, account, onEdit, errors }: {
         <div key={row.step} className="hub-onboarding-review-row">
           <dt>{row.title}</dt>
           <dd>{row.lines.map((line, i) => <span key={i}>{line}</span>)}</dd>
-          <HubButton variant="borderless" onClick={() => onEdit(row.step)} aria-label={`Edit ${row.title}`}>Edit</HubButton>
+          {row.fixed ? <span /> : <HubButton variant="borderless" onClick={() => onEdit(row.step)} aria-label={`Edit ${row.title}`}>Edit</HubButton>}
         </div>
       ))}
     </dl>
@@ -474,6 +551,76 @@ function Welcome({ account, invitations, canCreate, joined, onJoin, onCreate, on
           <span>Signed in as {account.email}</span>
           <button type="button" className="hub-onboarding-link" onClick={onSignOut}>Sign out</button>
         </footer>
+      </main>
+    </div>
+  )
+}
+
+function platformTasks(data: HubOnboardingData, username: string, plan: string, done: boolean): HubOnboardingTask[] {
+  return [
+    { label: `Creating ${username || 'your account'} and ${data.organisation.name || 'your organisation'}`, state: done ? 'done' : 'running' },
+    { label: `Saving the organisation details and ${data.project.name}`, state: done ? 'done' : 'pending' },
+    { label: `Giving the organisation the ${plan} plan`, state: done ? 'done' : 'pending' },
+  ]
+}
+
+/** Platform setup: a clean install has no account yet. */
+function PlatformWelcome({ onStart }: { onStart: () => void }) {
+  const items: { icon: ReactNode; title: string; text: string }[] = [
+    { icon: <User />, title: 'Your account', text: 'The first account. It owns the organisation and can manage everything.' },
+    { icon: <Building />, title: 'Organisation and first project', text: 'Where your cameras, recordings and members live.' },
+    { icon: <CreditCard />, title: 'Subscription', text: 'The organisation gets the plan this platform was installed with.' },
+  ]
+  return (
+    <div className="hub-onboarding">
+      <main className="hub-onboarding-card hub-onboarding-card--narrow">
+        <div className="hub-onboarding-figure"><IsoIllustration figure="platform-setup" /></div>
+        <div className="hub-onboarding-center">
+          <h1>Welcome to your new platform</h1>
+          <p>Nobody has an account here yet. Set up the platform: create the first account, its organisation and its subscription. It takes a few minutes.</p>
+          <ul className="hub-onboarding-choices" aria-label="What the setup creates">
+            {items.map(item => (
+              <li key={item.title} className="hub-onboarding-choice">
+                <span className="hub-onboarding-choice-icon" aria-hidden="true">{item.icon}</span>
+                <span className="hub-onboarding-choice-text"><strong>{item.title}</strong><small>{item.text}</small></span>
+              </li>
+            ))}
+          </ul>
+          <HubButton className="hub-onboarding-cta" onClick={onStart}>Start setup</HubButton>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+/** Platform setup: the one request that creates everything, then signing in. Done, the visitor is through the gate. */
+function PlatformCreating({ username, tasks }: { username: string; tasks: HubOnboardingTask[] }) {
+  const done = tasks.every(task => task.state === 'done' || task.state === 'failed')
+  const failed = tasks.filter(task => task.state === 'failed')
+  return (
+    <div className="hub-onboarding">
+      <main className="hub-onboarding-card hub-onboarding-card--narrow">
+        <div className="hub-onboarding-figure"><IsoIllustration figure={done ? 'platform-setup-done' : 'platform-setup'} /></div>
+        <div className="hub-onboarding-center" aria-live="polite" aria-busy={!done || undefined}>
+          <h1>{done ? 'Your platform is ready' : 'Setting up the platform'}</h1>
+          <p>{done ? `Sign in as ${username || 'your new account'} to connect your first camera.` : 'This takes a few seconds. Keep this page open.'}</p>
+          <ul className="hub-onboarding-tasks">
+            {tasks.map(task => (
+              <li key={task.label} className={`hub-onboarding-task is-${task.state}`}>
+                <span className="hub-onboarding-task-icon" aria-hidden="true">
+                  {task.state === 'done' ? <Check /> : task.state === 'failed' ? <WarningCircle /> : task.state === 'running' ? <span className="hub-onboarding-spinner" /> : null}
+                </span>
+                <span>{task.label}{task.note && <small>{task.note}</small>}</span>
+                <span className="hub-sr-only">{task.state}</span>
+              </li>
+            ))}
+          </ul>
+          {done && failed.length > 0 && <HubInfobox tone="warning">
+            The account and organisation are ready, but not everything finished. You can do the rest later.
+          </HubInfobox>}
+          {done && <HubButton className="hub-onboarding-cta">Sign in</HubButton>}
+          {done && <a className="hub-onboarding-link" href="#login">Go to the sign-in page</a>}
+        </div>
       </main>
     </div>
   )

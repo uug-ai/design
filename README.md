@@ -168,6 +168,40 @@ Storybook runs on [http://localhost:6006](http://localhost:6006) and exposes the
 production Hub widget library in `src/components/HubWidgets` and the customer
 emails in `src/components/Emails`.
 
+### Agent registry
+
+The library is also published as a [shadcn registry](https://ui.shadcn.com/docs/registry)
+for coding agents, at `/r/` next to Storybook:
+
+| Path | What it is |
+| --- | --- |
+| `/r/<item>.json` | Registry item: source, CSS, npm and registry dependencies |
+| `/r/<item>.md` | The same item for reading: props, types, tokens, story descriptions and links |
+| `/r/registry.json` | Index of every item |
+| `/llms.txt` | Index of the `.md` pages |
+
+Items: the Hub theme and helpers, the component groups (`hub-controls`,
+`hub-feedback`, `hub-surfaces`, …), `iso-illustration`, the areas
+(`area-activation`, `area-onboarding`) and one `email-<name>` per customer email
+with its generated HTML and text templates.
+
+- **React projects** install items, with their dependencies:
+  `npx shadcn@latest add https://design.uug.ai/r/hub-controls.json`. With
+  `"registries": { "@uug": "https://design.uug.ai/r/{name}.json" }` in
+  `components.json`, `npx shadcn@latest add @uug/hub-controls` and
+  `npx shadcn@latest search @uug` work, and so does the shadcn MCP server.
+- **Other stacks** (the Angular Hub frontend, the mail services) read an item's
+  `.md` page and the source in its JSON as the spec.
+
+`scripts/build-registry.mjs` writes it to `public/r/` (gitignored) before
+`npm run dev` and `npm run build`; run it alone with `npm run build:registry`.
+Groups of files become items in `CODE_ITEMS`, which also names the Storybook
+stories that document each item; dependencies come from the imports, and the
+build fails when a file imports one that no item ships. `npm run test:registry`
+checks that every item installs with its relative imports resolved, and, after
+`npm run build:all`, that every Storybook link exists. Set `REGISTRY_BASE_URL`
+to serve it from another origin, e.g. to try installs against a local server.
+
 ### Draw building blocks
 
 The **Draw** navigation item and `/draw` page introduce our architecture-design

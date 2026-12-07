@@ -33,3 +33,6 @@ public/ui/
 public/brand/uug-favicon-set.zip
 test-results/
 playwright-report/
+# Built by scripts/build-registry.mjs
+public/r/
+public/llms.txt

@@ -44,6 +44,10 @@ export const SAMPLES: Record<EmailFigure, Record<string, string>> = {
       { title: 'Other cameras · Back online · 1 camera', cameras: [['Warehouse', 'online']] },
     ]),
   },
+  recording: {
+    user, text: 'Entrance is online, but hasn\'t uploaded a recording for 2 hours.', link: `${app}/devices`,
+    ...deviceSections([{ title: 'Site Bijlokehof · No recordings · 1 camera', cameras: [['Entrance', 'online, no recording for 2 hours']] }]),
+  },
   limit_50: { user, dataUsage: '25', link: `${app}/subscription` },
   limit_75: { user, dataUsage: '37.5', link: `${app}/subscription` },
   disable: { user, dataUsage: '50', text: 'Your account uploaded 50 GB of recordings today.', link: `${app}/subscription` },

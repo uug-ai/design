@@ -55,6 +55,7 @@
     "vault": "Explaining Vault: Agents uploading recordings into the storage bucket each account uses.",
     "factory": "Explaining Factory: an Agent per camera, built and deployed to a cluster node.",
     "ecosystem": "The whole platform at a glance; each product zone can be a link.",
+    "agent-link": "Explaining the Agent: any camera works with an Agent on any machine (Raspberry Pi, mini PC, laptop, server), animated.",
     "tutorial-agent-install": "Docs tutorial banner: installing an Agent.",
     "tutorial-agent-camera": "Docs tutorial banner: connecting a camera to an Agent.",
     "tutorial-hub-workflow-stage": "Docs tutorial banner: a Hub workflow stage.",

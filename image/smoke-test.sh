@@ -33,6 +33,15 @@ curl --fail --silent --show-error "$origin/storybook/" > smoke-storybook.html
 curl --fail --silent --show-error "$origin/storybook/iframe.html" > smoke-iframe.html
 curl --fail --silent --show-error "$origin/storybook/index.json" > smoke-stories.json
 node -e 'const fs = require("node:fs"); const data = JSON.parse(fs.readFileSync("smoke-stories.json")); if (!Object.keys(data.entries).length) process.exit(1)'
+# Agent catalog: Markdown and JSON with their types, and a 404 (not the
+# app's index.html) for a page that does not exist.
+test "$(curl --silent --output /dev/null --write-out '%{content_type}' "$origin/catalog/index.md")" = "text/markdown; charset=utf-8"
+test "$(curl --silent --output /dev/null --write-out '%{content_type}' "$origin/catalog/HubButton.md")" = "text/markdown; charset=utf-8"
+curl --fail --silent --show-error "$origin/catalog/catalog.json" > smoke-catalog.json
+node -e 'const fs = require("node:fs"); const data = JSON.parse(fs.readFileSync("smoke-catalog.json")); if (!data.some(e => e.name === "HubButton")) process.exit(1)'
+curl --fail --silent --show-error "$origin/catalog/emails/welcome.html" | grep -q '<table'
+curl --fail --silent --show-error "$origin/llms.txt" | grep -q '/catalog/HubButton.md'
+test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$origin/catalog/NoSuchElement.md")" = 404
 for path in /favicon.ico /favicon-32x32.png /site.webmanifest /worldmap.svg /brand/uug-favicon-set.zip; do
   curl --fail --silent --show-error "$origin$path" > /dev/null
 done

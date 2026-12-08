@@ -10,7 +10,7 @@ COPY public/ ./public/
 COPY src/ ./src/
 RUN mkdir .image-test && TMPDIR=/app/.image-test npm run test:favicons && npm run build:all && \
     node scripts/image-inventory.mjs && \
-    node --test scripts/test-image.mjs && \
+    node --test scripts/test-image.mjs scripts/test-catalog.mjs && \
     find dist -type d -exec chmod 0555 {} + && \
     find dist -type f -exec chmod 0444 {} +
 
@@ -27,7 +27,8 @@ FROM launcher AS test
 COPY --from=builder /app/dist /dist
 RUN go test ./... && test -s /dist/index.html && \
     test -s /dist/storybook/index.html && \
-    test -s /dist/storybook/iframe.html && test -s /dist/storybook/index.json
+    test -s /dist/storybook/iframe.html && test -s /dist/storybook/index.json && \
+    test -s /dist/catalog/index.md && test -s /dist/catalog/catalog.json && test -s /dist/llms.txt
 
 FROM cgr.dev/chainguard/nginx:latest@sha256:9708b6c879cb97b0641ce48891a0ced73e09624b717a256564710e6864a42a5f
 ARG VERSION=dev

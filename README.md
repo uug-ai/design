@@ -168,6 +168,52 @@ Storybook runs on [http://localhost:6006](http://localhost:6006) and exposes the
 production Hub widget library in `src/components/HubWidgets` and the customer
 emails in `src/components/Emails`.
 
+### Agent catalog
+
+A catalog of every element of the design system, so a coding agent can check
+whether something already fits before designing something new. It is served at
+`/catalog/` next to Storybook:
+
+| Path | What it is |
+| --- | --- |
+| `/catalog/index.md` | One line per element: what it is and when to use it |
+| `/catalog/<element>.md` | Props and allowed values, states (Storybook stories), CSS classes, a source link, and for emails the service, subject and placeholders |
+| `/catalog/catalog.json` | The same data for scripts |
+| `/catalog/emails/<name>.html`, `.txt` | The generated email templates |
+| `/llms.txt` | The index with absolute links |
+
+It covers each `Hub*` component, the areas, each iso illustration and each
+customer email. Agents building in another stack (the Angular Hub frontend, the
+mail services) use the page and the source as the spec.
+
+`scripts/build-catalog.mjs` writes it to `public/catalog/` (gitignored) before
+`npm run dev` and `npm run build`; run it alone with `npm run build:catalog`.
+The one-line summaries live in `src/components/catalog.json`; a component
+missing there uses the first sentence of the comment above its function.
+`npm run test:catalog` fails when an exported component, illustration or email
+is missing or has no summary, or when a source link is wrong, and, after
+`npm run build:all`, when a Storybook link points at a story that does not exist.
+
+#### Adding or changing an element
+
+The catalog index states the same three rules for agents:
+
+1. **Reuse** an element when its purpose matches and its props cover the need.
+   Composing elements into something new is reuse; a composition that recurs as
+   a whole screen becomes an area.
+2. **Adjust** an element (a variant, prop or state) when its purpose and
+   structure stay the same and only its look or content changes. Existing uses
+   must keep working. A prop that changes structure or behaviour, such as a
+   `mode` that switches layouts, means a new element instead.
+3. **Add** an element only once a second place needs it. The first time, it is
+   built in the feature from library elements and marked with a
+   `design-candidate: <what it is for>` comment, so whoever needs something
+   similar finds it with a search instead of a code review. The second use
+   promotes it: a pull request here with its story and a summary in
+   `src/components/catalog.json`, after which both uses switch to it.
+
+New and changed elements land here first, with a story, and then move to Hub.
+
 ### Draw building blocks
 
 The **Draw** navigation item and `/draw` page introduce our architecture-design

@@ -343,7 +343,7 @@ The reusable-component catalog includes 94 stories in 12 groups:
 | Story group | Hub source widgets |
 | --- | --- |
 | Buttons | `button`, `inlinebutton`, `block-button`, success flash and mobile text states |
-| Forms | `input`/textarea, `search`, `colorinput`, `tags`, `checkbox`, `slider` switch, icon/text `multitoggle`, filter sizes |
+| Forms | `input`/textarea, `copy-field` (read-only value with a copy button and an optional action), `search`, `colorinput`, `tags`, `checkbox`, `slider` switch, icon/text `multitoggle`, filter sizes |
 | Selection | `selectinput`, `radioselect`, `select-overlay`, `multiselect`, `multiselect-overlay`; search, clear, locked options, errors, readonly and loading |
 | Date and time | `dateinput`, `datepicker`, `time-spinner`; recordings-toolbar filter, field/button appearances, bounds, available dates, localized calendar labels and keyboard navigation |
 | Scheduling | `range-slider`, `weekly-schedule`; pointer/keyboard editing, exact-minute readouts, add/remove and non-overlapping segments |

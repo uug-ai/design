@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
-import { Search, Xmark } from 'iconoir-react'
+import { Check, Copy, Search, Xmark } from 'iconoir-react'
 
 export { HubSelect, HubMultiSelect } from './selection'
 
@@ -56,6 +56,63 @@ export function HubInput({ label, error, id, loading = false, loadingText, ...pr
         aria-describedby={[props['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ') || undefined} />
       {loading && <span className="hub-field-spinner" role="status"><span className="hub-sr-only">{loadingText ?? `Saving ${label}`}</span></span>}
       {error && <span id={errorId} className="hub-field-error">{error}</span>}
+    </div>
+  )
+}
+
+type HubCopyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'readOnly' | 'type'> & {
+  label: string
+  value: string
+  /** The copy button's accessible name; defaults to "Copy {label}". */
+  copyLabel?: string
+  /** Announced and shown as the button's title for a moment after copying. */
+  copiedLabel?: string
+  /** Keys, tokens and other machine values: a monospace value. */
+  monospace?: boolean
+  /** Called with the value once it is on the clipboard, e.g. to show a toast. */
+  onCopy?: (value: string) => void
+  /** A button beside the field, such as Change; it lines up with the input, not the label. */
+  action?: ReactNode
+}
+
+/**
+ * Read-only value with a copy button inside the field: keys, tokens, links
+ * and URIs that people copy into another system. The button turns into a
+ * check for a moment once the value is on the clipboard.
+ */
+export function HubCopyField({ label, value, id, copyLabel, copiedLabel = 'Copied', monospace = false, onCopy, action, className = '', ...props }: HubCopyFieldProps) {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const [copied, setCopied] = useState(false)
+  const timer = useRef<number>()
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      return
+    }
+    setCopied(true)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setCopied(false), 2000)
+    onCopy?.(value)
+  }
+  const name = copyLabel ?? `Copy ${label}`
+  return (
+    <div className={`hub-field hub-copy-field ${monospace ? 'hub-copy-field--monospace' : ''} ${className}`}>
+      <label htmlFor={inputId}>{label}</label>
+      <div className="hub-copy-field-row">
+        <div className="hub-copy-field-control">
+          <input {...props} id={inputId} type="text" value={value} readOnly spellCheck={false}
+            onFocus={event => { event.currentTarget.select(); props.onFocus?.(event) }} />
+          <button type="button" className={`hub-copy-field-button ${copied ? 'is-copied' : ''}`} onClick={copy}
+            aria-label={name} title={copied ? copiedLabel : name} disabled={!value}>
+            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          </button>
+          <span className="hub-sr-only" role="status">{copied ? copiedLabel : ''}</span>
+        </div>
+        {action}
+      </div>
     </div>
   )
 }

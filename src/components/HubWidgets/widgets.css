@@ -134,6 +134,25 @@
 .hub-widgets .hub-field.has-error > label, .hub-widgets .hub-field-error { color: var(--alert); }
 .hub-widgets .hub-field.has-error :is(input, textarea) { border-color: var(--alert); }
 .hub-widgets .hub-field-error { display: block; font-size: 12px; margin-top: 6px; }
+/* HubCopyField: a read-only field with its copy button inside, and an optional action beside it. */
+.hub-widgets .hub-copy-field-row { display: flex; align-items: center; gap: 12px; }
+.hub-widgets .hub-copy-field-control { position: relative; flex: 1 1 auto; min-width: 0; }
+.hub-widgets .hub-copy-field input { padding-inline-end: 56px; text-overflow: ellipsis; cursor: text; }
+.hub-widgets .hub-copy-field--monospace input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.hub-widgets .hub-copy-field-button {
+  position: absolute; top: 50%; inset-inline-end: 10px; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.hub-widgets .hub-copy-field-button svg { width: 18px; height: 18px; }
+.hub-widgets .hub-copy-field-button:is(:hover, :focus-visible) { color: var(--hub); background: var(--card-muted); }
+.hub-widgets .hub-copy-field-button:focus-visible { outline: 2px solid var(--hub); outline-offset: 1px; }
+.hub-widgets .hub-copy-field-button.is-copied { color: var(--success); }
+.hub-widgets .hub-copy-field-button:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .hub-widgets .hub-copy-field-row { flex-wrap: wrap; }
+  .hub-widgets .hub-copy-field-control { flex-basis: 100%; }
+}
 /* Text fields signal errors with the red border and label; the message stays for screen readers. */
 .hub-widgets .hub-field.has-error > .hub-field-error {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

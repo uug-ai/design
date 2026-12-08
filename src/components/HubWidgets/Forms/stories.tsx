@@ -49,7 +49,7 @@ export const CopyField: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'HubCopyField: a read-only value people copy into another system, with the copy button inside the field. It turns into a check for two seconds once the value is on the clipboard. Keys and tokens use the monospace value.',
+        story: 'HubCopyField: a read-only value people copy into another system, with the copy button inside the field. It turns into a check for two seconds once the value is on the clipboard. Keys and tokens use the monospace value; a private key stays masked (secret) and copies in full.',
       },
     },
   },
@@ -57,6 +57,7 @@ export const CopyField: Story = {
     <HubCopyField label="Redirect URI" value="https://api.example.com/sso/organisations/callback" copyLabel="Copy the redirect URI" />
     <HubCopyField label="Public key" monospace value="MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE" />
     <HubCopyField label="Access token" monospace value="Bearer hubat_6f1d2c3b4a5968778695a4b3c2d1e0f9" />
+    <HubCopyField label="Private key" secret value="MC4CAQAwBQYDK2VwBCIEIHnXz2qkQ3bQzVt4P7pL0aYH0RkqYp3k1Y9c8x7w6v5u" />
   </div>,
 }
 export const CopyFieldWithAction: Story = {

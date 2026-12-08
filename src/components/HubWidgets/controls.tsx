@@ -69,6 +69,8 @@ type HubCopyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | '
   copiedLabel?: string
   /** Keys, tokens and other machine values: a monospace value. */
   monospace?: boolean
+  /** A private key or another secret: the value is masked, and copying still copies it. */
+  secret?: boolean
   /** Called with the value once it is on the clipboard, e.g. to show a toast. */
   onCopy?: (value: string) => void
   /** A button beside the field, such as Change; it lines up with the input, not the label. */
@@ -78,9 +80,9 @@ type HubCopyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | '
 /**
  * Read-only value with a copy button inside the field: keys, tokens, links
  * and URIs that people copy into another system. The button turns into a
- * check for a moment once the value is on the clipboard.
+ * check for a moment once the value is on the clipboard. Secrets stay masked.
  */
-export function HubCopyField({ label, value, id, copyLabel, copiedLabel = 'Copied', monospace = false, onCopy, action, className = '', ...props }: HubCopyFieldProps) {
+export function HubCopyField({ label, value, id, copyLabel, copiedLabel = 'Copied', monospace = false, secret = false, onCopy, action, className = '', ...props }: HubCopyFieldProps) {
   const generatedId = useId()
   const inputId = id ?? generatedId
   const [copied, setCopied] = useState(false)
@@ -103,7 +105,7 @@ export function HubCopyField({ label, value, id, copyLabel, copiedLabel = 'Copie
       <label htmlFor={inputId}>{label}</label>
       <div className="hub-copy-field-row">
         <div className="hub-copy-field-control">
-          <input {...props} id={inputId} type="text" value={value} readOnly spellCheck={false}
+          <input {...props} id={inputId} type={secret ? 'password' : 'text'} autoComplete="off" value={value} readOnly spellCheck={false}
             onFocus={event => { event.currentTarget.select(); props.onFocus?.(event) }} />
           <button type="button" className={`hub-copy-field-button ${copied ? 'is-copied' : ''}`} onClick={copy}
             aria-label={name} title={copied ? copiedLabel : name} disabled={!value}>

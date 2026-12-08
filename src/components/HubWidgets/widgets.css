@@ -139,8 +139,11 @@
 .hub-widgets .hub-copy-field-control { position: relative; flex: 1 1 auto; min-width: 0; }
 .hub-widgets .hub-copy-field input { padding-inline-end: 56px; text-overflow: ellipsis; cursor: text; }
 .hub-widgets .hub-copy-field--monospace input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.hub-widgets .hub-copy-field--editable input { padding-inline-end: 92px; }
+.hub-widgets .hub-copy-field-buttons {
+  position: absolute; top: 50%; inset-inline-end: 10px; transform: translateY(-50%); display: inline-flex; gap: 4px;
+}
 .hub-widgets .hub-copy-field-button {
-  position: absolute; top: 50%; inset-inline-end: 10px; transform: translateY(-50%);
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
   border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); cursor: pointer;
 }

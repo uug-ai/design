@@ -81,6 +81,27 @@ export const CopyFieldWithAction: Story = {
           action={<HubButton variant="outlined" icon={<EditPencil />} onClick={() => { setDraft(slug); setEditing(true) }}>Change</HubButton>} />
   },
 }
+export const CopyFieldEditable: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'The compact variant: with onEdit, an edit icon sits inside the field next to the copy one, instead of a Change button beside it. Editing swaps in an editable field in the same place.',
+      },
+    },
+  },
+  render: function CopyFieldEditableStory() {
+    const [editing, setEditing] = useState(false)
+    const [slug, setSlug] = useState('acme-security')
+    const [draft, setDraft] = useState(slug)
+    return editing
+      ? <form className="hub-stack" onSubmit={event => { event.preventDefault(); setSlug(draft.trim() || slug); setEditing(false) }}>
+          <HubInput label="Sign-in name" value={draft} onChange={event => setDraft(event.target.value)} />
+          <div className="hub-row"><HubButton type="submit" variant="submit">Save</HubButton><HubButton variant="outlined" onClick={() => setEditing(false)}>Cancel</HubButton></div>
+        </form>
+      : <HubCopyField label="Sign-in link" value={`https://hub.example.com/sso/${slug}`} copyLabel="Copy the sign-in link"
+          editLabel="Change the sign-in name" onEdit={() => { setDraft(slug); setEditing(true) }} />
+  },
+}
 export const Search: Story = { render: () => <AdditionalFieldsExample view="search" /> }
 export const ColorInputAndLabels: Story = { render: () => <AdditionalFieldsExample view="color" /> }
 export const Tags: Story = { render: () => <AdditionalFieldsExample view="tags" /> }

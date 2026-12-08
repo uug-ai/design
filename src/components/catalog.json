@@ -5,7 +5,7 @@
     "HubButton": "The standard button. Variants primary, submit, neutral, success, alert, outlined, borderless, transparent and starred; icon, loading, success and active states.",
     "HubInput": "Labelled text input with error and saving (loading) states.",
     "HubTextarea": "Labelled multi-line text input with an error message.",
-    "HubCopyField": "Labelled read-only value with a copy button inside the field, for keys, tokens, links and URIs; secrets stay masked, and an optional action such as Change sits beside it.",
+    "HubCopyField": "Labelled read-only value with a copy button inside the field, for keys, tokens, links and URIs; secrets stay masked. A Change action sits beside it, or as an edit icon next to copy.",
     "HubCheckbox": "Checkbox with a label and an optional icon.",
     "HubToggle": "On/off switch with a label and optional description, for settings.",
     "HubMultiToggle": "Segmented control: pick one of a few options, with icons and optionally no text.",

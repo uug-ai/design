@@ -1,0 +1,236 @@
+/* The sign-in frame (hub-frontend login/blocks/sign-in-layout): the login
+   background, its gradient bar and theme toggle, and one card. Left: the
+   branding, tagline and language. Right, on the muted surface: the page's own
+   content. Below 769px the card stacks: the content first, the language at
+   the foot of the screen. */
+.hub-widgets .hub-sign-in {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: -24px;
+  padding: 48px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top, rgba(39, 19, 255, 0.05), transparent 28%),
+    linear-gradient(180deg, #ffffff 0%, #fcfbff 100%);
+}
+
+.hub-widgets[data-hub-theme='dark'] .hub-sign-in {
+  background:
+    radial-gradient(circle at top, rgba(111, 92, 255, 0.12), transparent 32%),
+    linear-gradient(180deg, #0b0b12 0%, #0d0d16 100%);
+}
+
+.hub-widgets .hub-sign-in-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #2713ff 0%, #ff0059 100%);
+}
+
+.hub-widgets[data-hub-theme='dark'] .hub-sign-in-gradient {
+  background: linear-gradient(90deg, #6f5cff 0%, #ff4d85 100%);
+}
+
+.hub-widgets .hub-sign-in-theme {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f8f8f8;
+  color: #333;
+  cursor: pointer;
+}
+
+.hub-widgets .hub-sign-in-theme:focus-visible { outline: none; box-shadow: 0 0 0 3px hsla(var(--hub-hsl), 0.35); }
+.hub-widgets .hub-sign-in-theme-moon { display: none; }
+.hub-widgets[data-hub-theme='dark'] .hub-sign-in-theme { background: #2a2a2a; color: #fff; }
+.hub-widgets[data-hub-theme='dark'] .hub-sign-in-theme-sun { display: none; }
+.hub-widgets[data-hub-theme='dark'] .hub-sign-in-theme-moon { display: block; }
+
+.hub-widgets .hub-sign-in-grid {
+  width: 100%;
+  max-width: 1000px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.hub-widgets .hub-sign-in-card {
+  display: flex;
+  min-height: 400px;
+  border-radius: 4px;
+  background: var(--card);
+  box-shadow: 0 4px 34px rgb(0 0 0 / 6%), 0 3px 4px rgb(0 0 0 / 10%);
+  overflow: hidden;
+}
+
+.hub-widgets .hub-sign-in-intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 60px;
+}
+
+.hub-widgets.hub-widgets p.hub-sign-in-tagline {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.hub-widgets .hub-sign-in-language {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hub-widgets .hub-sign-in-content {
+  flex: 1;
+  display: flex;
+  padding: 24px 60px;
+  background: var(--card-muted);
+}
+
+.hub-widgets .hub-sign-in-section {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+
+.hub-widgets .hub-sign-in-title {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.hub-widgets.hub-widgets p.hub-sign-in-text {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.hub-widgets .hub-sign-in-note { margin: 0 0 24px; }
+
+/* The organisation pages: one action per row, the width of the form. */
+.hub-widgets .hub-sign-in-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hub-widgets .hub-sign-in-actions .hub-button { width: 100%; margin: 0; justify-content: center; }
+
+/* The password form: its actions side by side. */
+.hub-widgets .hub-sign-in-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+.hub-widgets.hub-widgets p.hub-sign-in-hint {
+  margin: 24px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hub-widgets.hub-widgets p.hub-sign-in-footer {
+  margin: 24px 0 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hub-widgets .hub-sign-in-footer a {
+  color: var(--hub);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hub-widgets .hub-sign-in-footer a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+/* Waiting on a passkey prompt or the identity provider's answer. */
+.hub-widgets .hub-sign-in-waiting {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid var(--bg-muted);
+  border-radius: 4px;
+  background: var(--card-muted);
+}
+
+.hub-widgets .hub-sign-in-waiting-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: hsla(var(--hub-hsl), 0.15);
+  color: var(--hub);
+  animation: hub-sign-in-waiting-pulse 1.6s ease-in-out infinite;
+}
+
+.hub-widgets .hub-sign-in-waiting-text strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.hub-widgets.hub-widgets .hub-sign-in-waiting-text p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@keyframes hub-sign-in-waiting-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsla(var(--hub-hsl), 0.35); }
+  50% { box-shadow: 0 0 0 9px hsla(var(--hub-hsl), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-widgets .hub-sign-in-waiting-icon { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .hub-widgets .hub-sign-in { justify-content: flex-start; padding: 0; }
+  .hub-widgets .hub-sign-in-grid { display: flex; flex: 1 0 auto; flex-direction: column; padding: 0; }
+  .hub-widgets .hub-sign-in-card { display: contents; }
+  .hub-widgets .hub-sign-in-content { flex: 0 0 auto; order: 0; padding: 30px 24px 24px; }
+  /* Room for the theme toggle beside the title. */
+  .hub-widgets .hub-sign-in-title { padding-right: 42px; }
+  .hub-widgets .hub-sign-in-footer { order: 1; }
+  .hub-widgets .hub-sign-in-intro { order: 2; flex: 0 0 auto; margin-top: auto; padding: 0; }
+  .hub-widgets .hub-sign-in-intro--branding .hub-sign-in-tagline { display: none; }
+  .hub-widgets .hub-sign-in-language {
+    justify-content: center;
+    margin: 0;
+    padding: 24px;
+    background: var(--card-muted);
+    border-top: 1px solid var(--bg-muted);
+  }
+  .hub-widgets .hub-sign-in-actions .hub-button,
+  .hub-widgets .hub-sign-in-row .hub-button { width: 100%; }
+}

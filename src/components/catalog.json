@@ -43,7 +43,8 @@
     "HubToastContainer": "Stack of toast messages with actions and dismissal; timers pause while hovered or focused.",
     "HubLabelTag": "Coloured label chip; the text colour adapts to the background.",
     "HubIdentityBadge": "Round badge with the initials of a site, group or camera in its colour.",
-    "IsoIllustration": "Isometric line-art illustration, chosen by figure name. Lit parts glow in the dark theme; decorative unless labelled. renderIsoSvg gives the plain SVG string."
+    "IsoIllustration": "Isometric line-art illustration, chosen by figure name. Lit parts glow in the dark theme; decorative unless labelled. renderIsoSvg gives the plain SVG string.",
+    "HubOrganisationSso": "The pages after an organisation's identity provider (/login/organisation/callback, /verify, /confirm): continue signing in, signing in, confirm the email by a link or by linking an account, and failure."
   },
   "illustrations": {
     "agent": "Empty states.",
@@ -64,6 +65,8 @@
     "blog-release-gate": "Blog illustration for the release gate (zero known CVEs) article.",
     "no-access": "The no-access placeholder.",
     "lost-camera": "A member without devices: the devices empty state.",
-    "subscribe": "A workspace without a subscription."
+    "subscribe": "A workspace without a subscription.",
+    "platform-setup": "The platform setup wizard of a clean install (/setup).",
+    "platform-setup-done": "The platform setup wizard's last step: the platform is set up."
   }
 }

@@ -24,10 +24,15 @@ const SOURCE = 'https://github.com/uug-ai/design/blob/main'
 const HUB = 'src/components/HubWidgets'
 const ISO = 'src/components/IsoIllustration'
 const EMAILS = 'src/components/Emails'
-const COMPONENT_FILES = [
-  'theme', 'controls', 'selection', 'feedback', 'surfaces', 'navigation', 'datetime', 'scheduling', 'data', 'notifications', 'activation', 'onboarding',
-].map((f) => `${HUB}/${f}.tsx`).concat(`${ISO}/component.tsx`)
-const CSS_FILES = [`${HUB}/widgets.css`, `${HUB}/extended.css`, `${HUB}/activation.css`, `${HUB}/onboarding.css`, `${ISO}/component.css`]
+// Every component file of HubWidgets (examples.tsx holds the story examples,
+// not components) and every stylesheet next to them, so a new file is
+// catalogued without being listed here; the catalog test checks that each
+// exported Hub component ends up in it.
+const hubFiles = readdirSync(join(root, HUB)).sort()
+const COMPONENT_FILES = hubFiles.filter((f) => f.endsWith('.tsx') && f !== 'examples.tsx').map((f) => `${HUB}/${f}`)
+  .concat(`${ISO}/component.tsx`)
+const CSS_FILES = hubFiles.filter((f) => f.endsWith('.css')).map((f) => `${HUB}/${f}`)
+  .concat(`${ISO}/component.css`)
 
 const EMAIL_SERVICES = {
   notification: { name: 'hub-pipeline-notification', placeholders: /\{\{\s*([a-zA-Z_]+)\s*\}\}/g, syntax: '`{{name}}`, which hub-pipeline-notification fills' },

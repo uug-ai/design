@@ -1,7 +1,7 @@
 import type { HubOption } from './controls'
 
 export type HubOnboardingStep =
-  | 'welcome' | 'profile' | 'organisation' | 'billing' | 'team' | 'project' | 'review' | 'creating' | 'done'
+  | 'welcome' | 'account' | 'profile' | 'organisation' | 'billing' | 'team' | 'project' | 'review' | 'creating' | 'done'
 
 export type HubOnboardingContact = { name: string; email: string; phone: string; role: string }
 
@@ -23,6 +23,17 @@ export type HubOnboardingData = {
   }
   invites: HubOnboardingInvite[]
   project: { name: string; description: string }
+}
+
+/**
+ * The first account of a clean install (platform setup, hub-api
+ * PLATFORM_ONBOARDING_ENABLED). Its name, time zone and language are the
+ * profile's.
+ */
+export type HubPlatformAccount = { setupToken: string; username: string; email: string; password: string; passwordConfirm: string }
+
+export function emptyPlatformAccount(setupToken = ''): HubPlatformAccount {
+  return { setupToken, username: '', email: '', password: '', passwordConfirm: '' }
 }
 
 export type HubOnboardingInvitation = { id: string; organisation: string; invitedBy: string; role: string }

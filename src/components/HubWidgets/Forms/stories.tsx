@@ -1,9 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { HubButton, HubCheckbox, HubInput, HubMultiToggle, HubSelect, HubTextarea, HubToggle } from '../controls'
+import { HubButton, HubCheckbox, HubCopyField, HubInput, HubMultiToggle, HubSelect, HubTextarea, HubToggle } from '../controls'
 import { HubErrorSummary, HubInfobox } from '../feedback'
 import { AdditionalFieldsExample } from '../examples'
-import { Plus, Star } from 'iconoir-react'
+import { EditPencil, Plus, Star } from 'iconoir-react'
 
 const meta = {
   title: 'Components/Forms',
@@ -45,6 +45,63 @@ export const Error: Story = {
 export const ReadOnly: Story = { args: { defaultValue: 'Entrance camera', readOnly: true } }
 export const Disabled: Story = { args: { defaultValue: 'Entrance camera', disabled: true } }
 export const Loading: Story = { args: { defaultValue: 'Entrance camera', loading: true } }
+export const CopyField: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'HubCopyField: a read-only value people copy into another system, with the copy button inside the field. It turns into a check for two seconds once the value is on the clipboard. Keys and tokens use the monospace value; a private key stays masked (secret) and copies in full.',
+      },
+    },
+  },
+  render: () => <div className="hub-stack">
+    <HubCopyField label="Redirect URI" value="https://api.example.com/sso/organisations/callback" copyLabel="Copy the redirect URI" />
+    <HubCopyField label="Public key" monospace value="MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE" />
+    <HubCopyField label="Access token" monospace value="Bearer hubat_6f1d2c3b4a5968778695a4b3c2d1e0f9" />
+    <HubCopyField label="Private key" secret value="MC4CAQAwBQYDK2VwBCIEIHnXz2qkQ3bQzVt4P7pL0aYH0RkqYp3k1Y9c8x7w6v5u" />
+  </div>,
+}
+export const CopyFieldWithAction: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'An action beside the field lines up with the input, not the label: here Change replaces the value with an editable field and Save, in the same place.',
+      },
+    },
+  },
+  render: function CopyFieldWithActionStory() {
+    const [editing, setEditing] = useState(false)
+    const [slug, setSlug] = useState('acme-security')
+    const [draft, setDraft] = useState(slug)
+    return editing
+      ? <form className="hub-stack" onSubmit={event => { event.preventDefault(); setSlug(draft.trim() || slug); setEditing(false) }}>
+          <HubInput label="Sign-in name" value={draft} onChange={event => setDraft(event.target.value)} />
+          <div className="hub-row"><HubButton type="submit" variant="submit">Save</HubButton><HubButton variant="outlined" onClick={() => setEditing(false)}>Cancel</HubButton></div>
+        </form>
+      : <HubCopyField label="Sign-in link" value={`https://hub.example.com/sso/${slug}`} copyLabel="Copy the sign-in link"
+          action={<HubButton variant="outlined" icon={<EditPencil />} onClick={() => { setDraft(slug); setEditing(true) }}>Change</HubButton>} />
+  },
+}
+export const CopyFieldEditable: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'The compact variant: with onEdit, an edit icon sits inside the field next to the copy one, instead of a Change button beside it. Editing swaps in an editable field in the same place.',
+      },
+    },
+  },
+  render: function CopyFieldEditableStory() {
+    const [editing, setEditing] = useState(false)
+    const [slug, setSlug] = useState('acme-security')
+    const [draft, setDraft] = useState(slug)
+    return editing
+      ? <form className="hub-stack" onSubmit={event => { event.preventDefault(); setSlug(draft.trim() || slug); setEditing(false) }}>
+          <HubInput label="Sign-in name" value={draft} onChange={event => setDraft(event.target.value)} />
+          <div className="hub-row"><HubButton type="submit" variant="submit">Save</HubButton><HubButton variant="outlined" onClick={() => setEditing(false)}>Cancel</HubButton></div>
+        </form>
+      : <HubCopyField label="Sign-in link" value={`https://hub.example.com/sso/${slug}`} copyLabel="Copy the sign-in link"
+          editLabel="Change the sign-in name" onEdit={() => { setDraft(slug); setEditing(true) }} />
+  },
+}
 export const Search: Story = { render: () => <AdditionalFieldsExample view="search" /> }
 export const ColorInputAndLabels: Story = { render: () => <AdditionalFieldsExample view="color" /> }
 export const Tags: Story = { render: () => <AdditionalFieldsExample view="tags" /> }

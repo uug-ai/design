@@ -1,5 +1,5 @@
 export { HubTheme } from './theme'
-export { HubButton, HubCheckbox, HubInput, HubMultiToggle, HubSelect, HubMultiSelect, HubTextarea, HubToggle,
+export { HubButton, HubCheckbox, HubCopyField, HubInput, HubMultiToggle, HubSelect, HubMultiSelect, HubTextarea, HubToggle,
   HubSearch, HubColorInput, HubTags, HubInlineButton, HubBlockButton } from './controls'
 export type { HubButtonVariant, HubOption } from './controls'
 export { HubBadge, HubCountBadge, HubErrorSummary, HubInfobox, HubPlaceholder, HubProgress, HubSpinner, HubStatus, HubBlockStatus } from './feedback'

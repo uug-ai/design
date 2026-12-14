@@ -1,0 +1,59 @@
+/* Hub's tooltip: .mat-mdc-tooltip in hub-frontend scss/app.scss on top of
+   Angular Material's defaults (200px wide at most, 150ms fade and scale in).
+   The same dark label in light and dark themes. Apps may set
+   --uug-tooltip-radius; it defaults to the app's --radius, else 4px. */
+.uug-tooltip-anchor {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.uug-tooltip {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  max-width: 200px;
+  padding: 6px 9px;
+  border-radius: var(--uug-tooltip-radius, var(--radius, 4px));
+  background: rgba(20, 20, 20, 0.9);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 16px;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: uug-tooltip-in 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Several lines (white-space keeps the \n in the text), as Hub's
+   .multiline-tooltip. */
+.uug-tooltip--multiline {
+  white-space: pre-line;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.uug-tooltip strong {
+  font-weight: 700;
+}
+
+@keyframes uug-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uug-tooltip {
+    animation: none;
+  }
+}

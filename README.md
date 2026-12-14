@@ -338,7 +338,7 @@ import { HubButton, HubTheme } from './components/HubWidgets'
 </HubTheme>
 ```
 
-The reusable-component catalog includes 126 stories in 14 groups (Illustrations is described above):
+The reusable-component catalog includes 131 stories in 15 groups (Illustrations is described above):
 
 | Story group | Hub source widgets |
 | --- | --- |
@@ -355,6 +355,7 @@ The reusable-component catalog includes 126 stories in 14 groups (Illustrations 
 | Surfaces | `card`, `block`, `block-header`, `block-body`, `block-footer`, `kpi` |
 | Modal | `modal`, `modalheader`, `modalbody`, `modalactions`, `showconfirm`; complete inline preview, full-width/centered/theater, move/resize and dirty-close confirmation |
 | Control bar | global `.control-bar` in `scss/app.scss` with `search` and its tabs; distributed to other apps (see below) |
+| Tooltip | `matTooltip` with `.mat-mdc-tooltip` and `.multiline-tooltip` in `scss/app.scss`; sides, multiline, clipped parents; distributed to other apps (see below) |
 
 Colors, shadows, breakpoints, the 4px radius, and the 12px spacing unit come from
 [app.variables.scss](../hub-frontend/kerberos.ng/src/scss/_app.variables.scss).
@@ -421,24 +422,36 @@ update this extraction against the source paths above.
 
 ### Distributed components
 
-Most components here are a reference only. The **Control bar**
-([src/components/HubWidgets/ControlBar](src/components/HubWidgets/ControlBar))
-is also the implementation other apps use: `ControlBar.jsx`, its types and
-`control-bar.css` are plain JavaScript and CSS with no dependency beyond React
-16.8, so React 17 JavaScript apps (Factory, Vault, Agent) and TypeScript apps can
-take them as they are. The CSS reads Hub's theme variables with fallbacks to the
-other apps' names (`--hub`, else `--primary`), and an app sets
+Most components here are a reference only. Two are also the implementation
+other apps use:
+
+- **Control bar** ([src/components/HubWidgets/ControlBar](src/components/HubWidgets/ControlBar)):
+  the band under a page title for search, filter tabs and sorting.
+- **Tooltip** ([src/components/HubWidgets/Tooltip](src/components/HubWidgets/Tooltip)):
+  Hub's `matTooltip` look for React apps. It opens on hover and keyboard focus
+  and is drawn in `document.body`, so `overflow: hidden` parents do not clip it.
+
+Each is a `.jsx`, its `.d.ts` types and a `.css` file: plain JavaScript and CSS
+with no dependency beyond React 16.8 and react-dom, so React 17 JavaScript apps
+(Factory, Vault, Agent) and TypeScript apps can take them as they are. The CSS
+reads Hub's theme variables with fallbacks to the other apps' names (`--hub`,
+else `--primary`). For the control bar, an app also sets
 `--uug-control-bar-gutter` to the page padding the bar stretches over.
 
-Copy it into an app, or check that the app's copy is current:
+Copy one into an app, or check that the app's copy is current:
 
 ```bash
 npm run sync:control-bar -- ../factory/frontend/src/components/ControlBar
 npm run test:control-bar:sync -- ../factory/frontend/src/components/ControlBar
+npm run sync:tooltip -- ../factory/frontend/src/components/Tooltip
+npm run test:tooltip:sync -- ../factory/frontend/src/components/Tooltip
 ```
 
-The copy starts with a banner naming this repository. Change the component here,
-check it in Storybook, then sync it into each app; do not edit an app's copy.
+Each copy starts with a banner naming this repository. Change the component
+here, check it in Storybook, then sync it into each app; do not edit an app's
+copy. To distribute another component, add it to `COMPONENTS` in
+[scripts/sync-component.mjs](scripts/sync-component.mjs) and add its two
+scripts to `package.json`.
 
 Run `npm run test:widgets` for date/calendar, range-boundary, schedule round-trip
 and label-contrast regression tests. The tests use Node's built-in runner and the

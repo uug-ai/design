@@ -338,7 +338,7 @@ import { HubButton, HubTheme } from './components/HubWidgets'
 </HubTheme>
 ```
 
-The reusable-component catalog includes 94 stories in 12 groups:
+The reusable-component catalog includes 126 stories in 14 groups (Illustrations is described above):
 
 | Story group | Hub source widgets |
 | --- | --- |
@@ -354,6 +354,7 @@ The reusable-component catalog includes 94 stories in 12 groups:
 | Feedback | `badge`, `status`, `infobox`, `block-status`, `progressbar`, `spinner`, `placeholder` |
 | Surfaces | `card`, `block`, `block-header`, `block-body`, `block-footer`, `kpi` |
 | Modal | `modal`, `modalheader`, `modalbody`, `modalactions`, `showconfirm`; complete inline preview, full-width/centered/theater, move/resize and dirty-close confirmation |
+| Control bar | global `.control-bar` in `scss/app.scss` with `search` and its tabs; distributed to other apps (see below) |
 
 Colors, shadows, breakpoints, the 4px radius, and the 12px spacing unit come from
 [app.variables.scss](../hub-frontend/kerberos.ng/src/scss/_app.variables.scss).
@@ -417,6 +418,27 @@ are not claimed as separate ports of their underlying selection primitives.
 The React presentations are a manually maintained reference, not a generated package
 or a replacement consumed by the Angular application. When Hub's design changes,
 update this extraction against the source paths above.
+
+### Distributed components
+
+Most components here are a reference only. The **Control bar**
+([src/components/HubWidgets/ControlBar](src/components/HubWidgets/ControlBar))
+is also the implementation other apps use: `ControlBar.jsx`, its types and
+`control-bar.css` are plain JavaScript and CSS with no dependency beyond React
+16.8, so React 17 JavaScript apps (Factory, Vault, Agent) and TypeScript apps can
+take them as they are. The CSS reads Hub's theme variables with fallbacks to the
+other apps' names (`--hub`, else `--primary`), and an app sets
+`--uug-control-bar-gutter` to the page padding the bar stretches over.
+
+Copy it into an app, or check that the app's copy is current:
+
+```bash
+npm run sync:control-bar -- ../factory/frontend/src/components/ControlBar
+npm run test:control-bar:sync -- ../factory/frontend/src/components/ControlBar
+```
+
+The copy starts with a banner naming this repository. Change the component here,
+check it in Storybook, then sync it into each app; do not edit an app's copy.
 
 Run `npm run test:widgets` for date/calendar, range-boundary, schedule round-trip
 and label-contrast regression tests. The tests use Node's built-in runner and the

@@ -184,11 +184,14 @@
 .hub-widgets .hub-badge--updating { --hub-tone: var(--warning); --hub-tone-hsl: var(--warning-hsl); }
 .hub-widgets .hub-badge--info { --hub-tone: var(--info); --hub-tone-hsl: var(--info-hsl); }
 .hub-widgets .hub-badge--gold { --hub-tone: var(--gold); --hub-tone-hsl: var(--gold-hsl); }
-.hub-widgets .hub-badge { display: inline-flex; align-items: center; height: 24px; line-height: 24px; padding: 0 8px; border-radius: 999px; background: hsla(var(--hub-tone-hsl), 0.2); font-size: 13px; font-weight: 500; text-transform: uppercase; }
+.hub-widgets .hub-badge { display: inline-flex; align-items: center; height: 24px; line-height: 24px; padding: 0 8px; border-radius: 999px; background: hsla(var(--hub-tone-hsl), 0.2); font-size: 13px; font-weight: 500; text-transform: uppercase; position: relative; overflow: hidden; isolation: isolate; font-variant-numeric: tabular-nums; }
+/* Progress fill: under the dot and the numbers, a stronger shade of the tone. */
+.hub-widgets .hub-badge-fill { position: absolute; inset: 0 auto 0 0; z-index: -1; background: hsla(var(--hub-tone-hsl), 0.3); transition: width 0.4s ease; }
+.hub-widgets .hub-badge--neutral .hub-badge-fill { background: hsla(var(--text-light-hsl), 0.25); }
 .hub-widgets .hub-badge--neutral { background: var(--bg-muted); }
 .hub-widgets .hub-badge::before, .hub-widgets .hub-status > span { content: ''; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--hub-tone); }
 .hub-widgets .hub-badge-title { display: none; margin: 0 4px 0 8px; }
-.hub-widgets .hub-badge-number { font-weight: 600; margin-inline-start: 8px; }
+.hub-widgets .hub-badge-number { font-weight: 600; margin-inline-start: 8px; text-align: end; }
 .hub-widgets .hub-badge-total { color: var(--text-muted); margin-inline-end: 4px; }
 .hub-widgets .hub-badge--gold { color: #d4b925; }
 /* Count badge: the sidebar's outlined count chip (Recording 12, Devices 4/6) and the "+n" after the one item shown of a list. */

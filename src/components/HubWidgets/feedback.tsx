@@ -3,21 +3,30 @@ import { InfoCircle, ShieldCheck, WarningCircle, Xmark } from 'iconoir-react'
 
 export type HubBadgeTone = 'neutral' | 'success' | 'alert' | 'updating' | 'info' | 'gold'
 
-export function HubBadge({ title, tone = 'neutral', count, total, mobile = false, width }: {
+export function HubBadge({ title, tone = 'neutral', count, total, mobile = false, width, minWidth, progress }: {
   title: string
   tone?: HubBadgeTone
   count?: number
   total?: number
   mobile?: boolean
   width?: string
+  /** Smallest width of a count badge, such as `104px`: text after the badge then starts in the same place whatever the count. */
+  minWidth?: string
+  /** Progress of the work the badge counts, 0–100: fills the badge from the left in its tone. Leave out for no fill. */
+  progress?: number
 }) {
   const resolvedTone = count !== undefined && total !== undefined
     ? total === 0 ? 'updating' : count < total ? 'alert' : 'success'
     : tone
-  return <span className={`hub-badge hub-badge--${resolvedTone} ${mobile ? 'is-mobile' : ''}`} title={title} style={{ width }}>
+  // The count takes as many digits as the total, so counting up to it
+  // doesn't change the badge's width.
+  const digits = total !== undefined ? String(Math.max(0, Math.floor(total))).length : undefined
+  const fill = progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : undefined
+  return <span className={`hub-badge hub-badge--${resolvedTone} ${mobile ? 'is-mobile' : ''}`} title={title} style={{ width, minWidth }}>
+    {fill !== undefined && <span className="hub-badge-fill" style={{ width: `${fill}%` }} aria-hidden="true" />}
     {count === undefined
       ? <span className="hub-badge-title">{title}</span>
-      : <><span className="hub-sr-only">{title}: </span><span className="hub-badge-number">{count}</span>
+      : <><span className="hub-sr-only">{title}: </span><span className="hub-badge-number" style={{ minWidth: digits ? `${digits}ch` : undefined }}>{count}</span>
         {total !== undefined && <span className="hub-badge-total">&thinsp;/&thinsp;{total}</span>}</>}
   </span>
 }

@@ -1,0 +1,243 @@
+/*
+  Control bar, after Hub's `.control-bar` (hub-frontend scss/app.scss): a
+  muted band under the page title, stretched to the page edges, with filter
+  cells on the left split by thin dividers and sorting or status on the right.
+
+  Distributed as it is with ControlBar.jsx, which imports it. It reads
+  Hub's theme variables and falls back to other apps' names, then to Hub's
+  light palette. An app can set these on .uug-control-bar or any parent:
+
+    --uug-control-bar-gutter   page padding the bar stretches over (Hub's
+                               --main-content-gutter)
+    --uug-control-bar-accent   active tab colour (Hub's --hub)
+*/
+
+.uug-control-bar {
+  --uug-cb-accent: var(--uug-control-bar-accent, var(--hub, var(--primary, #84569f)));
+  --uug-cb-gutter: var(--uug-control-bar-gutter, var(--main-content-gutter, 0px));
+  --uug-cb-bg: var(--card-muted, hsl(0, 0%, 98%));
+  --uug-cb-divider: var(--bg-muted, hsl(0, 4%, 89%));
+  --uug-cb-text: var(--text, hsl(0, 0%, 15%));
+  --uug-cb-muted: var(--text-muted, hsl(0, 3%, 41%));
+  --uug-cb-light: var(--text-light, var(--text-muted, hsl(0, 5%, 63%)));
+
+  box-sizing: border-box;
+  margin: 0 calc(-1 * var(--uug-cb-gutter)) 24px;
+  padding: 0;
+  background-color: var(--uug-cb-bg);
+  box-shadow: 0 4px 34px rgba(0, 0, 0, 0.04), 0 3px 4px rgba(0, 0, 0, 0.1);
+  color: var(--uug-cb-text);
+  font-size: 14px;
+}
+
+.uug-control-bar *,
+.uug-control-bar *::before,
+.uug-control-bar *::after {
+  box-sizing: border-box;
+}
+
+/* Filter cells: stacked on phones, two or more per row from 500px, one row
+   on wide screens. */
+.uug-control-bar__filtering,
+.uug-control-bar__end {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.uug-control-bar__filtering > *,
+.uug-control-bar__end > * {
+  border-bottom: 1px solid var(--uug-cb-divider);
+}
+
+.uug-control-bar__filtering > *:last-child,
+.uug-control-bar__end > *:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 500px) {
+  .uug-control-bar__filtering {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .uug-control-bar__cell {
+    flex: 1 1 50%;
+    max-width: calc(50% - 1px);
+  }
+}
+
+@media (min-width: 1000px) {
+  .uug-control-bar__cell {
+    flex: 1 1 33.3%;
+    max-width: calc(33.3% - 1px);
+  }
+}
+
+@media (min-width: 1150px) {
+  .uug-control-bar__cell {
+    flex: 1 1 25%;
+    max-width: calc(25% - 1px);
+  }
+}
+
+@media (min-width: 1216px) {
+  .uug-control-bar {
+    display: flex;
+    align-items: stretch;
+    padding: 0 var(--uug-cb-gutter);
+  }
+
+  .uug-control-bar__filtering {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+  }
+
+  .uug-control-bar__filtering > * {
+    border-bottom: 0;
+    border-right: 1px solid var(--uug-cb-divider);
+  }
+
+  .uug-control-bar__end {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .uug-control-bar__end > * {
+    border-bottom: 0;
+    border-left: 1px solid var(--uug-cb-divider);
+  }
+}
+
+@media (min-width: 1400px) {
+  .uug-control-bar__cell {
+    flex: 0 1 240px;
+    max-width: 240px;
+  }
+}
+
+/* Search */
+.uug-control-bar__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 24px;
+  color: var(--uug-cb-light);
+  cursor: text;
+}
+
+.uug-control-bar__search:focus-within {
+  color: var(--uug-cb-accent);
+}
+
+.uug-control-bar__icon {
+  flex: none;
+}
+
+.uug-control-bar__search input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--uug-cb-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 36px;
+  appearance: none;
+}
+
+.uug-control-bar__search input::placeholder {
+  color: var(--uug-cb-light);
+  opacity: 1;
+}
+
+/* Hub's search has no clear button; browsers add one to type="search". */
+.uug-control-bar__search input::-webkit-search-cancel-button,
+.uug-control-bar__search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.uug-control-bar__search input:disabled {
+  cursor: not-allowed;
+}
+
+/* Tabs */
+.uug-control-bar__tabs {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.uug-control-bar__tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 12px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--uug-cb-light);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.uug-control-bar__tab:hover {
+  background: color-mix(in srgb, var(--card, #fff) 50%, transparent);
+  color: var(--uug-cb-muted);
+}
+
+.uug-control-bar__tab:focus-visible {
+  outline: 2px solid var(--uug-cb-accent);
+  outline-offset: -2px;
+}
+
+.uug-control-bar__tab.is-active {
+  background: color-mix(in srgb, var(--uug-cb-accent) 10%, transparent);
+  box-shadow: 0 3px var(--uug-cb-accent) inset;
+  color: var(--uug-cb-accent);
+}
+
+.uug-control-bar__count {
+  margin-left: 12px;
+  color: var(--uug-cb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.uug-control-bar__tab:hover .uug-control-bar__count,
+.uug-control-bar__tab.is-active .uug-control-bar__count {
+  color: var(--uug-cb-text);
+}
+
+/* Text at the end of the bar */
+.uug-control-bar__text {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  color: var(--uug-cb-muted);
+  font-size: 13px;
+  line-height: 36px;
+  white-space: nowrap;
+}
+
+.uug-control-bar__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -16,11 +16,9 @@ export interface ControlBarSearchProps extends Omit<InputHTMLAttributes<HTMLInpu
 }
 export function ControlBarSearch(props: ControlBarSearchProps): JSX.Element
 
-export interface ControlBarTabsProps {
-  children?: ReactNode
+export interface ControlBarTabsProps extends HTMLAttributes<HTMLDivElement> {
   /** Names the group of tabs for screen readers. */
   label?: string
-  className?: string
 }
 export function ControlBarTabs(props: ControlBarTabsProps): JSX.Element
 

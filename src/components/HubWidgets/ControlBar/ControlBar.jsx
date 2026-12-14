@@ -48,9 +48,9 @@ export function ControlBarSearch({ label, placeholder = 'Search', className, ...
 
 // ControlBarTabs groups the tabs of one filter; each ControlBarTab shows its
 // label and, when given, a count. The active tab carries aria-pressed.
-export function ControlBarTabs({ children, label = 'Filter', className }) {
+export function ControlBarTabs({ children, label = 'Filter', className, ...rest }) {
   return (
-    <div className={join('uug-control-bar__tabs', className)} role="group" aria-label={label}>
+    <div className={join('uug-control-bar__tabs', className)} role="group" aria-label={label} {...rest}>
       {children}
     </div>
   );

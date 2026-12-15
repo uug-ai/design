@@ -338,7 +338,7 @@ import { HubButton, HubTheme } from './components/HubWidgets'
 </HubTheme>
 ```
 
-The reusable-component catalog includes 136 stories in 15 groups (Illustrations is described above):
+The reusable-component catalog includes 137 stories in 15 groups (Illustrations is described above):
 
 | Story group | Hub source widgets |
 | --- | --- |

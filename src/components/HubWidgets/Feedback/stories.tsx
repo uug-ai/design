@@ -38,6 +38,21 @@ export const Badges: Story = {
     </div>
   },
 }
+// A count badge for work in progress: the fill shows how far it is, and a
+// minimum width keeps the text after it in place while the count grows.
+export const BadgeProgress: Story = {
+  render: () => <div className="hub-stack">
+    {[[7, 426, 2], [212, 426, 50], [426, 426, 100]].map(([count, total, progress]) =>
+      <div className="hub-row" key={count}>
+        <HubBadge title="Downloading" count={count} total={total} minWidth="104px" progress={progress} />
+        <span>Downloading recordings</span>
+      </div>)}
+    <div className="hub-row">
+      <HubBadge title="Saved to case" count={3} total={4} minWidth="104px" progress={75} />
+      <span>Saved to case</span>
+    </div>
+  </div>,
+}
 // The sidebar's outlined count chip: a menu entry's count, or "+n" after the
 // one item shown of a list. The small size sits inline in 11px text.
 export const CountBadges: Story = {

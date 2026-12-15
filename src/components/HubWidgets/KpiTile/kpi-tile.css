@@ -98,14 +98,15 @@ button.uug-kpi:focus-visible {
   max-height: 18px;
 }
 
-/* Icon fonts and SVGs with their own fills take the accent too. */
-.uug-kpi__icon svg,
+/* SVG icons take the accent. Filled icons (an app's icon kit) get the
+   fill; line icons (iconoir and the like: shapes that carry a stroke) keep
+   no fill and get the stroke. */
 .uug-kpi__icon svg * {
   fill: currentColor;
 }
 
-.uug-kpi__icon svg[fill='none'],
-.uug-kpi__icon svg[fill='none'] * {
+.uug-kpi__icon svg[stroke]:not([stroke='none']) *,
+.uug-kpi__icon svg [stroke]:not([stroke='none']) {
   fill: none;
   stroke: currentColor;
 }

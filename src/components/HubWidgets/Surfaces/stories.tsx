@@ -4,6 +4,7 @@ import { Plus, Star } from 'iconoir-react'
 import { HubBlockButton, HubButton, HubInput, HubToggle } from '../controls'
 import { HubBadge, HubBlockStatus } from '../feedback'
 import { HubBlock, HubCard, HubKpi } from '../surfaces'
+import { KpiTileExample, KpiTileRow, KpiTileTones } from '../KpiTile/example'
 
 const meta = {
   title: 'Components/Surfaces',
@@ -13,7 +14,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Hub Card, Block/BlockHeader/BlockBody/BlockFooter, and KPI presentations. Preserves production header/footer shadows, 24px card padding, 4px corners and responsive KPI type. Blocks are compositional: the consumer supplies body padding/content, just as in Angular. Expandable blocks keep their footer visible when collapsed.',
+        component: 'Hub Card, Block/BlockHeader/BlockBody/BlockFooter, KPI presentations (HubKpi), and the distributed KPI tile (KpiTile, Factory). Preserves production header/footer shadows, 24px card padding, 4px corners and responsive KPI type. Blocks are compositional: the consumer supplies body padding/content, just as in Angular. Expandable blocks keep their footer visible when collapsed.',
       },
     },
   },
@@ -92,6 +93,54 @@ export const AdvancedKpis: Story = {
     <HubKpi value={0} duration="00:12:15" count={24} change={18} regress={6} mode="occupancy" footer="Region occupancy" />
     <HubKpi value={25} total={50} overlay footer="Overlay KPI" />
   </div>,
+}
+const kpiTileDocs = 'A figure with an icon and label on top and one line of detail, for a row above a list: Factory\'s Discovery page. '
+  + 'Unlike HubKpi it can be a button that filters the list (`onClick`, `active`), take a tone, show progress, and keeps its label while loading. '
+  + 'Card, shadow and radius are Hub\'s; the accent is `--hub`, else the app\'s `--primary` (`--uug-kpi-accent` overrides it). '
+  + 'Like the control bar and tooltip, `KpiTile.jsx` and `kpi-tile.css` are distributed as they are: '
+  + '`npm run sync:kpi-tile -- <app>/src/components/KpiTile`, checked with `npm run test:kpi-tile:sync -- <app>/src/components/KpiTile`. '
+  + 'The app passes its own icon.'
+
+/** KPI tiles as on Factory's Discovery page. "Without an Agent" is a button: click it to toggle the filter. */
+export const KpiTileRowStory: Story = {
+  name: 'KPI tiles (Factory)',
+  render: () => <KpiTileRow />,
+  parameters: { docs: { description: { story: kpiTileDocs } } },
+}
+/** While a scan runs, the last tile shows its progress. */
+export const KpiTileScanning: Story = {
+  name: 'KPI tiles (scanning)',
+  render: () => <KpiTileRow scanning />,
+}
+/** The labels stay; the figures and details wait. */
+export const KpiTileLoading: Story = {
+  name: 'KPI tiles (loading)',
+  render: () => <KpiTileRow loading />,
+}
+/** The tones colour the figure. */
+export const KpiTileTonesStory: Story = {
+  name: 'KPI tiles (tones)',
+  render: () => <KpiTileTones />,
+}
+/** One tile; change it in the controls. */
+export const KpiTilePlayground: Story = {
+  name: 'KPI tile (playground)',
+  render: (_args, context) => <KpiTileExample {...(context.args as unknown as Parameters<typeof KpiTileExample>[0])} />,
+  args: {
+    label: 'Brands recognised',
+    value: '10',
+    total: '10',
+    detail: 'Hikvision 4 · Bosch · Capture · 4 more',
+    tone: '',
+    clickable: false,
+    active: false,
+    progress: 0,
+    loading: false,
+  } as never,
+  argTypes: {
+    tone: { control: 'inline-radio', options: ['', 'info', 'success', 'warn', 'alert'] },
+    progress: { control: { type: 'range', min: 0, max: 100 } },
+  } as never,
 }
 export const Composition: Story = {
   render: () => <div className="hub-stack">

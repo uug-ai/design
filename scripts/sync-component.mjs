@@ -5,6 +5,8 @@
 //   npm run test:control-bar:sync -- ../factory/frontend/src/components/ControlBar
 //   npm run sync:tooltip -- ../factory/frontend/src/components/Tooltip
 //   npm run test:tooltip:sync -- ../factory/frontend/src/components/Tooltip
+//   npm run sync:kpi-tile -- ../factory/frontend/src/components/KpiTile
+//   npm run test:kpi-tile:sync -- ../factory/frontend/src/components/KpiTile
 //
 // Each copy carries a banner naming this repository; the app imports the .jsx
 // (which imports its CSS) and changes nothing in it.
@@ -15,6 +17,7 @@ import { join, resolve } from 'node:path'
 const COMPONENTS = {
   'control-bar': { title: 'Control bar', dir: 'ControlBar', files: ['ControlBar.jsx', 'ControlBar.d.ts', 'control-bar.css'] },
   tooltip: { title: 'Tooltip', dir: 'Tooltip', files: ['Tooltip.jsx', 'Tooltip.d.ts', 'tooltip.css'] },
+  'kpi-tile': { title: 'KPI tile', dir: 'KpiTile', files: ['KpiTile.jsx', 'KpiTile.d.ts', 'kpi-tile.css'] },
 }
 
 const root = fileURLToPath(new URL('../', import.meta.url))

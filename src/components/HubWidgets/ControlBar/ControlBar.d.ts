@@ -1,5 +1,5 @@
 // Types for ControlBar.jsx, for TypeScript apps and this repository's
-// stories. Distributed with it by scripts/sync-control-bar.mjs.
+// stories. Distributed with it by scripts/sync-component.mjs.
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 
 export interface ControlBarProps extends HTMLAttributes<HTMLDivElement> {

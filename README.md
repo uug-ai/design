@@ -338,7 +338,7 @@ import { HubButton, HubTheme } from './components/HubWidgets'
 </HubTheme>
 ```
 
-The reusable-component catalog includes 131 stories in 15 groups (Illustrations is described above):
+The reusable-component catalog includes 136 stories in 15 groups (Illustrations is described above):
 
 | Story group | Hub source widgets |
 | --- | --- |
@@ -352,7 +352,7 @@ The reusable-component catalog includes 131 stories in 15 groups (Illustrations 
 | Navigation | `breadcrumb`, `gridtoggle`, `aspectratiotoggle`, language selection/switcher presentations |
 | Notifications | `toast-container`, `label`, `sitebadge`, `groupbadge`, `camerabadge`; actions, dismissal and pausable timers |
 | Feedback | `badge`, `status`, `infobox`, `block-status`, `progressbar`, `spinner`, `placeholder` |
-| Surfaces | `card`, `block`, `block-header`, `block-body`, `block-footer`, `kpi` |
+| Surfaces | `card`, `block`, `block-header`, `block-body`, `block-footer`, `kpi`; plus the KPI tile of Factory's Discovery page, distributed to other apps (see below) |
 | Modal | `modal`, `modalheader`, `modalbody`, `modalactions`, `showconfirm`; complete inline preview, full-width/centered/theater, move/resize and dirty-close confirmation |
 | Control bar | global `.control-bar` in `scss/app.scss` with `search` and its tabs; distributed to other apps (see below) |
 | Tooltip | `matTooltip` with `.mat-mdc-tooltip` and `.multiline-tooltip` in `scss/app.scss`; sides, multiline, clipped parents; distributed to other apps (see below) |
@@ -422,7 +422,7 @@ update this extraction against the source paths above.
 
 ### Distributed components
 
-Most components here are a reference only. Two are also the implementation
+Most components here are a reference only. Three are also the implementation
 other apps use:
 
 - **Control bar** ([src/components/HubWidgets/ControlBar](src/components/HubWidgets/ControlBar)):
@@ -430,6 +430,10 @@ other apps use:
 - **Tooltip** ([src/components/HubWidgets/Tooltip](src/components/HubWidgets/Tooltip)):
   Hub's `matTooltip` look for React apps. It opens on hover and keyboard focus
   and is drawn in `document.body`, so `overflow: hidden` parents do not clip it.
+- **KPI tile** ([src/components/HubWidgets/KpiTile](src/components/HubWidgets/KpiTile)):
+  a figure with an icon, label and detail line for a row above a list, on
+  Hub's card; it can be a button that filters the list, take a tone and show
+  progress. Its stories are under Components/Surfaces, next to HubKpi.
 
 Each is a `.jsx`, its `.d.ts` types and a `.css` file: plain JavaScript and CSS
 with no dependency beyond React 16.8 and react-dom, so React 17 JavaScript apps
@@ -445,6 +449,8 @@ npm run sync:control-bar -- ../factory/frontend/src/components/ControlBar
 npm run test:control-bar:sync -- ../factory/frontend/src/components/ControlBar
 npm run sync:tooltip -- ../factory/frontend/src/components/Tooltip
 npm run test:tooltip:sync -- ../factory/frontend/src/components/Tooltip
+npm run sync:kpi-tile -- ../factory/frontend/src/components/KpiTile
+npm run test:kpi-tile:sync -- ../factory/frontend/src/components/KpiTile
 ```
 
 Each copy starts with a banner naming this repository. Change the component

@@ -22,6 +22,8 @@
     "test:control-bar:sync": "node scripts/sync-component.mjs control-bar --check",
     "sync:tooltip": "node scripts/sync-component.mjs tooltip",
     "test:tooltip:sync": "node scripts/sync-component.mjs tooltip --check",
+    "sync:kpi-tile": "node scripts/sync-component.mjs kpi-tile",
+    "test:kpi-tile:sync": "node scripts/sync-component.mjs kpi-tile --check",
     "test:draw-blocks": "playwright test tests/draw-blocks.spec.ts",
     "build:all": "npm run build && npm run build-storybook",
     "preview": "vite preview",

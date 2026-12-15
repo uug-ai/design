@@ -1,0 +1,216 @@
+/*
+  KPI tile, after Hub's cards (hub-frontend `.card`, HubKpi): white card,
+  Hub's card shadow and radius, figure in the text colour. Distributed as it
+  is with KpiTile.jsx, which imports it. It reads Hub's theme variables and
+  falls back to other apps' names, then to Hub's light palette. An app can
+  set on .uug-kpi or any parent:
+
+    --uug-kpi-accent   icon tint, active border and info tone (Hub's --hub)
+*/
+
+.uug-kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--uug-kpi-columns, 4), minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1100px) {
+  .uug-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.uug-kpi {
+  --uug-kpi-a: var(--uug-kpi-accent, var(--hub, var(--primary, #84569f)));
+  --uug-kpi-text: var(--text, hsl(0, 0%, 15%));
+  --uug-kpi-muted: var(--text-muted, hsl(0, 3%, 41%));
+  --uug-kpi-bg-muted: var(--bg-muted, hsl(0, 4%, 89%));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 20px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius, 4px);
+  background: var(--card, #fff);
+  box-shadow: var(--hub-card-shadow, 0 4px 34px rgba(0, 0, 0, 0.04), 0 3px 4px rgba(0, 0, 0, 0.1));
+  color: var(--uug-kpi-text);
+  font: inherit;
+  text-align: left;
+}
+
+button.uug-kpi {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+button.uug-kpi:hover {
+  border-color: var(--uug-kpi-a);
+  transform: translateY(-1px);
+}
+
+button.uug-kpi:focus-visible {
+  outline: 2px solid var(--uug-kpi-a);
+  outline-offset: 2px;
+}
+
+.uug-kpi.is-active {
+  border-color: var(--uug-kpi-a);
+}
+
+.uug-kpi__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 30px;
+}
+
+.uug-kpi__icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--uug-kpi-a);
+}
+
+/* The tint is the accent at 14%, behind the icon. */
+.uug-kpi__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.14;
+}
+
+.uug-kpi__icon > * {
+  position: relative;
+  max-width: 18px;
+  max-height: 18px;
+}
+
+/* Icon fonts and SVGs with their own fills take the accent too. */
+.uug-kpi__icon svg,
+.uug-kpi__icon svg * {
+  fill: currentColor;
+}
+
+.uug-kpi__icon svg[fill='none'],
+.uug-kpi__icon svg[fill='none'] * {
+  fill: none;
+  stroke: currentColor;
+}
+
+.uug-kpi__label {
+  overflow: hidden;
+  color: var(--uug-kpi-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.uug-kpi__value {
+  display: flex;
+  align-items: baseline;
+  min-height: 40px;
+  margin-top: 10px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.uug-kpi__total {
+  color: var(--uug-kpi-muted);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.uug-kpi.is-info .uug-kpi__value {
+  color: var(--uug-kpi-a);
+}
+
+.uug-kpi.is-success .uug-kpi__value {
+  color: var(--success, hsl(131, 31%, 52%));
+}
+
+.uug-kpi.is-warn .uug-kpi__value {
+  color: var(--warning, hsl(47, 86%, 47%));
+}
+
+.uug-kpi.is-alert .uug-kpi__value {
+  color: var(--alert, hsl(2, 58%, 48%));
+}
+
+.uug-kpi__detail {
+  min-height: 20px;
+  overflow: hidden;
+  color: var(--uug-kpi-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uug-kpi__progress {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--uug-kpi-bg-muted);
+}
+
+.uug-kpi__progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--uug-kpi-a);
+  transition: width 0.4s ease;
+}
+
+.uug-kpi__placeholder {
+  display: inline-block;
+  width: 56px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--uug-kpi-bg-muted);
+  animation: uug-kpi-pulse 1.8s ease-in-out infinite;
+}
+
+.uug-kpi__placeholder--line {
+  width: 70%;
+  height: 12px;
+  vertical-align: middle;
+}
+
+@keyframes uug-kpi-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uug-kpi,
+  .uug-kpi__progress > span,
+  .uug-kpi__placeholder {
+    animation: none;
+    transition: none;
+  }
+}

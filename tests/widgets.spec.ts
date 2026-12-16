@@ -268,7 +268,7 @@ test('tables paginate and clamp filtered results, and load-more finishes', async
 })
 
 test('tags support adding, deduplicating and removing, and color input updates labels', async ({ page }) => {
-  await openStory(page, 'components-forms--tags')
+  await openStory(page, 'components-inputs-forms--tags')
   const input = page.getByRole('textbox', { name: 'Camera labels', exact: true })
   await input.fill('Urgent')
   await input.press('Enter')
@@ -279,7 +279,7 @@ test('tags support adding, deduplicating and removing, and color input updates l
   await page.getByRole('button', { name: 'Remove Urgent', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(page.getByRole('button', { name: 'Remove Urgent', exact: true })).toHaveCount(0)
-  await openStory(page, 'components-forms--color-input-and-labels')
+  await openStory(page, 'components-inputs-forms--color-input-and-labels')
   await page.getByLabel('Badge color (HEX)').evaluate((input: HTMLInputElement) => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
     if (!setter) throw new Error('Native input value setter is unavailable')

@@ -1,49 +1,46 @@
 import { useState } from 'react'
 import { RetentionInput } from './RetentionInput.jsx'
 
-const frame = { padding: 24, background: 'var(--bg)', color: 'var(--text)', maxWidth: 420 }
+const frame = { padding: 24, background: 'var(--bg)', color: 'var(--text)' }
 
-// Vault's account editor, Storage tab: recordings kept 30 days, or an assets
-// account (floor plans, logos) that keeps everything until it is deleted.
-export function RetentionInputExample(props: {
+// One field with its own days and Unlimited state, so every example can be
+// checked and unchecked.
+function Field({ label, days, unlimited, hint, error, readOnly }: {
   label: string
-  unit: string
-  value: string
-  unlimited: boolean
-  hint: string
-  error: string
-  readOnly: boolean
-  disabled: boolean
+  days: string
+  unlimited?: boolean
+  hint?: string
+  error?: string
+  readOnly?: boolean
 }) {
-  const [value, setValue] = useState(props.value)
-  const [unlimited, setUnlimited] = useState(props.unlimited)
+  const [value, setValue] = useState(days)
+  const [isUnlimited, setUnlimited] = useState(Boolean(unlimited))
+  const missing = !isUnlimited && !(Number.parseInt(value, 10) > 0)
   return (
-    <div style={frame}>
-      <RetentionInput
-        label={props.label}
-        unit={props.unit}
-        value={value}
-        onChange={event => setValue(event.target.value)}
-        unlimited={unlimited}
-        onUnlimitedChange={setUnlimited}
-        placeholder="Days to keep recordings"
-        hint={props.hint || undefined}
-        error={!unlimited && props.error ? props.error : undefined}
-        readOnly={props.readOnly}
-        disabled={props.disabled}
-      />
-    </div>
+    <RetentionInput
+      label={label}
+      value={value}
+      onChange={event => setValue(event.target.value)}
+      unlimited={isUnlimited}
+      onUnlimitedChange={setUnlimited}
+      placeholder="Days to keep recordings"
+      hint={isUnlimited ? 'Kept until deleted, for assets such as floor plans.' : hint}
+      error={error && missing ? error : undefined}
+      readOnly={readOnly}
+    />
   )
 }
 
+// Vault's account editor, Storage tab: a recordings account, an assets
+// account (Hub floor plans), a missing value and a read-only environment
+// account.
 export function RetentionInputStates() {
-  const [value, setValue] = useState('30')
   return (
     <div style={{ ...frame, maxWidth: 900, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 24 }}>
-      <RetentionInput label="Recordings account" value={value} onChange={event => setValue(event.target.value)} hint="Recordings older than this are deleted." />
-      <RetentionInput label="Assets account" value="30" unlimited hint="Floor plans and other assets are kept until deleted." />
-      <RetentionInput label="Without a number" value="" error="Enter a number of days, or choose Unlimited." />
-      <RetentionInput label="Environment account" value="" unlimited readOnly hint="Set by VAULT_ACCOUNTS; read-only here." />
+      <Field label="Recordings account" days="30" hint="Recordings older than this are deleted." />
+      <Field label="Assets account" days="30" unlimited />
+      <Field label="Without a number" days="" error="Enter a number of days, or choose Unlimited." />
+      <Field label="Environment account" days="" unlimited readOnly />
     </div>
   )
 }

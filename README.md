@@ -436,7 +436,8 @@ other apps use:
   progress. Its stories are under Components/Surfaces, next to HubKpi.
 - **Retention input** ([src/components/HubWidgets/RetentionInput](src/components/HubWidgets/RetentionInput)):
   a number of days with an **Unlimited** checkbox, for Vault's account editor.
-  Unlimited makes the field read-only and shows ∞ centred in it.
+  Unlimited makes the field read-only and shows ∞ centred in it. Its story is
+  Unlimited under Components/Forms/Fields.
 
 Each is a `.jsx`, its `.d.ts` types and a `.css` file: plain JavaScript and CSS
 with no dependency beyond React 16.8 and react-dom, so React 17 JavaScript apps

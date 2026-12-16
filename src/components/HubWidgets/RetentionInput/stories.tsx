@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { RetentionInputExample, RetentionInputStates } from './example'
 
 const meta = {
-  title: 'Components/Inputs/Retention input',
+  title: 'Components/Forms/Retention input',
   component: RetentionInputExample,
   tags: ['autodocs'],
   args: {

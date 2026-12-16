@@ -6,7 +6,7 @@ import { AdditionalFieldsExample } from '../examples'
 import { Plus, Star } from 'iconoir-react'
 
 const meta = {
-  title: 'Components/Inputs/Forms',
+  title: 'Components/Forms/Fields',
   component: HubInput,
   tags: ['autodocs'],
   args: { label: 'Camera name', placeholder: 'Enter a camera name', disabled: false, readOnly: false },

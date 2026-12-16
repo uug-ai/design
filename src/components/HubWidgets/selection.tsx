@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { NavArrowDown, Search, Xmark } from 'iconoir-react'
+import { Search, Xmark } from 'iconoir-react'
 import type { HubOption } from './controls'
 import { usePopup } from './usePopup'
 
@@ -20,8 +20,8 @@ type SelectionProps = {
   icon?: ReactNode
 }
 
-// Hub's control bar caret: a small filled triangle.
-const FilterCaret = () => <svg className="hub-select-caret" width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+// Hub's select caret: a small filled triangle.
+const Caret = () => <svg className="hub-select-caret" width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
   <path d="M6 6L0 0H12L6 6Z" fill="currentColor" />
 </svg>
 
@@ -59,7 +59,7 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
         {loading && <span className="hub-button-spinner" aria-hidden="true" />}
         {icon && <span className="hub-select-icon" aria-hidden="true">{icon}</span>}
         <span className="hub-select-value"><span className="hub-select-value-text">{text}</span>{selectedOptions.length > 1 && <span className="hub-selection-count">+{selectedOptions.length - 1}</span>}</span>
-        {filter ? <FilterCaret /> : <NavArrowDown width={12} height={12} aria-hidden="true" />}
+        <Caret />
       </button>
       {clearable && selected.some(item => !locked.includes(item)) && <button type="button" className="hub-selection-clear"
         disabled={disabled || readOnly || loading} aria-label={`Clear ${label}`}
@@ -87,7 +87,6 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
         {!filtered.length && <p className="hub-select-empty" role="status">No matching options</p>}
       </fieldset>
       {loadingMore && <p className="hub-select-empty" role="status">Loading more options...</p>}
-      {multiple && !filter && <button type="button" className="hub-popup-done" onClick={close}>Done</button>}
     </div>}
   </div>
 }

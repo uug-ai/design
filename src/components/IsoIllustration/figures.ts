@@ -1656,8 +1656,7 @@ function agentLink(): FigureDrawing {
   }
 }
 
-// An empty watchlist board on its stand with a bell hanging from a bracket
-// over it, and a camera wired to it: the Hub Watchlist without alerts. The rows are empty outlines,
+// An empty watchlist board on its stand with a bell hovering over it, and a camera wired to it: the Hub Watchlist without alerts. The rows are empty outlines,
 // the wire is dashed (nothing comes in yet), the bell swings now and then with
 // two rings around it and the camera's recording light blinks.
 function watchlist(): FigureDrawing {
@@ -1673,10 +1672,11 @@ function watchlist(): FigureDrawing {
     + `<line class="iso-detail iso-watchlist-row" x1="12" y1="${15.5 + k * 9}" x2="38" y2="${15.5 + k * 9}"/>`
   ).join('')
 
-  // The bell hangs from a bracket on the board: neutral faces like the rest,
-  // only its band, clapper and rings lit. It swings from its knob.
-  const [bellX, bellY] = P(47, 26, 82)
-  const bell = `<g transform="translate(${bellX} ${bellY}) scale(1.35)">`
+  // The bell hovers over the middle of the board: neutral faces like the rest,
+  // only its band, clapper and rings lit. It bobs, and swings from its knob.
+  const [bellX, bellY] = P(56, 26, 90)
+  const bell = '<g class="iso-watchlist-float">'
+    + `<g transform="translate(${bellX} ${bellY}) scale(1.35)">`
     + '<path class="iso-watchlist-ring iso-lit" d="M -9 8 A 9 9 0 0 0 -9 15 M -12.5 7 A 13 13 0 0 0 -12.5 17"/>'
     + '<path class="iso-watchlist-ring iso-lit" d="M 9 8 A 9 9 0 0 1 9 15 M 12.5 7 A 13 13 0 0 1 12.5 17"/>'
     + '<g class="iso-watchlist-bell">'
@@ -1697,7 +1697,7 @@ function watchlist(): FigureDrawing {
     + '<path class="iso-watchlist-band iso-lit" d="M -4.9 11.2 Q 0 12.7 4.9 11.2"/>'
     + '<path class="iso-detail" d="M -6.6 13 A 6.6 1.5 0 0 0 6.6 13"/>'
     + '<path class="iso-face iso-watchlist-outline" d="M -7 13.4 C -6.2 12.8 -5.1 12 -4.6 10.6 C -4 9 -3.6 6.5 -3.4 4.2 C -3.4 2.7 -1.9 2.2 0 2.2 C 1.9 2.2 3.4 2.7 3.4 4.2 C 3.6 6.5 4 9 4.6 10.6 C 5.1 12 6.2 12.8 7 13.4 A 7 1.8 0 0 1 -7 13.4 Z"/>'
-    + '</g></g>'
+    + '</g></g></g>'
 
   const markup = [
     onPlane(TOP(0, 0, 0), grid
@@ -1719,16 +1719,12 @@ function watchlist(): FigureDrawing {
       + '<line class="iso-detail" x1="21" y1="5.75" x2="40" y2="5.75"/>'
       + rows),
 
-    // The bracket: a post on the board's right end and an arm over to the bell.
-    box(74.5, 25, 49, 2, 2, 35),
-    box(46, 25, 84, 30.5, 2, 1.6),
-
     `<ellipse class="iso-halo" cx="${bellX}" cy="${bellY + 13}" rx="20" ry="17"/>`,
     bell,
   ].join('')
 
   return {
-    viewBox: frame([[0, 0, 0], [90, 0, 0], [90, 60, 0], [0, 60, 0], [34, 24, 49], [78, 24, 49], [8, 32, 34], [76.5, 25, 86], [47, 26, 86], [47, 26, 56]], 14),
+    viewBox: frame([[0, 0, 0], [90, 0, 0], [90, 60, 0], [0, 60, 0], [34, 24, 49], [78, 24, 49], [8, 32, 34], [56, 26, 94], [56, 26, 66]], 14),
     markup,
     glow: 1.6,
     bloom: 10,

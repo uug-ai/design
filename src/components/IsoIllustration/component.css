@@ -2237,6 +2237,122 @@
 }
 
 /* Reduced motion: hold the lit state and drop the travelling pulses. */
+/* cases: an empty evidence box with a lit recording clip over it. The clip
+   drops in behind the near walls and fades, the label lights as the case is
+   made, the halo in the box flares, and the clip appears again above. */
+.iso-figure--cases .iso-cases-inner {
+  fill: var(--iso-side);
+}
+
+.iso-figure--cases .iso-cases-inner--side {
+  fill: var(--iso-front);
+}
+
+.iso-figure--cases .iso-cases-floor {
+  fill: var(--iso-side);
+}
+
+.iso-figure--cases .iso-cases-rim {
+  fill: none;
+  stroke: var(--iso-line);
+  stroke-width: 1;
+}
+
+.iso-figure--cases .iso-cases-frame {
+  fill: var(--iso-pane);
+  stroke: var(--iso-color);
+  stroke-width: 1.2;
+}
+
+.iso-figure--cases .iso-cases-play {
+  fill: var(--iso-color);
+}
+
+.iso-figure--cases .iso-cases-scrub {
+  stroke: var(--iso-line);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.iso-figure--cases .iso-cases-scrub--done {
+  stroke: var(--iso-color);
+}
+
+.iso-figure--cases .iso-cases-label {
+  fill: var(--iso-top);
+  stroke: var(--iso-line);
+  stroke-width: 0.9;
+  animation: iso-cases-label 4s ease-in-out infinite;
+}
+
+.iso-figure--cases .iso-cases-clip {
+  animation: iso-cases-clip 4s ease-in-out infinite;
+}
+
+.iso-figure--cases .iso-halo {
+  opacity: 0.25;
+  animation: iso-cases-halo 4s ease-in-out infinite;
+}
+
+/* Fades in above, hovers, drops 28 into the box (58%), fades out there. */
+@keyframes iso-cases-clip {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  12%,
+  32% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  22% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  58% {
+    opacity: 1;
+    transform: translateY(28px);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes iso-cases-label {
+  0%,
+  56%,
+  90%,
+  100% {
+    fill: var(--iso-top);
+    stroke: var(--iso-line);
+  }
+
+  64%,
+  80% {
+    fill: var(--iso-pane-on);
+    stroke: var(--iso-color);
+  }
+}
+
+@keyframes iso-cases-halo {
+  0%,
+  52%,
+  85%,
+  100% {
+    opacity: 0.25;
+  }
+
+  64% {
+    opacity: 0.6;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .iso-illustration :is(.iso-pane, .iso-halo, .iso-beacon, .iso-beacon-halo, .iso-led, .iso-radar, .iso-hub-reveal) {
     animation: none;
@@ -2259,6 +2375,10 @@
   }
 
   .iso-figure--workflows :is(.iso-workflows-pulse, .iso-workflows-card, .iso-workflows-node, .iso-workflows-mail, .iso-halo) {
+    animation: none;
+  }
+
+  .iso-figure--cases :is(.iso-cases-clip, .iso-cases-label, .iso-halo) {
     animation: none;
   }
 

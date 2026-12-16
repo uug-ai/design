@@ -16,11 +16,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'platform-setup-done'
   | 'watchlist'
   | 'workflows'
+  | 'cases'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem', 'agent-link',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist', 'workflows',
+  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist', 'workflows', 'cases',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1789,6 +1790,57 @@ function workflows(): FigureDrawing {
   }
 }
 
+// An empty evidence box with a lit recording clip hovering over it: the Hub
+// Cases page without cases ("go to the media section and select a media item").
+// The clip drops into the box behind its near wall and fades, the box's label
+// lights as the case is made, and the clip appears again above.
+function cases(): FigureDrawing {
+  const grid = range(0, 90, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="12" x2="${at}" y2="72"/>`
+  ).join('') + range(12, 72, 15).map(at =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="90" y2="${at}"/>`
+  ).join('')
+
+  // The box: x 24..68, y 26..56, 16 high, open at the top.
+  const [haloX, haloY] = P(46, 41, 0)
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid),
+
+    // Inside: the floor and the two far walls.
+    onPlane(TOP(24, 26, 0), '<rect class="iso-face iso-cases-floor" width="44" height="30"/>'),
+    `<rect class="iso-face iso-cases-inner" transform="${FRONT(24, 26, 16)}" width="44" height="16"/>`,
+    `<rect class="iso-face iso-cases-inner iso-cases-inner--side" transform="${SIDE(24, 56, 16)}" width="30" height="16"/>`,
+
+    `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="20" ry="12"/>`,
+
+    // The clip: a lit frame with a play mark and a scrub bar. Drawn before the
+    // near walls, so they hide it as it drops in.
+    '<g class="iso-cases-clip">'
+    + onPlane(FRONT(34, 50, 46),
+      '<rect class="iso-cases-frame iso-lit" width="24" height="16" rx="1"/>'
+      + '<path class="iso-cases-play iso-lit" d="M 10 4.2 L 15.6 7.6 L 10 11 Z"/>'
+      + '<line class="iso-cases-scrub" x1="3.5" y1="13.4" x2="20.5" y2="13.4"/>'
+      + '<line class="iso-cases-scrub iso-cases-scrub--done iso-lit" x1="3.5" y1="13.4" x2="10.5" y2="13.4"/>')
+    + '</g>',
+
+    // The near walls, the rim and the label.
+    `<rect class="iso-face iso-front" transform="${FRONT(24, 56, 16)}" width="44" height="16"/>`,
+    `<rect class="iso-face iso-side" transform="${SIDE(68, 56, 16)}" width="30" height="16"/>`,
+    onPlane(TOP(24, 26, 16), '<rect class="iso-cases-rim" width="44" height="30"/>'),
+    onPlane(FRONT(24, 56, 16), '<rect class="iso-cases-label" x="15" y="4" width="14" height="7" rx="0.8"/>'
+      + '<line class="iso-detail" x1="17.5" y1="6.6" x2="26.5" y2="6.6"/>'
+      + '<line class="iso-detail" x1="17.5" y1="8.6" x2="23" y2="8.6"/>'),
+  ].join('')
+
+  return {
+    viewBox: frame([[0, 12, 0], [90, 12, 0], [90, 72, 0], [0, 72, 0], [34, 50, 52], [58, 50, 52], [68, 26, 16]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1814,6 +1866,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'agent-link': agentLink,
   watchlist,
   workflows,
+  cases,
 }
 
 /**

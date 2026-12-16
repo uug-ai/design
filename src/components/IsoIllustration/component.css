@@ -414,6 +414,160 @@
   }
 }
 
+/* watchlist: an empty watchlist board with a bell hanging over it and a camera wired
+   to it. The bell swings now and then and two rings fade out around it, the
+   camera's recording light blinks, and when the figure glows the halo breathes
+   with the bell. */
+.iso-figure--watchlist .iso-watchlist-row {
+  stroke-dasharray: 2 2;
+}
+
+.iso-figure--watchlist .iso-watchlist-header {
+  fill: var(--iso-pane);
+  stroke: var(--iso-color);
+  stroke-width: 1;
+}
+
+.iso-figure--watchlist .iso-watchlist-body {
+  fill: var(--iso-top);
+  stroke: none;
+}
+
+.iso-figure--watchlist .iso-watchlist-shade {
+  fill: var(--iso-side);
+  stroke: none;
+}
+
+.iso-figure--watchlist .iso-watchlist-gleam {
+  fill: none;
+  stroke: color-mix(in srgb, var(--iso-text) 45%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.iso-figure--watchlist .iso-watchlist-outline {
+  fill: none;
+}
+
+.iso-figure--watchlist .iso-watchlist-loop,
+.iso-figure--watchlist .iso-watchlist-clapper-rod {
+  fill: none;
+  stroke: var(--iso-line);
+  stroke-width: 1;
+}
+
+.iso-figure--watchlist .iso-watchlist-band {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.iso-figure--watchlist .iso-watchlist-clapper-ball {
+  fill: var(--iso-color);
+}
+
+.iso-figure--watchlist .iso-watchlist-clapper {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: iso-watchlist-clapper 3.2s ease-in-out infinite;
+}
+
+.iso-figure--watchlist .iso-watchlist-bell {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: iso-watchlist-swing 3.2s ease-in-out infinite;
+}
+
+.iso-figure--watchlist .iso-watchlist-ring {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: iso-watchlist-ring 3.2s ease-out infinite;
+}
+
+.iso-figure--watchlist .iso-watchlist-led {
+  fill: var(--iso-color);
+  animation: iso-away-blink 2.4s ease-in-out infinite;
+}
+
+.iso-figure--watchlist .iso-halo {
+  opacity: 0.3;
+  animation: iso-no-access-halo 3.2s ease-in-out infinite;
+}
+
+@keyframes iso-watchlist-swing {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+
+  48% {
+    transform: rotate(9deg);
+  }
+
+  56% {
+    transform: rotate(-7deg);
+  }
+
+  64% {
+    transform: rotate(4deg);
+  }
+
+  72% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* The clapper lags the bell: it swings the other way inside it, then strikes. */
+@keyframes iso-watchlist-clapper {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+
+  47% {
+    transform: rotate(-10deg);
+  }
+
+  52% {
+    transform: rotate(7deg);
+  }
+
+  60% {
+    transform: rotate(-6deg);
+  }
+
+  68% {
+    transform: rotate(3deg);
+  }
+
+  76% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes iso-watchlist-ring {
+  0%,
+  44% {
+    opacity: 0;
+  }
+
+  52% {
+    opacity: 0.8;
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes iso-away-tick {
   to {
     transform: rotate(360deg);
@@ -1927,6 +2081,14 @@
 
   .iso-figure--no-access :is(.iso-no-access-led, .iso-halo) {
     animation: none;
+  }
+
+  .iso-figure--watchlist :is(.iso-watchlist-bell, .iso-watchlist-clapper, .iso-watchlist-ring, .iso-watchlist-led, .iso-halo) {
+    animation: none;
+  }
+
+  .iso-figure--watchlist .iso-watchlist-ring {
+    opacity: 0.5;
   }
 
   .iso-figure--lost-camera :is(.iso-lost-camera-ping, .iso-lost-camera-led, .iso-halo) {

@@ -1680,12 +1680,23 @@ function watchlist(): FigureDrawing {
     + '<path class="iso-watchlist-ring" d="M -9 8 A 9 9 0 0 0 -9 15 M -12.5 7 A 13 13 0 0 0 -12.5 17"/>'
     + '<path class="iso-watchlist-ring" d="M 9 8 A 9 9 0 0 1 9 15 M 12.5 7 A 13 13 0 0 1 12.5 17"/>'
     + '<g class="iso-watchlist-bell">'
-    + '<circle class="iso-face iso-top" cx="0" cy="1.3" r="1.3"/>'
-    + '<path class="iso-face iso-top" d="M -6 13 C -6 6 -4.2 2.4 0 2.4 C 4.2 2.4 6 6 6 13 Z"/>'
-    + '<path class="iso-watchlist-shade" d="M 0.8 2.5 C 4.4 2.9 6 6.2 6 13 H 2.6 C 2.6 7 2.2 4 0.8 2.5 Z"/>'
-    + '<path class="iso-watchlist-band iso-lit" d="M -5.7 9.6 Q 0 11.4 5.7 9.6"/>'
-    + '<circle class="iso-watchlist-clapper iso-lit" cx="0" cy="15.6" r="1.5"/>'
-    + '<ellipse class="iso-watchlist-mouth" cx="0" cy="13" rx="6.6" ry="1.7"/>'
+    // The clapper hangs inside: drawn first, so only its ball shows below the
+    // lip. It swings a beat behind the bell, which makes it strike.
+    + '<g class="iso-watchlist-clapper">'
+    + '<line class="iso-watchlist-clapper-rod" x1="0" y1="3" x2="0" y2="14.5"/>'
+    + '<circle class="iso-watchlist-clapper-ball iso-lit" cx="0" cy="15.5" r="1.45"/>'
+    + '</g>'
+    // Crown loop, then the body: narrow crown, waist and a flared lip.
+    + '<path class="iso-watchlist-loop" d="M -1.3 2.6 V 1.4 A 1.3 1.3 0 0 1 1.3 1.4 V 2.6"/>'
+    + '<path class="iso-watchlist-body" d="M -7 13.4 C -6.2 12.8 -5.1 12 -4.6 10.6 C -4 9 -3.6 6.5 -3.4 4.2 C -3.4 2.7 -1.9 2.2 0 2.2 C 1.9 2.2 3.4 2.7 3.4 4.2 C 3.6 6.5 4 9 4.6 10.6 C 5.1 12 6.2 12.8 7 13.4 A 7 1.8 0 0 1 -7 13.4 Z"/>'
+    // Shade on the right flank and a highlight down the left one.
+    + '<path class="iso-watchlist-shade" d="M 1.4 2.3 C 2.7 2.5 3.4 3.1 3.4 4.2 C 3.6 6.5 4 9 4.6 10.6 C 5.1 12 6.2 12.8 7 13.4 A 7 1.8 0 0 1 3.6 15 C 3.1 11.5 2.6 6.5 1.4 2.3 Z"/>'
+    + '<path class="iso-watchlist-gleam" d="M -2.3 4.6 C -2.4 7 -2.7 9.2 -3.3 10.9"/>'
+    // Shoulder line, the lit sound bow and the rim just above the lip.
+    + '<path class="iso-detail" d="M -3.45 5.3 Q 0 6.2 3.45 5.3"/>'
+    + '<path class="iso-watchlist-band iso-lit" d="M -4.9 11.2 Q 0 12.7 4.9 11.2"/>'
+    + '<path class="iso-detail" d="M -6.6 13 A 6.6 1.5 0 0 0 6.6 13"/>'
+    + '<path class="iso-face iso-watchlist-outline" d="M -7 13.4 C -6.2 12.8 -5.1 12 -4.6 10.6 C -4 9 -3.6 6.5 -3.4 4.2 C -3.4 2.7 -1.9 2.2 0 2.2 C 1.9 2.2 3.4 2.7 3.4 4.2 C 3.6 6.5 4 9 4.6 10.6 C 5.1 12 6.2 12.8 7 13.4 A 7 1.8 0 0 1 -7 13.4 Z"/>'
     + '</g></g>'
 
   const markup = [

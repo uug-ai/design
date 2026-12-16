@@ -428,13 +428,31 @@
   stroke-width: 1;
 }
 
+.iso-figure--watchlist .iso-watchlist-body {
+  fill: var(--iso-top);
+  stroke: none;
+}
+
 .iso-figure--watchlist .iso-watchlist-shade {
   fill: var(--iso-side);
   stroke: none;
 }
 
-.iso-figure--watchlist .iso-watchlist-mouth {
-  fill: var(--iso-side);
+.iso-figure--watchlist .iso-watchlist-gleam {
+  fill: none;
+  stroke: color-mix(in srgb, var(--iso-text) 45%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.iso-figure--watchlist .iso-watchlist-outline {
+  fill: none;
+}
+
+.iso-figure--watchlist .iso-watchlist-loop,
+.iso-figure--watchlist .iso-watchlist-clapper-rod {
+  fill: none;
   stroke: var(--iso-line);
   stroke-width: 1;
 }
@@ -446,8 +464,14 @@
   stroke-linecap: round;
 }
 
-.iso-figure--watchlist .iso-watchlist-clapper {
+.iso-figure--watchlist .iso-watchlist-clapper-ball {
   fill: var(--iso-color);
+}
+
+.iso-figure--watchlist .iso-watchlist-clapper {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: iso-watchlist-clapper 3.2s ease-in-out infinite;
 }
 
 .iso-figure--watchlist .iso-watchlist-bell {
@@ -496,6 +520,35 @@
 
   72% {
     transform: rotate(-1.5deg);
+  }
+}
+
+/* The clapper lags the bell: it swings the other way inside it, then strikes. */
+@keyframes iso-watchlist-clapper {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+
+  47% {
+    transform: rotate(-10deg);
+  }
+
+  52% {
+    transform: rotate(7deg);
+  }
+
+  60% {
+    transform: rotate(-6deg);
+  }
+
+  68% {
+    transform: rotate(3deg);
+  }
+
+  76% {
+    transform: rotate(0);
   }
 }
 
@@ -2030,7 +2083,7 @@
     animation: none;
   }
 
-  .iso-figure--watchlist :is(.iso-watchlist-bell, .iso-watchlist-ring, .iso-watchlist-led, .iso-halo) {
+  .iso-figure--watchlist :is(.iso-watchlist-bell, .iso-watchlist-clapper, .iso-watchlist-ring, .iso-watchlist-led, .iso-halo) {
     animation: none;
   }
 

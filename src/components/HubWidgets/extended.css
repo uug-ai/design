@@ -262,3 +262,6 @@
 .hub-widgets[data-hub-theme='dark'] .hub-select--filter .hub-select-option.is-selected { color: var(--text); }
 /* In a control bar a filter does not grow with a long name (Hub caps them too). */
 .hub-widgets .uug-control-bar__filtering > .hub-select--filter { flex: 0 1 220px; min-width: 0; max-width: 240px; }
+/* Hub's filter search: a hairline under it, no focus underline (it is focused as the dropdown opens). */
+.hub-widgets .hub-select--filter .hub-select-search { padding: 0 24px; }
+.hub-widgets .hub-select--filter .hub-select-search:focus-within { box-shadow: none; }

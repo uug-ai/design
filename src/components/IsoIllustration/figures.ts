@@ -1677,8 +1677,8 @@ function watchlist(): FigureDrawing {
   // only its band, clapper and rings lit. It swings from its knob.
   const [bellX, bellY] = P(47, 26, 82)
   const bell = `<g transform="translate(${bellX} ${bellY}) scale(1.35)">`
-    + '<path class="iso-watchlist-ring" d="M -9 8 A 9 9 0 0 0 -9 15 M -12.5 7 A 13 13 0 0 0 -12.5 17"/>'
-    + '<path class="iso-watchlist-ring" d="M 9 8 A 9 9 0 0 1 9 15 M 12.5 7 A 13 13 0 0 1 12.5 17"/>'
+    + '<path class="iso-watchlist-ring iso-lit" d="M -9 8 A 9 9 0 0 0 -9 15 M -12.5 7 A 13 13 0 0 0 -12.5 17"/>'
+    + '<path class="iso-watchlist-ring iso-lit" d="M 9 8 A 9 9 0 0 1 9 15 M 12.5 7 A 13 13 0 0 1 12.5 17"/>'
     + '<g class="iso-watchlist-bell">'
     // The clapper hangs inside: drawn first, so only its ball shows below the
     // lip. It swings a beat behind the bell, which makes it strike.

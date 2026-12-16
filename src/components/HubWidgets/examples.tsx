@@ -16,15 +16,23 @@ import { HubModal } from './surfaces'
 const sites = [{ value: 'ghent', text: 'Ghent - Bijlokehof' }, { value: 'new-york', text: 'New York - Midtown' },
   { value: 'cape-town', text: 'Cape Town - Waterfront' }, { value: 'locked', text: 'Managed site', disabled: true }]
 
-export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false }: {
-  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean
+// Device names as cameras report them: long, without spaces to break on.
+const longNames = [
+  { value: 'front', text: 'Bijlokehof-entrance-north-gate-PTZ-camera-01-4K-hikvision' },
+  { value: 'loading', text: 'Warehouse loading dock 3 - outdoor fisheye camera (east side, above the shutter)' },
+  { value: 'lobby', text: 'Lobby' },
+]
+
+export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false, longNames: useLongNames = false }: {
+  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean; longNames?: boolean
 }) {
-  const [site, setSite] = useState('ghent')
-  const [selected, setSelected] = useState(['ghent', 'new-york'])
+  const options = useLongNames ? longNames : sites
+  const [site, setSite] = useState(useLongNames ? 'front' : 'ghent')
+  const [selected, setSelected] = useState(useLongNames ? ['front', 'loading'] : ['ghent', 'new-york'])
   return <div className="hub-stack">
-    <HubSelect label="Primary site" options={sites} value={site} onChange={setSite} disabled={disabled}
+    <HubSelect label="Primary site" options={options} value={site} onChange={setSite} disabled={disabled}
       readOnly={readOnly} error={error} searchable={searchable} clearable loading={loading} />
-    <HubMultiSelect label="Monitored sites" options={sites} value={selected} onChange={setSelected} disabled={disabled}
+    <HubMultiSelect label="Monitored sites" options={options} value={selected} onChange={setSelected} disabled={disabled}
       readOnly={readOnly} error={error} searchable={searchable} locked={locked ? ['ghent'] : []} clearable loadingMore={loading} />
     {locked && <p>Ghent is locked. Clearing keeps locked selections.</p>}
     <output>Selected sites: {selected.join(', ') || 'none'}</output>

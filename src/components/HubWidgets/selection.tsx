@@ -30,6 +30,8 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
   const selectedOptions = options.filter(option => selected.includes(option.value))
   const filtered = options.filter(option => option.text.toLocaleLowerCase().includes(search.toLocaleLowerCase()))
   const text = selectedOptions.length ? selectedOptions[0].text : 'Select'
+  // Long names are cut short with an ellipsis; the tooltip shows them whole.
+  const fullText = selectedOptions.map(option => option.text).join(', ')
   const close = () => { popup.setOpen(false); popup.triggerRef.current?.focus() }
   useLayoutEffect(() => {
     if (popup.open) popup.panelRef.current?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus({ preventScroll: true })
@@ -41,6 +43,7 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
         aria-label={`${label}: ${text}${selectedOptions.length > 1 ? ` and ${selectedOptions.length - 1} more` : ''}`}
         aria-readonly={readOnly || undefined} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
         aria-expanded={popup.open} aria-haspopup="dialog" aria-controls={popup.open ? `${id}-popup` : undefined}
+        title={fullText || undefined}
         onClick={() => { if (!readOnly) { popup.setOpen(!popup.open); setSearch('') } }}>
         {loading && <span className="hub-button-spinner" aria-hidden="true" />}
         <span>{text}{selectedOptions.length > 1 && <span className="hub-selection-count">+{selectedOptions.length - 1}</span>}</span>
@@ -58,8 +61,8 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
       </div>}
       <fieldset><legend className="hub-sr-only">{label}</legend>
         {filtered.map(option => <label key={option.value}
-          className={`hub-select-option ${selected.includes(option.value) ? 'is-selected' : ''}`}>
-          {option.icon && <span aria-hidden="true">{option.icon}</span>}<span>{option.text}</span>
+          className={`hub-select-option ${selected.includes(option.value) ? 'is-selected' : ''}`} title={option.text}>
+          {option.icon && <span aria-hidden="true">{option.icon}</span>}<span className="hub-select-option-text">{option.text}</span>
           <input type={multiple ? 'checkbox' : 'radio'} name={id} value={option.value}
             checked={selected.includes(option.value)} disabled={option.disabled || locked.includes(option.value)}
             onChange={() => {

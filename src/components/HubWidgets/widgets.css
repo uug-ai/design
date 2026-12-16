@@ -154,6 +154,8 @@
 .hub-widgets .hub-select-option:is(:hover, :focus-within) { background: var(--card-muted); }
 .hub-widgets .hub-select-option.is-selected { background: hsla(var(--hub-hsl), 0.1); color: var(--hub); font-weight: 500; }
 .hub-widgets .hub-select-option input { opacity: 0.7; }
+/* A long name stays on one line, cut short; the option's tooltip shows it whole. */
+.hub-widgets .hub-select-option-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hub-widgets .hub-select-empty { padding: 12px 24px; }
 .hub-widgets .hub-checkbox { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 24px; color: var(--text-muted); font-size: 14px; line-height: 60px; cursor: pointer; }
 .hub-widgets .hub-toggle-field { display: flex; align-items: flex-start; gap: 18px; margin: 12px 0; cursor: pointer; }

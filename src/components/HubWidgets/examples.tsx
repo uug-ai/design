@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, EditPencil, Plus, Refresh, Trash, XmarkCircle } from 'iconoir-react'
+import { Download, EditPencil, Group, Label, MapPin, Plus, Refresh, Trash, VideoCamera, XmarkCircle } from 'iconoir-react'
+import { ControlBar, ControlBarSearch } from './ControlBar/ControlBar.jsx'
 import {
   HubButton, HubColorInput, HubInput, HubMultiSelect, HubSearch, HubSelect, HubTags, HubTextarea,
 } from './controls'
@@ -16,26 +17,45 @@ import { HubModal } from './surfaces'
 const sites = [{ value: 'ghent', text: 'Ghent - Bijlokehof' }, { value: 'new-york', text: 'New York - Midtown' },
   { value: 'cape-town', text: 'Cape Town - Waterfront' }, { value: 'locked', text: 'Managed site', disabled: true }]
 
-// Device names as cameras report them: long, without spaces to break on.
-const longNames = [
-  { value: 'front', text: 'Bijlokehof-entrance-north-gate-PTZ-camera-01-4K-hikvision' },
-  { value: 'loading', text: 'Warehouse loading dock 3 - outdoor fisheye camera (east side, above the shutter)' },
-  { value: 'lobby', text: 'Lobby' },
-]
-
-export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false, longNames: useLongNames = false }: {
-  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean; longNames?: boolean
+export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false }: {
+  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean
 }) {
-  const options = useLongNames ? longNames : sites
-  const [site, setSite] = useState(useLongNames ? 'front' : 'ghent')
-  const [selected, setSelected] = useState(useLongNames ? ['front', 'loading'] : ['ghent', 'new-york'])
+  const [site, setSite] = useState('ghent')
+  const [selected, setSelected] = useState(['ghent', 'new-york'])
   return <div className="hub-stack">
-    <HubSelect label="Primary site" options={options} value={site} onChange={setSite} disabled={disabled}
+    <HubSelect label="Primary site" options={sites} value={site} onChange={setSite} disabled={disabled}
       readOnly={readOnly} error={error} searchable={searchable} clearable loading={loading} />
-    <HubMultiSelect label="Monitored sites" options={options} value={selected} onChange={setSelected} disabled={disabled}
+    <HubMultiSelect label="Monitored sites" options={sites} value={selected} onChange={setSelected} disabled={disabled}
       readOnly={readOnly} error={error} searchable={searchable} locked={locked ? ['ghent'] : []} clearable loadingMore={loading} />
     {locked && <p>Ghent is locked. Clearing keeps locked selections.</p>}
     <output>Selected sites: {selected.join(', ') || 'none'}</output>
+  </div>
+}
+
+// Device names as cameras report them: long, some without spaces to break on.
+const devices = [
+  { value: 'front', text: 'Bijlokehof-entrance-north-gate-PTZ-camera-01-4K-hikvision' },
+  { value: 'dock', text: 'Warehouse loading dock 3 - outdoor fisheye camera (east side, above the shutter)' },
+  { value: 'lobby', text: 'Lobby' },
+  { value: 'parking', text: 'Parking' },
+]
+const people = [{ value: 'ann', text: 'Ann Peeters' }, { value: 'tom', text: 'Tom Janssens' }]
+const caseLabels = [{ value: 'theft', text: 'Theft' }, { value: 'damage', text: 'Damage' }]
+
+/** Hub's case filters: the filter variant in the control bar, as on the Cases page. */
+export function SelectionFiltersExample({ longNames = false }: { longNames?: boolean }) {
+  const [siteValue, setSiteValue] = useState<string[]>(longNames ? ['ghent'] : [])
+  const [deviceValue, setDeviceValue] = useState<string[]>(longNames ? ['front', 'dock'] : [])
+  const [assignees, setAssignees] = useState<string[]>([])
+  const [labelValue, setLabelValue] = useState<string[]>([])
+  return <div style={{ padding: '24px 24px 8px', background: 'var(--bg)', ['--uug-control-bar-gutter' as string]: '24px' }}>
+    <ControlBar>
+      <ControlBarSearch placeholder="Search cases" />
+      <HubMultiSelect label="Sites" variant="filter" icon={<MapPin />} options={sites} value={siteValue} onChange={setSiteValue} />
+      <HubMultiSelect label="Devices" variant="filter" icon={<VideoCamera />} options={devices} value={deviceValue} onChange={setDeviceValue} />
+      <HubMultiSelect label="Assignees" variant="filter" icon={<Group />} options={people} value={assignees} onChange={setAssignees} />
+      <HubMultiSelect label="Labels" variant="filter" icon={<Label />} options={caseLabels} value={labelValue} onChange={setLabelValue} />
+    </ControlBar>
   </div>
 }
 

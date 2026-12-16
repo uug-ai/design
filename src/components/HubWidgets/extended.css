@@ -237,3 +237,28 @@
   .hub-widgets .hub-error-summary-ring { animation: hub-error-summary-fade 1.2s ease-out forwards; background: var(--alert); }
 }
 
+/* The filter variant is Hub's control bar MultiSelect / RadioSelect
+   (hub-frontend shared/widgets/multiselect): icon, muted name and a small
+   filled caret; the picked value in the text colour. Its dropdown is 250px,
+   borderless, with a pointer in the card colour; options are muted 15px rows
+   with the checkbox on the right. Long names stay on one line. */
+.hub-widgets .hub-select--filter .hub-select-trigger { gap: 12px; color: var(--text-muted); font-weight: 400; transition: all 0.1s; }
+.hub-widgets .hub-select--filter .hub-select-trigger:is(:hover, :focus-visible) { color: var(--text); }
+.hub-widgets .hub-select--filter .hub-select-trigger.has-value .hub-select-value-text { color: var(--text); font-weight: 500; }
+.hub-widgets .hub-select-icon { display: flex; flex: 0 0 18px; align-items: center; }
+.hub-widgets .hub-select-icon svg { width: 18px; height: 18px; }
+.hub-widgets .hub-select-value { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
+.hub-widgets .hub-select-value-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hub-widgets .hub-select-value .hub-selection-count { flex-shrink: 0; line-height: 20px; }
+.hub-widgets .hub-select-caret { flex: 0 0 12px; }
+.hub-widgets .hub-select--filter .hub-select-dropdown.hub-popup { overflow: visible; border: 0; }
+.hub-widgets .hub-select--filter .hub-select-dropdown::before { content: ''; position: absolute; top: -9px; inset-inline-start: 20px; width: 18px; height: 9px; background: var(--card); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.hub-widgets .hub-select--filter .hub-select-dropdown.is-above::before { top: auto; bottom: -9px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.hub-widgets .hub-select--filter .hub-select-dropdown fieldset { max-height: min(360px, calc(var(--hub-popup-max-height, 360px) - 50px)); overflow-y: auto; border-radius: 0 0 var(--radius) var(--radius); }
+.hub-widgets .hub-select--filter .hub-select-option { font-size: 15px; color: var(--text-muted); }
+.hub-widgets .hub-select--filter .hub-select-option:is(:hover, :focus-within) { color: var(--text); }
+.hub-widgets .hub-select--filter .hub-select-option.is-selected { color: var(--hub); }
+.hub-widgets .hub-select--filter .hub-select-option input { flex-shrink: 0; opacity: 0.5; }
+.hub-widgets[data-hub-theme='dark'] .hub-select--filter .hub-select-option.is-selected { color: var(--text); }
+/* In a control bar a filter does not grow with a long name (Hub caps them too). */
+.hub-widgets .uug-control-bar__filtering > .hub-select--filter { flex: 0 1 220px; min-width: 0; max-width: 240px; }

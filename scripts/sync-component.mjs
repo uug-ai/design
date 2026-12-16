@@ -7,6 +7,8 @@
 //   npm run test:tooltip:sync -- ../factory/frontend/src/components/Tooltip
 //   npm run sync:kpi-tile -- ../factory/frontend/src/components/KpiTile
 //   npm run test:kpi-tile:sync -- ../factory/frontend/src/components/KpiTile
+//   npm run sync:retention-input -- ../vault/frontend/src/components/RetentionInput
+//   npm run test:retention-input:sync -- ../vault/frontend/src/components/RetentionInput
 //
 // Each copy carries a banner naming this repository; the app imports the .jsx
 // (which imports its CSS) and changes nothing in it.
@@ -18,6 +20,7 @@ const COMPONENTS = {
   'control-bar': { title: 'Control bar', dir: 'ControlBar', files: ['ControlBar.jsx', 'ControlBar.d.ts', 'control-bar.css'] },
   tooltip: { title: 'Tooltip', dir: 'Tooltip', files: ['Tooltip.jsx', 'Tooltip.d.ts', 'tooltip.css'] },
   'kpi-tile': { title: 'KPI tile', dir: 'KpiTile', files: ['KpiTile.jsx', 'KpiTile.d.ts', 'kpi-tile.css'] },
+  'retention-input': { title: 'Retention input', dir: 'RetentionInput', files: ['RetentionInput.jsx', 'RetentionInput.d.ts', 'retention-input.css'] },
 }
 
 const root = fileURLToPath(new URL('../', import.meta.url))

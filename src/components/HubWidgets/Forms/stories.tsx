@@ -3,10 +3,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HubButton, HubCheckbox, HubInput, HubMultiToggle, HubSelect, HubTextarea, HubToggle } from '../controls'
 import { HubErrorSummary, HubInfobox } from '../feedback'
 import { AdditionalFieldsExample } from '../examples'
+import { RetentionInputStates } from '../RetentionInput/example'
 import { Plus, Star } from 'iconoir-react'
 
 const meta = {
-  title: 'Components/Forms',
+  title: 'Components/Forms/Fields',
   component: HubInput,
   tags: ['autodocs'],
   args: { label: 'Camera name', placeholder: 'Enter a camera name', disabled: false, readOnly: false },
@@ -289,4 +290,25 @@ export const FieldStates: Story = {
     <HubInput label="Camera name" defaultValue="Entrance camera" disabled />
     <HubTextarea label="Description" defaultValue="Camera at the building entrance." />
   </div>,
+}
+
+/**
+ * A number of days with an **Unlimited** checkbox (the retention input, Vault's account editor).
+ * Checking Unlimited makes the field read-only and shows ∞ in the middle of it; the number is kept, so unchecking brings it back.
+ */
+export const Unlimited: Story = {
+  render: () => <RetentionInputStates />,
+  parameters: {
+    docs: {
+      description: {
+        story: 'How long a storage account keeps what it stores: a number of days, or **Unlimited**. '
+          + 'Checking Unlimited makes the field read-only and shows ∞ in the middle of it; the number is kept, so unchecking brings it back. '
+          + 'Shown here: a recordings account, an assets account (Hub floor plans), a missing value and a read-only environment account. '
+          + 'Screen readers hear "Unlimited: Kept until deleted" on the field instead of an empty value. '
+          + 'The accent is `--hub`, else the app\'s `--primary` (`--uug-retention-accent` overrides it). '
+          + 'Like the control bar, tooltip and KPI tile, `RetentionInput.jsx` and `retention-input.css` are distributed as they are: '
+          + '`npm run sync:retention-input -- <app>/src/components/RetentionInput`, checked with `npm run test:retention-input:sync -- <app>/src/components/RetentionInput`.',
+      },
+    },
+  },
 }

@@ -1,0 +1,198 @@
+/*
+  Retention input, after Hub's InputField (hub-frontend `.input-field`) and
+  the kit's `.generic-input` that Vault and Factory draw: a 12px upper-case
+  label, a 50px field with 24px padding, Hub's hover, focus, read-only and
+  error treatments. Distributed as it is with RetentionInput.jsx, which
+  imports it. It reads Hub's theme variables and falls back to the kit's
+  names, then to Hub's light palette. An app can set on .uug-retention or
+  any parent:
+
+    --uug-retention-accent       focus border and checkbox (Hub's --hub)
+    --uug-retention-accent-hsl   the same as "h, s%, l%", for the focus halo
+*/
+
+.uug-retention {
+  --uug-retention-a: var(--uug-retention-accent, var(--hub, var(--primary, #84569f)));
+  --uug-retention-a-hsl: var(--uug-retention-accent-hsl, var(--hub-hsl, var(--primary-hsl, 278, 30%, 48%)));
+  --uug-retention-text: var(--text, hsl(0, 0%, 15%));
+  --uug-retention-muted: var(--text-muted, hsl(0, 3%, 41%));
+  --uug-retention-light: var(--text-light, hsl(0, 0%, 60%));
+  --uug-retention-bg-muted: var(--bg-muted, hsl(0, 4%, 89%));
+  --uug-retention-card: var(--card, #fff);
+  --uug-retention-alert: var(--alert, hsl(2, 58%, 48%));
+
+  display: block;
+  min-width: 0;
+  color: var(--uug-retention-text);
+  font: inherit;
+}
+
+.uug-retention__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.uug-retention__label {
+  overflow: hidden;
+  color: var(--uug-retention-light);
+  font-size: 12px;
+  line-height: 36px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.uug-retention:focus-within .uug-retention__label {
+  color: var(--uug-retention-a);
+  font-weight: 600;
+}
+
+.uug-retention__unit {
+  text-transform: none;
+}
+
+.uug-retention__unlimited {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--uug-retention-muted);
+  font-size: 14px;
+  line-height: 36px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.uug-retention__unlimited input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--uug-retention-a);
+  cursor: pointer;
+}
+
+.uug-retention__unlimited input:focus-visible {
+  outline: 2px solid var(--uug-retention-a);
+  outline-offset: 2px;
+}
+
+.uug-retention__unlimited input:disabled,
+.uug-retention.is-locked .uug-retention__unlimited {
+  cursor: not-allowed;
+}
+
+.uug-retention.is-locked .uug-retention__unlimited {
+  color: var(--uug-retention-light);
+}
+
+.uug-retention__field {
+  position: relative;
+}
+
+.uug-retention__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  padding: 12px 24px;
+  border: 1px solid var(--uug-retention-bg-muted);
+  border-radius: var(--radius, 4px);
+  background: var(--uug-retention-card);
+  color: var(--uug-retention-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.1s, box-shadow 0.1s, background-color 0.1s;
+}
+
+.uug-retention__input::placeholder {
+  color: var(--uug-retention-light);
+}
+
+.uug-retention__input:hover {
+  border-color: var(--uug-retention-light);
+}
+
+.uug-retention__input:focus-visible {
+  border-color: var(--uug-retention-a);
+  box-shadow: 0 0 0 3px hsla(var(--uug-retention-a-hsl), 0.2);
+}
+
+.uug-retention__input:is(:disabled, [readonly]) {
+  color: var(--uug-retention-light);
+  background: var(--uug-retention-bg-muted);
+  border-color: var(--uug-retention-bg-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Read-only fields stay focusable (Unlimited, a locked account): keep the
+   focus ring the read-only rule above would otherwise remove. */
+.uug-retention__input[readonly]:focus-visible {
+  border-color: var(--uug-retention-a);
+  box-shadow: 0 0 0 3px hsla(var(--uug-retention-a-hsl), 0.2);
+}
+
+/* Unlimited: the number is gone and ∞ sits in the middle of the field. */
+.uug-retention.is-unlimited .uug-retention__input {
+  caret-color: transparent;
+}
+
+.uug-retention__infinity {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--uug-retention-muted);
+  font-size: 26px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.uug-retention.is-locked .uug-retention__infinity {
+  color: var(--uug-retention-light);
+}
+
+.uug-retention.has-error .uug-retention__label,
+.uug-retention__error {
+  color: var(--uug-retention-alert);
+}
+
+.uug-retention.has-error .uug-retention__input {
+  border-color: var(--uug-retention-alert);
+}
+
+.uug-retention__hint,
+.uug-retention__error {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.uug-retention__hint {
+  color: var(--uug-retention-muted);
+}
+
+.uug-retention__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uug-retention__input {
+    transition: none;
+  }
+}

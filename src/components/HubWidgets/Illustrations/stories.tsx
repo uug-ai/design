@@ -17,7 +17,7 @@ const meta = {
       <Story />
     </div>,
   ],
-  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), a workspace without a subscription (subscribe), the Watchlist without alerts (watchlist), the Workflows page without workflows (workflows), the setup of a clean install before and after (platform-setup, platform-setup-done), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, a wide banner per docs tutorial (tutorial-*) and the camera-to-Agent link (agent-link). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
+  parameters: { docs: { description: { component: 'Isometric line art for empty states (agent), the session inactivity prompt (away), the no-access placeholder (no-access), a member without devices (lost-camera), a workspace without a subscription (subscribe), the Watchlist without alerts (watchlist), the Workflows page without workflows (workflows), the Cases page without cases (cases), the setup of a clean install before and after (platform-setup, platform-setup-done), hero backgrounds (control-tower) and explaining Hub (hub), Vault (vault) and Factory (factory), the whole platform at a glance (ecosystem), whose product zones can be links, a wide banner per docs tutorial (tutorial-*) and the camera-to-Agent link (agent-link). Faces use the Hub card tones and only live parts use the --hub accent, so white-label themes recolour them; set --iso-accent to override. With glow="auto" lit parts glow in the dark Hub theme and stay flat in light. Decorative unless a label is passed. The figures render plain SVG strings (renderIsoSvg), which the Angular Hub frontend and the docs reuse.' } } },
 } satisfies Meta<typeof IsoIllustration>
 
 export default meta
@@ -78,6 +78,13 @@ export const Workflows: Story = {
   parameters: {
     isoWidth: '260px',
     docs: { description: { story: 'A trigger block feeds a decision block that splits the flow in two, for the Hub Workflows page without workflows ("No workflows found ... create your own"): one branch is done and ends in a message block, the other is dashed and ends in an empty slot with a lit "+" card hovering over it. A pulse runs down the trunk, the fork lights, the pulse runs both branches, the message flashes and the halo under the card flares.' } },
+  },
+}
+export const Cases: Story = {
+  args: { figure: 'cases' },
+  parameters: {
+    isoWidth: '240px',
+    docs: { description: { story: 'An empty evidence box with a lit recording clip hovering over it, for the Hub Cases page without cases ("No cases found ... go to the media section and select a media item"): the clip drops into the box behind its near wall and fades, the label on the box lights as the case is made, the halo in the box flares, and the clip appears again above.' } },
   },
 }
 export const ControlTower: Story = { args: { figure: 'control-tower' }, parameters: { isoWidth: '160px' } }

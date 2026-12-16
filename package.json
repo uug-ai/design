@@ -24,6 +24,8 @@
     "test:tooltip:sync": "node scripts/sync-component.mjs tooltip --check",
     "sync:kpi-tile": "node scripts/sync-component.mjs kpi-tile",
     "test:kpi-tile:sync": "node scripts/sync-component.mjs kpi-tile --check",
+    "sync:retention-input": "node scripts/sync-component.mjs retention-input",
+    "test:retention-input:sync": "node scripts/sync-component.mjs retention-input --check",
     "test:draw-blocks": "playwright test tests/draw-blocks.spec.ts",
     "build:all": "npm run build && npm run build-storybook",
     "preview": "vite preview",

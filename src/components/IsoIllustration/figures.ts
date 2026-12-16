@@ -14,11 +14,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'subscribe'
   | 'platform-setup'
   | 'platform-setup-done'
+  | 'watchlist'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem', 'agent-link',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done',
+  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1655,6 +1656,65 @@ function agentLink(): FigureDrawing {
   }
 }
 
+// An empty watchlist board on its stand with a bell over it, and a camera
+// wired to it: the Hub Watchlist without alerts. The rows are empty outlines,
+// the wire is dashed (nothing comes in yet), the bell swings now and then with
+// two rings around it and the camera's recording light blinks.
+function watchlist(): FigureDrawing {
+  const grid = range(0, 90, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="0" x2="${at}" y2="60"/>`
+  ).join('') + range(0, 60, 15).map(at =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="90" y2="${at}"/>`
+  ).join('')
+
+  // Empty rows on the board: a check box and a dashed line where an alert goes.
+  const rows = range(0, 2, 1).map(k =>
+    `<rect class="iso-detail" x="4" y="${13 + k * 9}" width="5" height="5" rx="0.6"/>`
+    + `<line class="iso-detail iso-watchlist-row" x1="12" y1="${15.5 + k * 9}" x2="38" y2="${15.5 + k * 9}"/>`
+  ).join('')
+
+  const [bellX, bellY] = P(66, 26, 74)
+  const bell = `<g transform="translate(${bellX} ${bellY})">`
+    + '<path class="iso-watchlist-ring" d="M -12 -5 A 13 13 0 0 0 -12 7 M -16 -8 A 18 18 0 0 0 -16 10"/>'
+    + '<path class="iso-watchlist-ring" d="M 12 -5 A 13 13 0 0 1 12 7 M 16 -8 A 18 18 0 0 1 16 10"/>'
+    + '<g class="iso-watchlist-bell">'
+    + '<circle class="iso-watchlist-bell-body iso-lit" cx="0" cy="-8.6" r="1.6"/>'
+    + '<path class="iso-watchlist-bell-body iso-lit" d="M -6.5 5 C -6.5 -2 -5 -7 0 -7 C 5 -7 6.5 -2 6.5 5 L 8.5 7.5 H -8.5 Z"/>'
+    + '<circle class="iso-watchlist-bell-body iso-lit" cx="0" cy="9.6" r="2"/>'
+    + '</g></g>'
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid
+      + '<path class="iso-wire iso-wire--dashed" d="M 13 46 H 46 V 30"/>'),
+
+    // The camera on its pole, left in front.
+    box(11.5, 44.5, 0, 3, 3, 26),
+    box(8, 32, 26, 10, 18, 8),
+    onPlane(FRONT(8, 50, 34),
+      '<circle class="iso-face iso-top" cx="5" cy="4" r="3.2"/>'
+      + '<circle class="iso-detail" cx="5" cy="4" r="1.7"/>'),
+    onPlane(SIDE(18, 50, 34), '<circle class="iso-watchlist-led iso-lit" cx="4" cy="3" r="1.1"/>'),
+
+    // The board on its stand: a header strip and three empty rows.
+    box(32, 22, 0, 48, 8, 3),
+    box(34, 24, 3, 44, 4, 46),
+    onPlane(FRONT(34, 28, 49),
+      '<rect class="iso-watchlist-header" x="4" y="4" width="14" height="3.5" rx="0.6"/>'
+      + '<line class="iso-detail" x1="21" y1="5.75" x2="40" y2="5.75"/>'
+      + rows),
+
+    `<ellipse class="iso-halo" cx="${bellX}" cy="${bellY}" rx="16" ry="14"/>`,
+    bell,
+  ].join('')
+
+  return {
+    viewBox: frame([[0, 0, 0], [90, 0, 0], [90, 60, 0], [0, 60, 0], [34, 24, 49], [78, 24, 49], [8, 32, 34], [66, 26, 92]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1678,6 +1738,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'platform-setup': () => platformSetup(false),
   'platform-setup-done': () => platformSetup(true),
   'agent-link': agentLink,
+  watchlist,
 }
 
 /**

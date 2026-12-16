@@ -68,6 +68,7 @@
     "lost-camera": "A member without devices: the devices empty state.",
     "subscribe": "A workspace without a subscription.",
     "platform-setup": "The platform setup wizard of a clean install (/setup).",
-    "platform-setup-done": "The platform setup wizard's last step: the platform is set up."
+    "platform-setup-done": "The platform setup wizard's last step: the platform is set up.",
+    "watchlist": "The Watchlist without alerts: its empty state."
   }
 }

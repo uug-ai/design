@@ -17,11 +17,12 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'watchlist'
   | 'workflows'
   | 'cases'
+  | 'videowall'
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem', 'agent-link',
   'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
-  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist', 'workflows', 'cases',
+  'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist', 'workflows', 'cases', 'videowall',
 ]
 
 // The product zones of the ecosystem figure. Pass links to make each one a link.
@@ -1841,6 +1842,61 @@ function cases(): FigureDrawing {
   }
 }
 
+// A wall of six empty screens on its plinth, wired to a small tablet in front:
+// the Hub Videowalls page without videowalls (live view for external users and
+// devices). A live feed lights one screen at a time (a frame and a play mark);
+// each time a pulse runs down the dashed link and the tablet lights with it.
+function videowall(): FigureDrawing {
+  const grid = range(0, 105, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="0" x2="${at}" y2="60"/>`
+  ).join('') + range(0, 60, 15).map(at =>
+    `<line class="iso-grid" x1="0" y1="${at}" x2="105" y2="${at}"/>`
+  ).join('')
+
+  // Three screens a row, two rows; the feed lights them in this order.
+  const order = [0, 4, 2]
+  const tiles = range(0, 5, 1).map(k => {
+    const x = round1(3 + (k % 3) * 16.6)
+    const y = 3 + Math.floor(k / 3) * 16
+    const lit = order.indexOf(k)
+    return `<rect class="iso-videowall-screen" x="${x}" y="${y}" width="14.6" height="14" rx="0.8"/>`
+      + (lit < 0 ? '' : `<g class="iso-videowall-live iso-videowall-live--${lit}">`
+        + `<rect class="iso-videowall-frame iso-lit" x="${x}" y="${y}" width="14.6" height="14" rx="0.8"/>`
+        + `<path class="iso-videowall-play iso-lit" d="M ${round1(x + 5.8)} ${y + 4.4} L ${round1(x + 10)} ${y + 7} L ${round1(x + 5.8)} ${y + 9.6} Z"/>`
+        + '</g>')
+  }).join('')
+
+  const link = 'M 64 28 V 42 Q 64 47 69 47 H 86'
+  const [haloX, haloY] = P(91, 48, 9)
+
+  const markup = [
+    onPlane(TOP(0, 0, 0), grid
+      + `<path class="iso-wire iso-videowall-wire" d="${link}"/>`
+      + `<path class="iso-pulse iso-lit iso-videowall-pulse" d="${link}" pathLength="1000"/>`),
+
+    // The wall: a plinth and a thin panel with the screens on its front.
+    box(14, 20, 0, 58, 8, 3),
+    box(16, 22, 3, 54, 4, 36),
+    onPlane(FRONT(16, 26, 39), tiles),
+
+    `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="14" ry="10"/>`,
+
+    // The tablet on a small foot, showing what the wall shares.
+    box(87, 45, 0, 8, 5, 2),
+    box(83, 47, 2, 16, 2.5, 13),
+    onPlane(FRONT(83, 49.5, 15), '<rect class="iso-videowall-screen" x="1.4" y="1.4" width="13.2" height="10.2" rx="0.7"/>'
+      + '<g class="iso-videowall-mirror"><rect class="iso-videowall-frame iso-lit" x="1.4" y="1.4" width="13.2" height="10.2" rx="0.7"/>'
+      + '<path class="iso-videowall-play iso-lit" d="M 6.6 4 L 10.2 6.5 L 6.6 9 Z"/></g>'),
+  ].join('')
+
+  return {
+    viewBox: frame([[0, 0, 0], [105, 0, 0], [105, 60, 0], [0, 60, 0], [16, 22, 39], [70, 22, 39], [99, 47, 15]]),
+    markup,
+    glow: 1.6,
+    bloom: 10,
+  }
+}
+
 const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> = {
   agent,
   away,
@@ -1867,6 +1923,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   watchlist,
   workflows,
   cases,
+  videowall,
 }
 
 /**

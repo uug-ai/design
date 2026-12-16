@@ -2353,6 +2353,114 @@
   }
 }
 
+/* videowall: six empty screens on a wall, wired to a tablet. A live feed lights
+   one screen at a time (2s each, three screens a 6s round); each time a pulse
+   runs down the link, the tablet lights and, when glowing, its halo flares. */
+.iso-figure--videowall .iso-videowall-screen {
+  fill: var(--iso-front);
+  stroke: var(--iso-detail);
+  stroke-width: 0.8;
+}
+
+.iso-figure--videowall .iso-videowall-frame {
+  fill: var(--iso-pane);
+  stroke: var(--iso-color);
+  stroke-width: 1.1;
+}
+
+.iso-figure--videowall .iso-videowall-play {
+  fill: var(--iso-color);
+}
+
+.iso-figure--videowall .iso-videowall-wire {
+  stroke-dasharray: 2 2;
+}
+
+.iso-figure--videowall .iso-videowall-live {
+  opacity: 0;
+  animation: iso-videowall-live 6s ease-in-out infinite;
+}
+
+.iso-figure--videowall .iso-videowall-live--1 {
+  animation-delay: 2s;
+}
+
+.iso-figure--videowall .iso-videowall-live--2 {
+  animation-delay: 4s;
+}
+
+.iso-figure--videowall .iso-videowall-pulse {
+  /* Dash lengths follow pathLength only without non-scaling-stroke. */
+  vector-effect: none;
+  stroke-width: 1.3;
+  stroke-dasharray: 220 2000;
+  stroke-dashoffset: 220;
+  animation: iso-videowall-pulse 2s linear infinite;
+}
+
+.iso-figure--videowall .iso-videowall-mirror {
+  opacity: 0;
+  animation: iso-videowall-mirror 2s ease-in-out infinite;
+}
+
+.iso-figure--videowall .iso-halo {
+  opacity: 0.2;
+  animation: iso-videowall-halo 2s ease-in-out infinite;
+}
+
+/* A screen holds the feed for most of its 2s slot of the 6s round. */
+@keyframes iso-videowall-live {
+  0%,
+  33.4%,
+  100% {
+    opacity: 0;
+  }
+
+  4%,
+  28% {
+    opacity: 1;
+  }
+}
+
+/* Each 2s: the pulse leaves the wall at 15% and reaches the tablet at 50%. */
+@keyframes iso-videowall-pulse {
+  0%,
+  15% {
+    stroke-dashoffset: 220;
+  }
+
+  50%,
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes iso-videowall-mirror {
+  0%,
+  45%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  55%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes iso-videowall-halo {
+  0%,
+  45%,
+  100% {
+    opacity: 0.2;
+  }
+
+  60% {
+    opacity: 0.55;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .iso-illustration :is(.iso-pane, .iso-halo, .iso-beacon, .iso-beacon-halo, .iso-led, .iso-radar, .iso-hub-reveal) {
     animation: none;
@@ -2380,6 +2488,14 @@
 
   .iso-figure--cases :is(.iso-cases-clip, .iso-cases-label, .iso-halo) {
     animation: none;
+  }
+
+  .iso-figure--videowall :is(.iso-videowall-live, .iso-videowall-pulse, .iso-videowall-mirror, .iso-halo) {
+    animation: none;
+  }
+
+  .iso-figure--videowall :is(.iso-videowall-live--0, .iso-videowall-mirror) {
+    opacity: 1;
   }
 
   .iso-figure--lost-camera :is(.iso-lost-camera-ping, .iso-lost-camera-led, .iso-halo) {

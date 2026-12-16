@@ -71,6 +71,7 @@
     "platform-setup-done": "The platform setup wizard's last step: the platform is set up.",
     "watchlist": "The Watchlist without alerts: its empty state.",
     "workflows": "Workflows without any workflow: its empty state (create your own).",
-    "cases": "Cases without any case: its empty state (pick a recording in Media to start one)."
+    "cases": "Cases without any case: its empty state (pick a recording in Media to start one).",
+    "videowall": "Videowalls without any videowall: its empty state (share live view with external users and devices)."
   }
 }

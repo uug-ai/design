@@ -70,7 +70,7 @@ export const Watchlist: Story = {
   args: { figure: 'watchlist' },
   parameters: {
     isoWidth: '240px',
-    docs: { description: { story: 'An empty watchlist board on its stand with a bell over it, wired to a camera, for the Hub Watchlist without alerts ("No alerts found"): the rows are empty, the wire is dashed, the bell swings now and then with two rings around it and the camera\'s recording light blinks.' } },
+    docs: { description: { story: 'An empty watchlist board on its stand with a bell hanging from a bracket over it, wired to a camera, for the Hub Watchlist without alerts ("No alerts found"): the rows are empty, the wire is dashed, the bell swings now and then with two rings around it and the camera\'s recording light blinks. Only the bell\'s band and clapper, the rings and the light are lit.' } },
   },
 }
 export const ControlTower: Story = { args: { figure: 'control-tower' }, parameters: { isoWidth: '160px' } }

@@ -414,7 +414,7 @@
   }
 }
 
-/* watchlist: an empty watchlist board with a bell over it and a camera wired
+/* watchlist: an empty watchlist board with a bell hanging over it and a camera wired
    to it. The bell swings now and then and two rings fade out around it, the
    camera's recording light blinks, and when the figure glows the halo breathes
    with the bell. */
@@ -428,7 +428,25 @@
   stroke-width: 1;
 }
 
-.iso-figure--watchlist .iso-watchlist-bell-body {
+.iso-figure--watchlist .iso-watchlist-shade {
+  fill: var(--iso-side);
+  stroke: none;
+}
+
+.iso-figure--watchlist .iso-watchlist-mouth {
+  fill: var(--iso-side);
+  stroke: var(--iso-line);
+  stroke-width: 1;
+}
+
+.iso-figure--watchlist .iso-watchlist-band {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.iso-figure--watchlist .iso-watchlist-clapper {
   fill: var(--iso-color);
 }
 
@@ -465,19 +483,19 @@
   }
 
   48% {
-    transform: rotate(14deg);
+    transform: rotate(9deg);
   }
 
   56% {
-    transform: rotate(-11deg);
+    transform: rotate(-7deg);
   }
 
   64% {
-    transform: rotate(6deg);
+    transform: rotate(4deg);
   }
 
   72% {
-    transform: rotate(-2deg);
+    transform: rotate(-1.5deg);
   }
 }
 

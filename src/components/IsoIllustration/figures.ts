@@ -1656,8 +1656,8 @@ function agentLink(): FigureDrawing {
   }
 }
 
-// An empty watchlist board on its stand with a bell over it, and a camera
-// wired to it: the Hub Watchlist without alerts. The rows are empty outlines,
+// An empty watchlist board on its stand with a bell hanging from a bracket
+// over it, and a camera wired to it: the Hub Watchlist without alerts. The rows are empty outlines,
 // the wire is dashed (nothing comes in yet), the bell swings now and then with
 // two rings around it and the camera's recording light blinks.
 function watchlist(): FigureDrawing {
@@ -1673,14 +1673,19 @@ function watchlist(): FigureDrawing {
     + `<line class="iso-detail iso-watchlist-row" x1="12" y1="${15.5 + k * 9}" x2="38" y2="${15.5 + k * 9}"/>`
   ).join('')
 
-  const [bellX, bellY] = P(66, 26, 74)
-  const bell = `<g transform="translate(${bellX} ${bellY})">`
-    + '<path class="iso-watchlist-ring" d="M -12 -5 A 13 13 0 0 0 -12 7 M -16 -8 A 18 18 0 0 0 -16 10"/>'
-    + '<path class="iso-watchlist-ring" d="M 12 -5 A 13 13 0 0 1 12 7 M 16 -8 A 18 18 0 0 1 16 10"/>'
+  // The bell hangs from a bracket on the board: neutral faces like the rest,
+  // only its band, clapper and rings lit. It swings from its knob.
+  const [bellX, bellY] = P(47, 26, 82)
+  const bell = `<g transform="translate(${bellX} ${bellY}) scale(1.35)">`
+    + '<path class="iso-watchlist-ring" d="M -9 8 A 9 9 0 0 0 -9 15 M -12.5 7 A 13 13 0 0 0 -12.5 17"/>'
+    + '<path class="iso-watchlist-ring" d="M 9 8 A 9 9 0 0 1 9 15 M 12.5 7 A 13 13 0 0 1 12.5 17"/>'
     + '<g class="iso-watchlist-bell">'
-    + '<circle class="iso-watchlist-bell-body iso-lit" cx="0" cy="-8.6" r="1.6"/>'
-    + '<path class="iso-watchlist-bell-body iso-lit" d="M -6.5 5 C -6.5 -2 -5 -7 0 -7 C 5 -7 6.5 -2 6.5 5 L 8.5 7.5 H -8.5 Z"/>'
-    + '<circle class="iso-watchlist-bell-body iso-lit" cx="0" cy="9.6" r="2"/>'
+    + '<circle class="iso-face iso-top" cx="0" cy="1.3" r="1.3"/>'
+    + '<path class="iso-face iso-top" d="M -6 13 C -6 6 -4.2 2.4 0 2.4 C 4.2 2.4 6 6 6 13 Z"/>'
+    + '<path class="iso-watchlist-shade" d="M 0.8 2.5 C 4.4 2.9 6 6.2 6 13 H 2.6 C 2.6 7 2.2 4 0.8 2.5 Z"/>'
+    + '<path class="iso-watchlist-band iso-lit" d="M -5.7 9.6 Q 0 11.4 5.7 9.6"/>'
+    + '<circle class="iso-watchlist-clapper iso-lit" cx="0" cy="15.6" r="1.5"/>'
+    + '<ellipse class="iso-watchlist-mouth" cx="0" cy="13" rx="6.6" ry="1.7"/>'
     + '</g></g>'
 
   const markup = [
@@ -1703,12 +1708,16 @@ function watchlist(): FigureDrawing {
       + '<line class="iso-detail" x1="21" y1="5.75" x2="40" y2="5.75"/>'
       + rows),
 
-    `<ellipse class="iso-halo" cx="${bellX}" cy="${bellY}" rx="16" ry="14"/>`,
+    // The bracket: a post on the board's right end and an arm over to the bell.
+    box(74.5, 25, 49, 2, 2, 35),
+    box(46, 25, 84, 30.5, 2, 1.6),
+
+    `<ellipse class="iso-halo" cx="${bellX}" cy="${bellY + 13}" rx="20" ry="17"/>`,
     bell,
   ].join('')
 
   return {
-    viewBox: frame([[0, 0, 0], [90, 0, 0], [90, 60, 0], [0, 60, 0], [34, 24, 49], [78, 24, 49], [8, 32, 34], [66, 26, 92]]),
+    viewBox: frame([[0, 0, 0], [90, 0, 0], [90, 60, 0], [0, 60, 0], [34, 24, 49], [78, 24, 49], [8, 32, 34], [76.5, 25, 86], [47, 26, 86], [47, 26, 56]], 14),
     markup,
     glow: 1.6,
     bloom: 10,

@@ -95,7 +95,8 @@ export function RetentionInput({
       </div>
       {unlimited && (
         <span id={unlimitedId} className="uug-retention__sr">
-          {`${unlimitedLabel}: ${unlimitedDescription}`}
+          {unlimitedLabel}
+          {`: ${unlimitedDescription}`}
         </span>
       )}
       {hint && !error && (

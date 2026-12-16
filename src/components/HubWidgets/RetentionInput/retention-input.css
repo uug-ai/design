@@ -130,6 +130,13 @@
   cursor: not-allowed;
 }
 
+/* Read-only fields stay focusable (Unlimited, a locked account): keep the
+   focus ring the read-only rule above would otherwise remove. */
+.uug-retention__input[readonly]:focus-visible {
+  border-color: var(--uug-retention-a);
+  box-shadow: 0 0 0 3px hsla(var(--uug-retention-a-hsl), 0.2);
+}
+
 /* Unlimited: the number is gone and ∞ sits in the middle of the field. */
 .uug-retention.is-unlimited .uug-retention__input {
   caret-color: transparent;

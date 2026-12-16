@@ -77,7 +77,7 @@ export const Workflows: Story = {
   args: { figure: 'workflows' },
   parameters: {
     isoWidth: '260px',
-    docs: { description: { story: 'Two building blocks wired into a chain that ends in an empty slot, with a lit "+" card hovering over it, for the Hub Workflows page without workflows ("No workflows found ... create your own"): a pulse leaves the trigger block, passes the step block and reaches the slot, and the card bobs over the slot.' } },
+    docs: { description: { story: 'A trigger block feeds a decision block that splits the flow in two, for the Hub Workflows page without workflows ("No workflows found ... create your own"): one branch is done and ends in a message block, the other is dashed and ends in an empty slot with a lit "+" card hovering over it. A pulse runs down the trunk, the fork lights, the pulse runs both branches, the message flashes and the halo under the card flares.' } },
   },
 }
 export const ControlTower: Story = { args: { figure: 'control-tower' }, parameters: { isoWidth: '160px' } }

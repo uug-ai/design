@@ -1732,51 +1732,57 @@ function watchlist(): FigureDrawing {
   }
 }
 
-// Two building blocks wired into a chain that ends in an empty slot, with a lit
-// "+" card hovering over the slot: the Hub Workflows page without workflows
-// ("create your own"). A pulse leaves the trigger block, passes the step block
-// and reaches the slot as the card glows; the card bobs over the slot.
+// A trigger block feeds a decision block that splits the flow in two: one branch
+// is done and ends in a message block, the other is dashed and ends in an empty
+// slot with a lit "+" card hovering over it, for the Hub Workflows page without
+// workflows ("create your own"). A pulse runs down the trunk, the fork lights,
+// the pulse runs both branches, the message flashes and the slot's halo flares.
 function workflows(): FigureDrawing {
   const grid = range(0, 105, 15).map(at =>
-    `<line class="iso-grid" x1="${at}" y1="7.5" x2="${at}" y2="52.5"/>`
-  ).join('') + range(7.5, 52.5, 15).map(at =>
+    `<line class="iso-grid" x1="${at}" y1="0" x2="${at}" y2="70"/>`
+  ).join('') + range(0, 70, 17.5).map(at =>
     `<line class="iso-grid" x1="0" y1="${at}" x2="105" y2="${at}"/>`
   ).join('')
 
-  // A block is a box with an icon on its top face.
-  const block = (x: number, icon: string) =>
-    box(x, 22, 0, 16, 16, 12) + onPlane(TOP(x, 22, 12), icon)
+  const block = (x: number, y: number, icon: string) =>
+    box(x, y, 0, 16, 16, 12) + onPlane(TOP(x, y, 12), icon)
 
-  const [haloX, haloY] = P(84, 30, 15)
+  const trunk = 'M 18 35 H 36'
+  const up = 'M 52 31 H 63 Q 67 31 67 27 V 16 Q 67 12 71 12 H 82'
+  const down = 'M 52 39 H 63 Q 67 39 67 43 V 54 Q 67 58 71 58 H 82'
+  const [haloX, haloY] = P(90, 58, 8)
 
   const markup = [
     onPlane(TOP(0, 0, 0), grid
-      + '<path class="iso-wire" d="M 24 30 H 42"/>'
-      + '<path class="iso-wire iso-wire--dashed" d="M 58 30 H 76"/>'
-      + '<path class="iso-pulse iso-lit iso-workflows-pulse" d="M 24 30 H 76" pathLength="1000"/>'
-      // The empty slot that ends the chain.
-      + '<rect class="iso-workflows-slot" x="76" y="22" width="16" height="16" rx="1"/>'),
+      + `<path class="iso-wire" d="${trunk}"/>`
+      + `<path class="iso-wire" d="${up}"/>`
+      + `<path class="iso-wire iso-workflows-wire" d="${down}"/>`
+      + `<path class="iso-pulse iso-lit iso-workflows-pulse iso-workflows-pulse--trunk" d="${trunk}" pathLength="1000"/>`
+      + `<path class="iso-pulse iso-lit iso-workflows-pulse iso-workflows-pulse--branch" d="${up}" pathLength="1000"/>`
+      + `<path class="iso-pulse iso-lit iso-workflows-pulse iso-workflows-pulse--branch" d="${down}" pathLength="1000"/>`
+      + '<rect class="iso-workflows-slot" x="82" y="50" width="16" height="16" rx="1"/>'),
 
-    // The trigger: a lit ring with a dot.
-    block(8, '<circle class="iso-workflows-ring iso-lit" cx="8" cy="8" r="4"/>'
-      + '<circle class="iso-workflows-dot iso-lit" cx="8" cy="8" r="1.6"/>'),
-    // A step: three lines, like a list of settings.
-    block(42, range(0, 2, 1).map(k =>
-      `<line class="iso-detail" x1="4" y1="${5 + k * 3}" x2="${k === 1 ? 10 : 12}" y2="${5 + k * 3}"/>`
-    ).join('')),
+    // The trigger: a lit bolt.
+    block(2, 27, '<path class="iso-workflows-bolt iso-lit" d="M 9.6 2.6 L 5 8.6 H 8.2 L 6.4 13.4 L 11 7.4 H 7.8 Z"/>'),
+    // The decision: a fork that splits the flow in two.
+    block(36, 27, '<path class="iso-workflows-fork" d="M 2.5 8 H 7 M 7 3.5 V 12.5 M 7 3.5 H 13 M 7 12.5 H 13"/>'
+      + '<circle class="iso-workflows-node iso-lit" cx="7" cy="8" r="1.6"/>'),
+    // One branch is done: it sends a message.
+    block(82, 4, '<g class="iso-workflows-mail"><rect x="3" y="4.5" width="10" height="7" rx="0.6"/>'
+      + '<path d="M 3 4.5 L 8 8.4 L 13 4.5"/></g>'),
 
     `<ellipse class="iso-halo" cx="${haloX}" cy="${haloY}" rx="18" ry="14"/>`,
 
-    // The "+" card hovering over the slot.
+    // The other branch is still empty: a "+" card hovers over its slot.
     '<g class="iso-workflows-card">'
-    + onPlane(FRONT(77, 30, 21),
+    + onPlane(FRONT(83, 58, 15),
       '<rect class="iso-workflows-card-face iso-lit" width="14" height="10" rx="1"/>'
       + '<path class="iso-workflows-plus" d="M 7 2.4 V 7.6 M 4.4 5 H 9.6"/>')
     + '</g>',
   ].join('')
 
   return {
-    viewBox: frame([[0, 7.5, 0], [105, 7.5, 0], [105, 52.5, 0], [0, 52.5, 0], [8, 22, 12], [58, 38, 12], [77, 30, 24], [91, 30, 24]]),
+    viewBox: frame([[0, 0, 0], [105, 0, 0], [105, 70, 0], [0, 70, 0], [2, 27, 12], [82, 4, 12], [83, 58, 25], [97, 58, 25]]),
     markup,
     glow: 1.6,
     bloom: 10,

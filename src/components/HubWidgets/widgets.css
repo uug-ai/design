@@ -229,6 +229,14 @@
 .hub-widgets .hub-placeholder h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
 .hub-widgets .hub-placeholder p { max-width: 500px; }
 .hub-widgets .hub-placeholder-illustration { width: 240px; max-width: 100%; }
+/* Optical balance: the figures carry empty space above their drawing, so with an
+   illustration the top padding is smaller and the drawing, not its box, sits as
+   far from the border as the last part does from the bottom. Cases and Watchlist
+   keep extra headroom for their animation (the clip dropping in, the hovering
+   bell); trim it so they rest at the same distance. */
+.hub-widgets .hub-placeholder.has-illustration { padding-top: 16px; }
+.hub-widgets .hub-placeholder-illustration .iso-figure--cases { margin-top: -11px; }
+.hub-widgets .hub-placeholder-illustration .iso-figure--watchlist { margin-top: -18px; }
 .hub-widgets .hub-placeholder.has-error { background: hsla(var(--alert-hsl), 0.1); border: 1px solid var(--alert); }
 
 .hub-widgets .hub-card { display: flex; flex-direction: column; background: var(--bg-white); border-radius: var(--radius); box-shadow: var(--hub-card-shadow); }

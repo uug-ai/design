@@ -137,7 +137,7 @@ export function HubPlaceholder({ title, description, error = false, illustration
   illustration?: IsoFigure
   children?: ReactNode
 }) {
-  return <div className={`hub-placeholder ${error ? 'has-error' : ''}`}>
+  return <div className={['hub-placeholder', error && 'has-error', illustration && 'has-illustration'].filter(Boolean).join(' ')}>
     {illustration && <IsoIllustration figure={illustration} className="hub-placeholder-illustration" />}
     <h2>{title}</h2>
     {description && <p>{description}</p>}

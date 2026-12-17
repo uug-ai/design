@@ -28,7 +28,7 @@ const preview: Preview = {
     docs: { codePanel: true },
     options: {
       storySort: {
-        order: ['Components', 'Areas', 'Emails', 'Draw'],
+        order: ['Components', 'Areas', 'Emails', 'Draw', 'Proposals', ['Foundations', 'Components', 'Screens']],
       },
     },
     controls: {

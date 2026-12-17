@@ -63,6 +63,7 @@
     "tutorial-hub-transports": "Docs tutorial banner: Hub's streaming transports.",
     "tutorial-hub-hls": "Docs tutorial banner: HLS in Hub.",
     "tutorial-hub-webrtc-turn": "Docs tutorial banner: WebRTC and TURN in Hub.",
+    "tutorial-hub-operator": "Docs tutorial banner: Hub sites managed from Kubernetes by the operator.",
     "blog-release-gate": "Blog illustration for the release gate (zero known CVEs) article.",
     "no-access": "The no-access placeholder.",
     "lost-camera": "A member without devices: the devices empty state.",

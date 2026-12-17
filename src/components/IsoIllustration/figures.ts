@@ -8,6 +8,7 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
   | 'tutorial-hub-transports'
   | 'tutorial-hub-hls'
   | 'tutorial-hub-webrtc-turn'
+  | 'tutorial-hub-operator'
   | 'blog-release-gate'
   | 'no-access'
   | 'lost-camera'
@@ -21,7 +22,7 @@ export type IsoFigure = 'agent' | 'away' | 'activate' | 'control-tower' | 'hub' 
 
 export const ISO_FIGURE_NAMES: IsoFigure[] = [
   'agent', 'away', 'activate', 'control-tower', 'hub', 'vault', 'factory', 'ecosystem', 'agent-link',
-  'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn',
+  'tutorial-agent-install', 'tutorial-agent-camera', 'tutorial-hub-workflow-stage', 'tutorial-hub-moq-relay', 'tutorial-hub-transports', 'tutorial-hub-hls', 'tutorial-hub-webrtc-turn', 'tutorial-hub-operator',
   'blog-release-gate', 'no-access', 'lost-camera', 'subscribe', 'platform-setup', 'platform-setup-done', 'watchlist', 'workflows', 'cases', 'videowall',
 ]
 
@@ -1246,6 +1247,46 @@ function tutorialHubWebrtcTurn(): FigureDrawing {
   ], [-30, 26], 530)
 }
 
+// Manage Hub sites from Kubernetes: a site manifest from the gitops repository
+// reaches the operator on a Kubernetes cluster, which creates the site in Hub
+// through the hub-api, and the new site's pin lights on the map.
+function tutorialHubOperator(): FigureDrawing {
+  const [fx, fy] = at(-222, 18)
+  const [cx, cy] = at(-110, 30)
+  const hub = at(15, -16)
+  const [mx, my] = at(150, 30)
+  const toOperator = route([fx + 34, fy + 3], [cx + 12, cy + 44])
+  const toHub = route([cx + 64, cy + 20], [hub[0] + 12, hub[1] + 35])
+  const toMap = route([hub[0] + 35, hub[1] + 18], [mx + 6, my + 22])
+  const floor = tutWire(toOperator) + tutWire(toHub) + tutWire(toMap)
+    + tutPulse(toOperator, 0) + tutPulse(toHub, 1.5) + tutPulse(toMap, 3)
+  // The manifest: its name and lines on the pane, a strip that lights as it is sent.
+  const manifest = '<rect class="iso-pane" x="2" y="2" width="30" height="26" rx="1"/>'
+    + '<text class="iso-screen-text" x="5" y="8" font-size="3.6">SITE.YAML</text>'
+    + range(0, 1, 1).map((i) => `<line class="iso-det" x1="5" y1="${12.5 + i * 4}" x2="${26 - i * 6}" y2="${12.5 + i * 4}"/>`).join('')
+    + `<rect class="iso-pane iso-lit iso-tut-flash" x="5" y="20" width="24" height="5" rx="1" ${tutDelay(-1.5)}/>`
+  // A map pin: a post with a head whose top lights; `flash` marks the new site.
+  const pin = (x: number, y: number, flash?: number) => box(x - 0.8, y - 0.8, 3, 1.6, 1.6, 9)
+    + box(x - 3, y - 3, 12, 6, 6, 5)
+    + onPlane(TOP(x - 3, y - 3, 17), `<rect ${flash === undefined ? 'class="iso-pane"' : `class="iso-pane iso-lit iso-tut-flash" ${tutDelay(flash)}`} x="0.6" y="0.6" width="4.8" height="4.8" rx="1"/>`)
+  return tutBanner(floor, [
+    screenPanel(fx - 7, fy - 9, 0, 34, 30, '<rect class="iso-pane" x="2" y="2" width="30" height="26" rx="1"/>'),
+    screenPanel(fx, fy, 0, 34, 30, manifest),
+    box(cx, cy, 0, 64, 44, 4),
+    onPlane(FRONT(cx, cy + 44, 4), '<text class="iso-label" x="4" y="3.4" font-size="3">KUBERNETES</text>'),
+    placeAt(rack([cx + 20, cy + 8], 26, 38, 'OPERATOR', [tutDelay(0), '', '']), [0, 0, 0], [0, 0, 4], 1),
+    placeAt(hubBuilding((f) => `class="iso-pane iso-lit iso-tut-flash" ${tutDelay(1.5 + f * 0.2)}`, 'class="iso-beacon iso-lit iso-tut-blink" style="animation-delay: 1.5s"', false),
+      [160, 80, 0], [hub[0], hub[1], 0], 0.32),
+    box(mx, my, 0, 72, 48, 3),
+    onPlane(TOP(mx, my, 3), '<path class="iso-detail" d="M 0 16 H 72 M 0 34 H 72 M 24 0 V 48 M 52 0 V 48"/>'
+      + `<circle class="iso-pane iso-lit iso-tut-flash" cx="38" cy="26" r="7" ${tutDelay(3)}/>`),
+    onPlane(FRONT(mx, my + 48, 3), '<text class="iso-label" x="4" y="2.6" font-size="2.6">SITES</text>'),
+    pin(mx + 12, my + 8),
+    pin(mx + 62, my + 10),
+    pin(mx + 38, my + 26, 3),
+  ], [-20, 32], 520)
+}
+
 // A scanner arch over a short belt: a release crate rides through it while a
 // scan curtain lights the crate and the sign on the beam flashes.
 // Alarm red for a failing check. Inline styles win over the accent classes, so
@@ -1913,6 +1954,7 @@ const FIGURES: Record<IsoFigure, (options: IsoRenderOptions) => FigureDrawing> =
   'tutorial-hub-transports': tutorialHubTransports,
   'tutorial-hub-hls': tutorialHubHls,
   'tutorial-hub-webrtc-turn': tutorialHubWebrtcTurn,
+  'tutorial-hub-operator': tutorialHubOperator,
   'blog-release-gate': blogReleaseGate,
   'no-access': noAccess,
   'lost-camera': lostCamera,

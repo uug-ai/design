@@ -1,5 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { InfoCircle, ShieldCheck, WarningCircle, Xmark } from 'iconoir-react'
+import IsoIllustration from '../IsoIllustration'
+import type { IsoFigure } from '../IsoIllustration/figures'
 
 export type HubBadgeTone = 'neutral' | 'success' | 'alert' | 'updating' | 'info' | 'gold'
 
@@ -123,13 +125,22 @@ export function HubSpinner({ label = 'Loading' }: { label?: string }) {
   return <div role="status"><span className="hub-sr-only">{label}</span><div className="hub-spinner" /></div>
 }
 
-export function HubPlaceholder({ title, description, error = false, children }: {
+// Empty or error state. Every part sits in one flex column with a single gap, so
+// the space above the content equals the space below it and the illustration,
+// title, description and actions are evenly spaced whichever parts are present.
+export function HubPlaceholder({ title, description, error = false, illustration, children }: {
   title: string
-  description: string
+  /** Leave out for a title-only placeholder (no empty paragraph, so no extra gap). */
+  description?: string
   error?: boolean
+  /** Isometric figure above the title, for first-run and no-access empty states. */
+  illustration?: IsoFigure
   children?: ReactNode
 }) {
   return <div className={`hub-placeholder ${error ? 'has-error' : ''}`}>
-    <h2>{title}</h2><p>{description}</p>{children}
+    {illustration && <IsoIllustration figure={illustration} className="hub-placeholder-illustration" />}
+    <h2>{title}</h2>
+    {description && <p>{description}</p>}
+    {children}
   </div>
 }

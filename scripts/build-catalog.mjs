@@ -160,9 +160,11 @@ const docsUrl = (title) => `${SITE}/storybook/?path=/docs/${sanitize(title)}--do
 
 function readStories(dir) {
   const files = []
+  // V2 (HubWidgets/V2) is a design-review preview with its own widgets, some named like the catalog's
+  // (HubStatus, HubButton); it is not part of the catalog, so its stories must not stand in for them.
   const walk = (d) => {
     for (const entry of readdirSync(join(root, d), { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(`${d}/${entry.name}`)
+      if (entry.isDirectory()) { if (entry.name !== 'V2') walk(`${d}/${entry.name}`) }
       else if (entry.name === 'stories.tsx') files.push(`${d}/${entry.name}`)
     }
   }

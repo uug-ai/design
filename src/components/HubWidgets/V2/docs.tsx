@@ -14,11 +14,11 @@ export function V2Doc({ title, findings, children, intro }: { title: string; fin
   </div></HubV2>
 }
 
-/** Today's widget (v1, from Components) beside the V2 widget, with what changed. */
+/** Today's widget (v1, from Components) beside the V2 widget, with what changed. The v1 column is outside V2's styling (`v2-legacy`), so it looks as it does in Components. */
 export function V2Compare({ v1, v2, changes, v1Label = 'v1 · today' }: { v1: ReactNode; v2: ReactNode; changes: string[]; v1Label?: string }) {
   return <div className="v2-stack" style={{ gap: 16 }}>
     <div className="v2-compare">
-      <div className="v2-compare-col"><span className="v2-tag is-v1" style={{ justifySelf: 'start' }}>{v1Label}</span><div className="v2-panel">{v1}</div></div>
+      <div className="v2-compare-col"><span className="v2-tag is-v1" style={{ justifySelf: 'start' }}>{v1Label}</span><div className="v2-panel v2-legacy">{v1}</div></div>
       <div className="v2-compare-col"><span className="v2-tag is-v2" style={{ justifySelf: 'start' }}>v2</span><div className="v2-panel">{v2}</div></div>
     </div>
     <ul className="v2-doc-list">{changes.map((c) => <li key={c}>{c}</li>)}</ul>

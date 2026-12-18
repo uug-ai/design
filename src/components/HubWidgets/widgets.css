@@ -65,7 +65,8 @@
   font-family: inherit; font-size: inherit; font-weight: 600; line-height: inherit;
   letter-spacing: normal; color: inherit; margin: 0;
 }
-.hub-widgets.hub-widgets p {
+/* Not inside V2 (V2/v2.css), except its v1 comparison column. :where keeps the specificity. */
+.hub-widgets.hub-widgets p:where(:not(.hub-v2 p), .v2-legacy p) {
   font-family: inherit; color: var(--text-muted); font-size: 15px; line-height: 24px;
   margin: 0; max-width: none;
 }
@@ -296,3 +297,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hub-widgets *, .hub-widgets *::before { animation: none !important; transition: none !important; }
 }
+
+/* The v1 column beside a V2 widget (V2/docs.tsx) starts from v1's own type, not V2's. */
+.hub-widgets .v2-legacy { color: var(--text); font: 15px/24px 'Inter', sans-serif; letter-spacing: normal; }

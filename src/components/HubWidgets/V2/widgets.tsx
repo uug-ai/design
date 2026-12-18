@@ -2,8 +2,8 @@
 // v1 widget each one replaces (HubButton, HubKpi, HubStatus, HubTable…), so a
 // story can show both and a later sync can swap one for the other. Not in
 // production; this folder stays out of the agent catalog on purpose.
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import {
   ArrowDown, ArrowUp, Bell, Check, CheckCircle, Circle, Expand, FilterList, HalfMoon, Journal, MapPin, MediaVideoList,
   MoreHoriz, NavArrowDown, Pause, Play, ReportColumns, Search, Settings, SidebarCollapse, SidebarExpand, Sparks,
@@ -56,7 +56,26 @@ export function HubMenu({ label, items, icon = <MoreHoriz />, size = 'sm', defau
 }) {
   const [open, setOpen] = useState(defaultOpen)
   const ref = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const [place, setPlace] = useState<CSSProperties>({ visibility: 'hidden' })
   const id = useId()
+  // The menu is fixed to the viewport beside its trigger, so a table's scroll area or a clipped list cannot cut it off.
+  // It opens below the trigger, or above when there is no room.
+  useLayoutEffect(() => {
+    if (!open) return
+    const position = () => {
+      const trigger = ref.current?.querySelector('button')?.getBoundingClientRect()
+      const menu = menuRef.current
+      if (!trigger || !menu) return
+      const below = trigger.bottom + 4
+      const top = below + menu.offsetHeight > window.innerHeight - 8 && trigger.top - 4 - menu.offsetHeight > 8 ? trigger.top - 4 - menu.offsetHeight : below
+      setPlace(align === 'left' ? { top, left: trigger.left } : { top, right: document.documentElement.clientWidth - trigger.right })
+    }
+    position()
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, true)
+    return () => { window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true) }
+  }, [open, align])
   useEffect(() => {
     if (!open) return
     const close = (event: MouseEvent) => { if (!ref.current?.contains(event.target as Node)) setOpen(false) }
@@ -76,7 +95,7 @@ export function HubMenu({ label, items, icon = <MoreHoriz />, size = 'sm', defau
     {trigger
       ? <button type="button" className="v2-btn v2-btn--secondary" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{trigger}</button>
       : <HubButton variant="ghost" size={size} icon={icon} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} />}
-    {open && <div className={`v2-menu${align === 'left' ? ' is-left' : ''}`} role="menu" id={id} aria-label={label}>
+    {open && <div className="v2-menu" ref={menuRef} style={place} role="menu" id={id} aria-label={label}>
       {items.map((item, index) => item.separator
         ? <div key={index} className="v2-menu-sep" role="separator" />
         : <button key={item.label} type="button" role="menuitem" className={`v2-menu-item${item.danger ? ' is-danger' : ''}`}
@@ -246,11 +265,14 @@ export function HubTable<T extends { id: string; name: string }>({ label, column
   const setDensity = (value: boolean) => { setCompact(value); window.localStorage.setItem(storageKey, value ? 'compact' : 'comfortable'); onDensityChange?.(value) }
   const [confirm, setConfirm] = useState<{ row: T; item: HubMenuItem } | null>(null)
   const ref = useRef<HTMLDivElement>(null)
-  const closeConfirm = () => {
-    const row = confirm?.row
-    setConfirm(null)
-    if (row) ref.current?.querySelector<HTMLButtonElement>(`[aria-label="More actions for ${CSS.escape(row.name)}"]`)?.focus()
-  }
+  const returnTo = useRef<string | null>(null)
+  // Focus can only move back once the modal is gone, because the page behind it is inert.
+  useEffect(() => {
+    if (confirm || !returnTo.current) return
+    ref.current?.querySelector<HTMLButtonElement>(`[aria-label="More actions for ${CSS.escape(returnTo.current)}"]`)?.focus()
+    returnTo.current = null
+  }, [confirm])
+  const closeConfirm = () => { returnTo.current = confirm?.row.name ?? null; setConfirm(null) }
   /** A destructive row action asks first (C3). */
   const guard = (row: T, items: HubMenuItem[]) => items.map((item) => item.danger ? { ...item, onSelect: () => setConfirm({ row, item }) } : item)
   return <div className="v2-table-card" ref={ref}>
@@ -285,16 +307,14 @@ export function HubTable<T extends { id: string; name: string }>({ label, column
       </table>
     </div>
     {footer && <div className="v2-table-foot">{footer}</div>}
-    {confirm && <div className="v2-confirm-layer" onKeyDown={(e) => { if (e.key === 'Escape') closeConfirm() }}>
-      <HubConfirm action={confirm.item.label} name={confirm.row.name} inline={false} onCancel={closeConfirm} onConfirm={() => { confirm.item.onSelect?.(); closeConfirm() }} />
-    </div>}
+    {confirm && <HubConfirm action={confirm.item.label} name={confirm.row.name} inline={false} onCancel={closeConfirm} onConfirm={() => { confirm.item.onSelect?.(); closeConfirm() }} />}
   </div>
 }
 
 /** Asks before a destructive action, naming what it acts on (C3, E7). Cancel has focus, so Enter does not delete by accident. */
 export function HubConfirm({ action, name, inline = true, onCancel, onConfirm }: { action: string; name: string; inline?: boolean; onCancel?: () => void; onConfirm?: () => void }) {
   return <HubDialog title={`${action} ${name}?`} inline={inline} onClose={onCancel}
-    footer={<><HubButton variant="secondary" autoFocus={!inline} onClick={onCancel}>Cancel</HubButton><HubButton variant="danger" icon={<Trash />} onClick={onConfirm}>{action}</HubButton></>}>
+    footer={<><HubButton variant="secondary" data-autofocus onClick={onCancel}>Cancel</HubButton><HubButton variant="danger" icon={<Trash />} onClick={onConfirm}>{action}</HubButton></>}>
     <p>This can't be undone.</p>
   </HubDialog>
 }
@@ -362,15 +382,25 @@ export function HubDialog({ title, description, children, footer, onClose, inlin
   inline?: boolean
 }) {
   const titleId = useId()
-  const dialog = <div className="v2-dialog" role="dialog" aria-modal={!inline || undefined} aria-labelledby={titleId}>
+  const modalRef = useRef<HTMLDialogElement>(null)
+  // A modal uses the native dialog element: the page behind is inert, focus stays inside, Escape cancels.
+  useEffect(() => {
+    const modal = modalRef.current
+    if (inline || !modal || modal.open) return
+    modal.showModal()
+    // showModal focuses the first control (Close); a dialog can name a safer one with data-autofocus.
+    modal.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+  }, [inline])
+  const inner = <>
     <div className="v2-dialog-head">
       <div><h2 className="v2-h3" id={titleId}>{title}</h2>{description && <p>{description}</p>}</div>
       <HubButton variant="ghost" size="sm" icon={<Xmark />} aria-label={`Close ${title}`} onClick={onClose} />
     </div>
     <div className="v2-dialog-body">{children}</div>
     <div className="v2-dialog-foot">{footer}</div>
-  </div>
-  return inline ? <div className="v2-dialog-stage">{dialog}</div> : dialog
+  </>
+  if (!inline) return <dialog ref={modalRef} className="v2-dialog" aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose?.() }}>{inner}</dialog>
+  return <div className="v2-dialog-stage"><div className="v2-dialog" role="dialog" aria-labelledby={titleId}>{inner}</div></div>
 }
 
 // ---------------------------------------------------------------- camera tile (F2, J2)
@@ -498,19 +528,29 @@ function highlight(text: string, query: string) {
 }
 
 /** Global search on ⌘K / Ctrl K: cameras, sites, cases and pages, grouped by kind, with the keyboard (D1). */
-export function HubCommandPalette({ items, defaultQuery = '', onClose }: { items: HubPaletteItem[]; defaultQuery?: string; onClose?: () => void }) {
+export function HubCommandPalette({ items, defaultQuery = '', onClose, onSelect, embedded = false }: {
+  items: HubPaletteItem[]
+  defaultQuery?: string
+  onClose?: () => void
+  /** Called with the result chosen by Enter or a click. */
+  onSelect?: (item: HubPaletteItem) => void
+  /** Inside a modal that already names itself (HubAppFrame), so the palette is not a second dialog. */
+  embedded?: boolean
+}) {
   const [query, setQuery] = useState(defaultQuery)
   const [active, setActive] = useState(0)
   const listId = useId()
   const results = useMemo(() => items.filter((i) => !query || `${i.label} ${i.hint}`.toLowerCase().includes(query.toLowerCase())), [items, query])
   const groups = (['Camera', 'Site', 'Case', 'Page'] as const).map((kind) => [kind, results.filter((r) => r.kind === kind)] as const).filter(([, r]) => r.length)
   const flat = groups.flatMap(([, r]) => r)
+  useEffect(() => { document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' }) }, [active, listId])
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && flat[active]) { event.preventDefault(); onSelect?.(flat[active]) }
     if (event.key === 'ArrowDown') { event.preventDefault(); setActive((a) => Math.min(flat.length - 1, a + 1)) }
     if (event.key === 'ArrowUp') { event.preventDefault(); setActive((a) => Math.max(0, a - 1)) }
     if (event.key === 'Escape') onClose?.()
   }
-  return <div className="v2-palette" role="dialog" aria-label="Search Hub">
+  return <div className="v2-palette" role={embedded ? undefined : 'dialog'} aria-label={embedded ? undefined : 'Search Hub'}>
     <div className="v2-palette-input">
       <Search aria-hidden="true" />
       <input autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={onKey} aria-label="Search cameras, sites, cases and pages"
@@ -518,14 +558,14 @@ export function HubCommandPalette({ items, defaultQuery = '', onClose }: { items
         aria-activedescendant={flat[active] ? `${listId}-${active}` : undefined} />
       <HubButton variant="ghost" size="sm" icon={<Xmark />} aria-label="Close search" onClick={onClose} />
     </div>
-    <div className="v2-palette-list" role="listbox" id={listId} aria-label="Results">
+    <div className="v2-palette-list" role="listbox" id={listId} aria-label="Results" tabIndex={-1}>
       {flat.length === 0 && <div className="v2-palette-empty" role="status">Nothing matches “{query}”.</div>}
       {groups.map(([kind, rows]) => <div key={kind} role="group" aria-label={`${kind}s`}>
         <div className="v2-palette-group" aria-hidden="true">{kind === 'Page' ? 'Pages' : `${kind}s`}</div>
         {rows.map((row) => {
           const index = flat.indexOf(row)
           return <div key={row.label} id={`${listId}-${index}`} role="option" aria-selected={index === active}
-            className={`v2-palette-item${index === active ? ' is-active' : ''}`} onMouseEnter={() => setActive(index)}>
+            className={`v2-palette-item${index === active ? ' is-active' : ''}`} onMouseEnter={() => setActive(index)} onClick={() => onSelect?.(row)}>
             <span aria-hidden="true" style={{ display: 'contents' }}>{PALETTE_ICON[row.kind]}</span>{highlight(row.label, query)}<small>{row.hint}</small>
           </div>
         })}
@@ -587,9 +627,18 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
     const stored = window.localStorage.getItem(storageKey)
     return stored === null ? window.innerWidth < 1100 : stored === '1'
   })
-  const searchRef = useRef<HTMLButtonElement>(null)
-  const closePalette = () => { setPalette(false); searchRef.current?.focus() }
   const [palette, setPalette] = useState(paletteOpen)
+  const searchRef = useRef<HTMLButtonElement>(null)
+  const paletteRef = useRef<HTMLDialogElement>(null)
+  const wasOpen = useRef(false)
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (palette) { wasOpen.current = true; if (!paletteRef.current?.open) paletteRef.current?.showModal(); return }
+    // Back to the search field once the modal is gone (D1).
+    if (wasOpen.current) { wasOpen.current = false; searchRef.current?.focus() }
+  }, [palette])
+  useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(''), 3000); return () => window.clearTimeout(t) }, [notice])
+  const closePalette = () => setPalette(false)
   useEffect(() => { if (railProp !== undefined) setRail(railProp) }, [railProp])
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
@@ -637,9 +686,12 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
       </div>
       <main className={`v2-content${wide ? ' is-wide' : ''}`}>{children}</main>
     </div>
-    {palette && <div className="v2-palette-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) closePalette() }}>
-      <HubCommandPalette items={PALETTE_DEMO} defaultQuery={paletteOpen ? 'load' : ''} onClose={closePalette} />
-    </div>}
+    {palette && <dialog ref={paletteRef} className="v2-palette-layer" aria-label="Search Hub"
+      onCancel={(e) => { e.preventDefault(); closePalette() }} onMouseDown={(e) => { if (e.target === e.currentTarget) closePalette() }}>
+      <HubCommandPalette embedded items={PALETTE_DEMO} defaultQuery={paletteOpen ? 'load' : ''} onClose={closePalette}
+        onSelect={(item) => { closePalette(); setNotice(`Opening ${item.label}`) }} />
+    </dialog>}
+    <div className="v2-toast-region" role="status">{notice && <div className="v2-toast">{notice}</div>}</div>
   </div>
 }
 

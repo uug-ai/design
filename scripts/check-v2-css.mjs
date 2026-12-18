@@ -26,9 +26,11 @@ lines.forEach((raw, index) => {
       const size = prop === 'font' ? value.match(/(?:^|\s)(\d+(?:\.\d+)?)px(?:\/|\s)/) : value.match(/(\d+(?:\.\d+)?)px/)
       if (size && !SCALE.has(Number(size[1]))) at(`font size ${size[1]}px is not on the scale 12, 13, 14, 16, 18, 24, 32, 48 (B3)`)
     }
+    // Sizes and radii in other units (rem, em, pt, vw…) would slip past the pixel checks.
+    if (['font', 'font-size', 'border-radius'].includes(prop) && /\d(\.\d+)?(r?em|pt|pc|cm|mm|in|v[wh]|vmin|vmax|ch|ex)\b/.test(value.replace(/var\([^)]*\)/g, ''))) at(`${prop} uses a unit other than px; use the tokens (B3, B4)`)
     if (prop === 'border-radius' && /\d+px|%/.test(value.replace(/var\([^)]*\)/g, '').replace(/\b0\b/g, ''))) at('radius not from a token (B4)')
     if (prop === 'box-shadow' && !/^(var\(|none|inset 0 0 0 \dpx var\()/.test(value.trim())) at('shadow not from a token (B4)')
-    if (prop.startsWith('transition') && !/^1ms !important/.test(value.trim()) && /\b\d+(\.\d+)?m?s\b/.test(value)) at('transition duration not from a token (B5)')
+    if ((prop.startsWith('transition') || prop.startsWith('animation')) && !/^1ms !important/.test(value.trim()) && /\b\d+(\.\d+)?m?s\b/.test(value)) at(`${prop.split('-')[0]} duration not from a token (B5)`)
     if ((prop === 'transition' || prop === 'transition-property') && /(^|[\s,])all\b/.test(value)) at('transition names "all"; name the properties that change (B5)')
     if (prop === 'z-index' && !/^var\(--v2-z-/.test(value.trim())) at('z-index not from a named layer (B6)')
   }

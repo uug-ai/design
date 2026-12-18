@@ -85,7 +85,7 @@ export function V2LiveViewScreen({ rail = true }: { rail?: boolean }) {
     <HubPageHeader title="Live view" description="6 cameras on 3 sites"
       actions={<><div className="v2-seg" role="group" aria-label="Grid"><button type="button" aria-pressed="false">2 × 2</button><button type="button" aria-pressed="true">3 × 2</button><button type="button" aria-pressed="false">4 × 3</button></div>
         <HubButton variant="secondary" icon={<ViewGrid />}>Open as video wall</HubButton></>} />
-    <div className="v2-cams" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+    <div className="v2-cams is-3">
       <HubCameraTile name="Loading dock" site="Northgate" scene={1} time="22:38:18" />
       <HubCameraTile name="Front gate" site="Northgate" scene={2} state="motion" time="22:38:18" hover />
       <HubCameraTile name="Reception" site="Northgate" scene={3} time="22:38:17" />

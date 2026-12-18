@@ -134,21 +134,22 @@
 
 @media (max-width: 768px) {
   .hub-v2 { --v2-control: 44px; --v2-control-s: 44px; }
-  .hub-v2 .v2-seg { padding: 0; }
-  .hub-v2 .v2-seg button { height: var(--v2-control); min-width: var(--v2-control); }
+  .hub-v2.hub-v2 .v2-seg { padding: 0; }
+  .hub-v2.hub-v2 .v2-seg button { height: var(--v2-control); min-width: var(--v2-control); }
 }
 .hub-v2.is-touch { --v2-control: 44px; --v2-control-s: 44px; }
 /* On touch the segmented control drops its inset, so each segment is the full 44px (H1). */
 .hub-v2.is-touch .v2-seg, .hub-v2 .v2-phone .v2-seg { padding: 0; }
 .hub-v2.is-touch .v2-seg button, .hub-v2 .v2-phone .v2-seg button { height: var(--v2-control); min-width: var(--v2-control); }
 
-.hub-v2 *, .hub-v2 *::before, .hub-v2 *::after { box-sizing: border-box; }
-.hub-v2.hub-v2 :where(h1, h2, h3, h4) { margin: 0; color: var(--v2-text); font-family: var(--v2-display); letter-spacing: -0.01em; }
-.hub-v2.hub-v2 :where(p) { margin: 0; color: var(--v2-text-2); font: inherit; }
+/* The base rules skip .v2-legacy, the v1 column beside each V2 widget, so v1 keeps its own look. */
+.hub-v2 :where(:not(.v2-legacy *)), .hub-v2 :where(:not(.v2-legacy *))::before, .hub-v2 :where(:not(.v2-legacy *))::after { box-sizing: border-box; }
+.hub-v2.hub-v2 :where(h1, h2, h3, h4):where(:not(.v2-legacy *)) { margin: 0; color: var(--v2-text); font-family: var(--v2-display); letter-spacing: -0.01em; }
+.hub-v2.hub-v2 :where(p):where(:not(.v2-legacy *)) { margin: 0; color: var(--v2-text-2); font: inherit; }
 /* Every control inherits the interface font (E5). */
-.hub-v2 :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.hub-v2 :where(button, input, select, textarea):where(:not(.v2-legacy *)) { font: inherit; color: inherit; }
 /* One focus style for everything (I4). */
-.hub-v2 :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: var(--v2-focus); }
+.hub-v2 :where(button, a, input, select, textarea, [tabindex]):where(:not(.v2-legacy *)):focus-visible { outline: none; box-shadow: var(--v2-focus); }
 /* One reduced-motion rule for everything (B5). */
 @media (prefers-reduced-motion: reduce) {
   .hub-v2 *, .hub-v2 *::before, .hub-v2 *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
@@ -226,10 +227,9 @@
 /* ---------- menu ---------- */
 .hub-v2 .v2-menu-wrap { position: relative; display: inline-flex; }
 .hub-v2 .v2-menu {
-  position: absolute; top: calc(100% + 4px); right: 0; z-index: var(--v2-z-dropdown); min-width: 200px; padding: 6px;
+  position: fixed; z-index: var(--v2-z-dropdown); min-width: 200px; max-height: calc(100vh - 16px); overflow: auto; padding: 6px;
   display: grid; gap: 2px; background: var(--v2-surface); border: 1px solid var(--v2-border); border-radius: var(--v2-radius-m); box-shadow: var(--v2-shadow-2);
 }
-.hub-v2 .v2-menu.is-left { right: auto; left: 0; }
 .hub-v2 .v2-menu-item { display: flex; align-items: center; gap: 10px; min-height: var(--v2-control); padding: 0 10px; border: 0; border-radius: var(--v2-radius-s); background: transparent; color: var(--v2-text); font: 500 14px/1 var(--v2-ui); text-align: left; cursor: pointer; white-space: nowrap; }
 .hub-v2 .v2-menu-item svg { width: 16px; height: 16px; color: var(--v2-text-3); }
 .hub-v2 .v2-menu-item:hover { background: var(--v2-surface-3); }
@@ -326,6 +326,7 @@
 .hub-v2 .v2-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--v2-control) - 4px); min-width: 32px; padding: 0 10px; border: 0; border-radius: var(--v2-radius-s); background: transparent; color: var(--v2-text-2); font: 500 13px/1 var(--v2-ui); cursor: pointer; }
 .hub-v2 .v2-seg button svg { width: 16px; height: 16px; }
 .hub-v2 .v2-seg button[aria-pressed='true'] { background: var(--v2-surface); color: var(--v2-text); box-shadow: var(--v2-shadow-1); }
+.hub-v2 .v2-seg button[aria-pressed='true']:focus-visible { box-shadow: var(--v2-focus); }
 .hub-v2 .v2-filters-panel { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); padding: 16px; background: var(--v2-surface); border: 1px solid var(--v2-border); border-radius: var(--v2-radius-m); }
 .hub-v2 .v2-field { display: grid; gap: 6px; }
 .hub-v2 .v2-field label, .hub-v2 .v2-field > span { font: 500 13px/18px var(--v2-ui); color: var(--v2-text); }
@@ -361,6 +362,7 @@
 
 /* ---------- camera tile (F2) ---------- */
 .hub-v2 .v2-cams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.hub-v2 .v2-cams.is-3 { grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 24px) / 3)), 1fr)); }
 .hub-v2 .v2-cam { position: relative; aspect-ratio: 16 / 9; border-radius: var(--v2-radius-m); overflow: hidden; background: var(--v2-video-bg); color: var(--v2-on-video); isolation: isolate; }
 .hub-v2 .v2-cam-scene { position: absolute; inset: 0; z-index: var(--v2-z-below); }
 .hub-v2 .v2-cam-scene.s1 { background: var(--v2-scene-1); }
@@ -475,8 +477,11 @@
 .hub-v2 .v2-content { display: grid; gap: 24px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 32px 40px; align-content: start; }
 .hub-v2 .v2-content.is-wide { max-width: none; }
 .hub-v2 .v2-two { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
-.hub-v2 .v2-confirm-layer { position: fixed; inset: 0; z-index: var(--v2-z-overlay); display: grid; place-items: center; padding: 16px; background: var(--v2-scrim); }
-.hub-v2 .v2-palette-layer { position: absolute; inset: 0; z-index: var(--v2-z-overlay); display: grid; justify-items: center; align-content: start; padding-top: 96px; background: var(--v2-scrim); }
+.hub-v2 dialog.v2-dialog { max-width: calc(100% - 32px); max-height: calc(100% - 32px); margin: auto; padding: 0; color: var(--v2-text); }
+.hub-v2 dialog.v2-dialog::backdrop, .hub-v2 dialog.v2-palette-layer::backdrop { background: var(--v2-scrim); }
+.hub-v2 dialog.v2-palette-layer[open] { display: grid; justify-items: center; align-content: start; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 96px 16px 16px; border: 0; background: transparent; }
+.hub-v2 .v2-toast-region { position: fixed; left: 50%; bottom: 24px; z-index: var(--v2-z-toast); translate: -50% 0; }
+.hub-v2 .v2-toast { padding: 10px 14px; border-radius: var(--v2-radius-m); background: var(--v2-text); color: var(--v2-surface); font: 500 13px/18px var(--v2-ui); box-shadow: var(--v2-shadow-2); }
 
 /* ---------- attention, ask, map, floor plan (F1, G2) ---------- */
 .hub-v2 .v2-summary { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--v2-surface); border: 1px solid var(--v2-border); border-radius: var(--v2-radius-m); }
@@ -526,7 +531,7 @@
 .hub-v2 .v2-result { display: grid; gap: 8px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; }
 .hub-v2 .v2-result .v2-cam { aspect-ratio: 16 / 9; }
 .hub-v2 .v2-result b { font: 600 13px/18px var(--v2-ui); color: var(--v2-text); }
-.hub-v2 .v2-result span { font: 400 12px/16px var(--v2-ui); color: var(--v2-text-3); }
+.hub-v2 .v2-result > span { font: 400 12px/16px var(--v2-ui); color: var(--v2-text-3); }
 
 /* ---------- sign in (A1, A2) ---------- */
 .hub-v2 .v2-signin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 640px; border: 1px solid var(--v2-border); border-radius: var(--v2-radius-l); overflow: hidden; background: var(--v2-surface); }
@@ -567,6 +572,7 @@
 /* ---------- command palette (D1) ---------- */
 .hub-v2 .v2-palette { width: min(600px, 100%); background: var(--v2-surface); border: 1px solid var(--v2-border); border-radius: var(--v2-radius-l); box-shadow: var(--v2-shadow-3); overflow: hidden; }
 .hub-v2 .v2-palette-input { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; height: 56px; border-bottom: 1px solid var(--v2-border); color: var(--v2-text-3); }
+.hub-v2 .v2-palette-input:focus-within { box-shadow: inset 0 0 0 2px var(--v2-accent); }
 .hub-v2 .v2-palette-input svg { width: 18px; height: 18px; flex: none; }
 .hub-v2 .v2-palette-input input { flex: 1; min-width: 0; border: 0; outline: none; box-shadow: none; background: transparent; color: var(--v2-text); font: 400 16px/24px var(--v2-ui); }
 .hub-v2 .v2-palette-list { max-height: 360px; overflow: auto; padding: 8px; display: grid; gap: 2px; }
@@ -592,9 +598,15 @@
 @media (max-width: 900px) {
   .hub-v2 .v2-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-v2 .v2-two { grid-template-columns: minmax(0, 1fr); }
-  .hub-v2 .v2-shell { grid-template-columns: minmax(0, 1fr); }
+  .hub-v2 .v2-shell, .hub-v2 .v2-shell.is-rail { grid-template-columns: minmax(0, 1fr); }
   .hub-v2 .v2-shell > .v2-side { display: none; }
   .hub-v2 .v2-signin { grid-template-columns: minmax(0, 1fr); }
   .hub-v2 .v2-signin-hero { display: none; }
   .hub-v2 .v2-content { padding: 16px; }
+}
+@media (max-width: 600px) {
+  .hub-v2 .v2-top { gap: 4px; padding: 0 8px; }
+  .hub-v2 .v2-top .v2-search { flex: 0 0 auto; width: var(--v2-control); min-width: 0; padding: 0; justify-content: center; }
+  .hub-v2 .v2-top .v2-search > :not(svg) { display: none; }
+  .hub-v2 .v2-env { display: none; }
 }

@@ -532,7 +532,7 @@
 .hub-v2 .v2-signin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 640px; border: 1px solid var(--v2-border); border-radius: var(--v2-radius-l); overflow: hidden; background: var(--v2-surface); }
 .hub-v2 .v2-signin-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px; color: var(--v2-on-video); background: radial-gradient(120% 90% at 0% 0%, var(--v2-brand-1) 0%, transparent 60%), radial-gradient(120% 90% at 100% 100%, var(--v2-brand-2) 0%, transparent 55%), var(--v2-brand-ink); }
 .hub-v2 .v2-signin-hero .v2-brand-name { color: var(--v2-on-video); }
-.hub-v2.hub-v2 .v2-signin-hero h2 { color: var(--v2-on-video); font: 600 48px/52px var(--v2-display); letter-spacing: -0.02em; max-width: 12ch; }
+.hub-v2.hub-v2 .v2-signin-hero .v2-signin-claim { margin-top: 0; color: var(--v2-on-video); font: 600 48px/52px var(--v2-display); letter-spacing: -0.02em; max-width: 12ch; }
 .hub-v2.hub-v2 .v2-signin-hero p { color: var(--v2-on-video-2); font: 400 16px/24px var(--v2-ui); max-width: 36ch; margin-top: 12px; }
 .hub-v2 .v2-signin-points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font: 500 14px/20px var(--v2-ui); color: var(--v2-on-video-2); }
 .hub-v2 .v2-signin-points li { display: flex; gap: 10px; align-items: center; }

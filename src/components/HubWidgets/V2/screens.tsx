@@ -222,7 +222,7 @@ export function V2SignInScreen() {
     <div className="v2-signin-hero">
       <HubWordmark onDark />
       <div>
-        <h2>Every camera, one place.</h2>
+        <p className="v2-signin-claim">Every camera, one place.</p>
         <p>Watch live, search recordings and build cases across all your sites.</p>
       </div>
       <ul className="v2-signin-points">
@@ -285,7 +285,7 @@ export function V2PhoneCameras() {
 export function V2NotFoundScreen() {
   return <HubAppFrame active="" rail={false} storageKey="hub-v2-story-rail">
     <HubCard>
-      <HubEmptyState art={<IsoIllustration figure="lost-camera" />} title="This page does not exist"
+      <HubEmptyState level={1} art={<IsoIllustration figure="lost-camera" />} title="This page does not exist"
         actions={<><HubButton variant="primary">Go to the dashboard</HubButton><HubButton variant="secondary" icon={<Search />}>Search Hub</HubButton></>}>
         The address <span className="v2-code">/counting</span> is not a page in Hub. It may have moved, or the link may be old.
       </HubEmptyState>

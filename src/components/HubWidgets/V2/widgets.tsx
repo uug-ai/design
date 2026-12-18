@@ -192,10 +192,11 @@ export function HubCard({ title, action, children, flush }: { title?: string; ac
 // ---------------------------------------------------------------- empty states (E6, D4)
 
 /** One empty state per page, with what goes here and one way to start (E6). */
-export function HubEmptyState({ icon, art, title, children, actions }: { icon?: ReactNode; art?: ReactNode; title: string; children: ReactNode; actions?: ReactNode }) {
+export function HubEmptyState({ icon, art, title, children, actions, level = 2 }: { icon?: ReactNode; art?: ReactNode; title: string; children: ReactNode; actions?: ReactNode; level?: 1 | 2 }) {
+  const Heading = level === 1 ? 'h1' : 'h2'
   return <div className="v2-empty">
     {art ? <div className="v2-empty-art" aria-hidden="true">{art}</div> : icon && <span className="v2-empty-icon" aria-hidden="true">{icon}</span>}
-    <h2 className="v2-h3">{title}</h2>
+    <Heading className="v2-h3">{title}</Heading>
     <p>{children}</p>
     {actions && <div className="v2-row">{actions}</div>}
   </div>

@@ -34,7 +34,8 @@
     "prestorybook": "npm run build:favicons",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run build:favicons",
-    "build-storybook": "storybook build -o dist/storybook"
+    "build-storybook": "storybook build -o dist/storybook",
+    "check:v2": "node scripts/check-v2-css.mjs"
   },
   "dependencies": {
     "iconoir-react": "^7.11.0",

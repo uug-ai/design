@@ -303,8 +303,7 @@ export function HubFilterToolbar({ filters: initial, search, defaultExpanded = f
       {search && <label className="v2-search"><Search aria-hidden="true" /><input placeholder={search} aria-label={search} /></label>}
       {pinned.map((f) => <label key={f.key} className="v2-select">
         <small>{f.label}</small>
-        <select aria-label={f.label} value={f.value ?? ''} onChange={(e) => set(f.key, e.target.value || undefined)}
-          style={{ border: 0, background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 600, padding: 0, appearance: 'none', cursor: 'pointer' }}>
+        <select aria-label={f.label} value={f.value ?? ''} onChange={(e) => set(f.key, e.target.value || undefined)}>
           <option value="">All</option>{f.options.map((o) => <option key={o}>{o}</option>)}
         </select>
         <NavArrowDown aria-hidden="true" />
@@ -312,6 +311,11 @@ export function HubFilterToolbar({ filters: initial, search, defaultExpanded = f
       <button type="button" className="v2-select" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
         <FilterList aria-hidden="true" />More filters{activeMore.length > 0 && <span className="v2-count" aria-label={`${activeMore.length} set`}>{activeMore.length}</span>}
       </button>
+      {active.length > 0 && <div className="v2-chips" role="group" aria-label="Active filters">
+        {active.map((f) => <span key={f.key} className="v2-chip">{f.label}: <b>{f.value}</b>
+          <button type="button" aria-label={`Remove filter ${f.label}: ${f.value}`} onClick={() => set(f.key)}><Xmark aria-hidden="true" /></button></span>)}
+        <button type="button" className="v2-link" onClick={() => setFilters((all) => all.map((f) => f.pinned ? f : { ...f, value: undefined }))}>Clear all</button>
+      </div>}
       {end && <div className="v2-toolbar-end">{end}</div>}
     </div>
     {expanded && <div className="v2-filters-panel" id={panelId}>
@@ -319,11 +323,6 @@ export function HubFilterToolbar({ filters: initial, search, defaultExpanded = f
         <select value={f.value ?? ''} onChange={(e) => set(f.key, e.target.value || undefined)}>
           <option value="">Any</option>{f.options.map((o) => <option key={o}>{o}</option>)}
         </select></label>)}
-    </div>}
-    {active.length > 0 && <div className="v2-chips" aria-label="Active filters">
-      {active.map((f) => <span key={f.key} className="v2-chip">{f.label}: <b>{f.value}</b>
-        <button type="button" aria-label={`Remove filter ${f.label}: ${f.value}`} onClick={() => set(f.key)}><Xmark aria-hidden="true" /></button></span>)}
-      <button type="button" className="v2-link" onClick={() => setFilters((all) => all.map((f) => f.pinned ? f : { ...f, value: undefined }))}>Clear all</button>
     </div>}
   </div>
 }

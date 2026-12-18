@@ -115,7 +115,7 @@ function Timeline() {
     ['Front gate', [[10, 14, true], [33, 35], [52, 60], [71, 73, true]]],
     ['Reception', [[2, 6], [28, 31], [45, 52, true], [90, 95]]],
   ]
-  return <div className="v2-timeline" aria-label="Timeline, today">
+  return <div className="v2-timeline" role="group" aria-label="Timeline, today">
     <div className="v2-timeline-scale" aria-hidden="true"><span />{['00', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22'].map((h) => <span key={h}>{h}:00</span>)}</div>
     {tracks.map(([name, parts]) => <div key={name} className="v2-track"><span>{name}</span>
       <div className="v2-track-bar">{parts.map(([a, b, m], i) => <i key={i} className={m ? 'is-motion' : undefined} style={{ left: `${a}%`, width: `${b - a}%` }} />)}<span className="v2-playhead" style={{ left: '94%' }} /></div>
@@ -126,10 +126,10 @@ function Timeline() {
 export function V2RecordingsScreen({ width }: { width?: number }) {
   const results: [string, string, 1 | 2 | 3 | 4][] = [['Loading dock', '2026-12-17T22:31:00+01:00', 1], ['Front gate', '2026-12-17T22:12:00+01:00', 2], ['Reception', '2026-12-17T21:58:00+01:00', 3], ['Loading dock', '2026-12-17T21:40:00+01:00', 4], ['Front gate', '2026-12-17T20:05:00+01:00', 2], ['Reception', '2026-12-17T19:47:00+01:00', 3]]
   return <div style={{ width }}><HubAppFrame active="Recordings" rail wide storageKey="hub-v2-story-rail">
-    <HubPageHeader title="Recordings" />
+    <HubPageHeader title="Recordings" description={`${formatCount(2573, 'recording', 'recordings')} today`} />
     <HubFilterToolbar filters={RECORDING_FILTERS} search="Search in recordings"
       end={<><HubButton variant="ghost" icon={<Refresh />} aria-label="Refresh recordings" /><HubMenu label="Recording actions" items={[{ label: 'Download selection', icon: <Download /> }, { label: 'Add to case', icon: <Journal /> }]} /></>} />
-    <HubCard title="Today" action={<span className="v2-caption">{formatCount(2573, 'recording', 'recordings')}</span>} flush><Timeline /></HubCard>
+    <HubCard flush><Timeline /></HubCard>
     <div className="v2-results">
       {results.map(([name, when, scene], i) => <button key={i} type="button" className="v2-result">
         <HubCameraTile name={name} scene={scene} recording time={new Date(when).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' })} />

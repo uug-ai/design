@@ -134,8 +134,13 @@
 
 @media (max-width: 768px) {
   .hub-v2 { --v2-control: 44px; --v2-control-s: 44px; }
+  .hub-v2 .v2-seg { padding: 0; }
+  .hub-v2 .v2-seg button { height: var(--v2-control); min-width: var(--v2-control); }
 }
 .hub-v2.is-touch { --v2-control: 44px; --v2-control-s: 44px; }
+/* On touch the segmented control drops its inset, so each segment is the full 44px (H1). */
+.hub-v2.is-touch .v2-seg, .hub-v2 .v2-phone .v2-seg { padding: 0; }
+.hub-v2.is-touch .v2-seg button, .hub-v2 .v2-phone .v2-seg button { height: var(--v2-control); min-width: var(--v2-control); }
 
 .hub-v2 *, .hub-v2 *::before, .hub-v2 *::after { box-sizing: border-box; }
 .hub-v2.hub-v2 :where(h1, h2, h3, h4) { margin: 0; color: var(--v2-text); font-family: var(--v2-display); letter-spacing: -0.01em; }
@@ -287,7 +292,7 @@
 .hub-v2 .v2-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px var(--v2-ui); color: var(--v2-text-3); }
 .hub-v2 .v2-crumbs li { display: inline-flex; align-items: center; gap: 6px; }
 .hub-v2 .v2-crumbs li + li::before { content: '/'; color: var(--v2-border-strong); }
-.hub-v2 .v2-crumbs a { color: var(--v2-text-2); text-decoration: none; border-radius: var(--v2-radius-s); }
+.hub-v2 .v2-crumbs a { display: inline-flex; align-items: center; min-height: 24px; color: var(--v2-text-2); text-decoration: none; border-radius: var(--v2-radius-s); }
 .hub-v2 .v2-crumbs a:hover { color: var(--v2-accent); text-decoration: underline; }
 .hub-v2 .v2-browser-tab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; max-width: 260px; border: 1px solid var(--v2-border); border-bottom: 0; border-radius: var(--v2-radius-m) var(--v2-radius-m) 0 0; background: var(--v2-surface); font: 500 12px/1 var(--v2-ui); color: var(--v2-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hub-v2 .v2-browser-tab i { width: 12px; height: 12px; flex: none; border-radius: var(--v2-radius-s); background: linear-gradient(135deg, var(--v2-brand-1), var(--v2-brand-2)); }
@@ -301,17 +306,20 @@
   background: var(--v2-surface); border: 1px solid var(--v2-border-strong); border-radius: var(--v2-radius-s); color: var(--v2-text-3);
 }
 .hub-v2 .v2-search svg { width: 16px; height: 16px; flex: none; }
-.hub-v2 .v2-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; box-shadow: none; color: var(--v2-text); font: 400 14px/20px var(--v2-ui); }
+.hub-v2 .v2-search input { align-self: stretch; flex: 1; min-width: 0; border: 0; background: transparent; outline: none; box-shadow: none; color: var(--v2-text); font: 400 14px/20px var(--v2-ui); }
 .hub-v2 .v2-search:focus-within { box-shadow: var(--v2-focus); }
 .hub-v2 .v2-kbd { font: 500 12px/1 var(--v2-ui); padding: 3px 5px; border: 1px solid var(--v2-border-strong); border-radius: var(--v2-radius-s); color: var(--v2-text-3); background: var(--v2-surface-2); }
 .hub-v2 .v2-select { display: inline-flex; align-items: center; gap: 8px; height: var(--v2-control); padding: 0 10px 0 12px; background: var(--v2-surface); border: 1px solid var(--v2-border-strong); border-radius: var(--v2-radius-s); color: var(--v2-text); font: 500 13px/1 var(--v2-ui); cursor: pointer; white-space: nowrap; }
+/* The native select and the search input fill the pill's full height, so the whole 36px is the target (H1). */
+.hub-v2 .v2-select select { align-self: stretch; min-width: 0; margin-right: -24px; padding: 0 24px 0 0; border: 0; background: transparent; color: inherit; font-weight: 600; appearance: none; cursor: pointer; }
+.hub-v2 .v2-select select + svg { pointer-events: none; }
 .hub-v2 .v2-select svg { width: 16px; height: 16px; color: var(--v2-text-3); flex: none; }
 .hub-v2 .v2-select small { color: var(--v2-text-3); font: 500 13px/1 var(--v2-ui); }
 .hub-v2 .v2-select .v2-count { min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: var(--v2-radius-full); background: var(--v2-accent); color: var(--v2-on-accent); font: 600 12px/1 var(--v2-ui); }
 .hub-v2 .v2-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hub-v2 .v2-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; background: var(--v2-accent-soft); border: 0; border-radius: var(--v2-radius-full); font: 500 13px/1 var(--v2-ui); color: var(--v2-accent); }
 .hub-v2 .v2-chip b { font-weight: 600; }
-.hub-v2 .v2-chip button { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: var(--v2-radius-full); background: transparent; color: inherit; cursor: pointer; }
+.hub-v2 .v2-chip button { display: grid; place-items: center; width: 24px; height: 24px; margin-right: -4px; border: 0; border-radius: var(--v2-radius-full); background: transparent; color: inherit; cursor: pointer; }
 .hub-v2 .v2-chip button:hover { background: var(--v2-surface); }
 .hub-v2 .v2-chip button svg { width: 14px; height: 14px; }
 .hub-v2 .v2-seg { display: inline-flex; padding: 2px; background: var(--v2-surface-3); border-radius: var(--v2-radius-s); }
@@ -530,7 +538,7 @@
 .hub-v2 .v2-signin-points svg { width: 18px; height: 18px; color: var(--v2-on-video); }
 .hub-v2 .v2-signin-form { display: grid; align-content: center; gap: 20px; padding: 40px clamp(24px, 8%, 72px); }
 .hub-v2 .v2-signin-form .v2-field input { height: 44px; font-size: 16px; }
-.hub-v2 .v2-link { color: var(--v2-accent); font: 500 13px/18px var(--v2-ui); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; border-radius: var(--v2-radius-s); }
+.hub-v2 .v2-link { display: inline-flex; align-items: center; min-height: 24px; color: var(--v2-accent); font: 500 13px/18px var(--v2-ui); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; border-radius: var(--v2-radius-s); }
 .hub-v2 .v2-link:hover { text-decoration: underline; }
 .hub-v2 .v2-divider { display: flex; align-items: center; gap: 12px; color: var(--v2-text-3); font: 500 12px/16px var(--v2-ui); }
 .hub-v2 .v2-divider::before, .hub-v2 .v2-divider::after { content: ''; flex: 1; height: 1px; background: var(--v2-border); }

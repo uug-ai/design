@@ -613,6 +613,8 @@ const PALETTE_DEMO: HubPaletteItem[] = [
  * The application frame: a grouped sidebar that collapses to a 64px rail and remembers the choice (C1),
  * a top bar with global search on ⌘K (D1), and content capped at 1,440px except for video pages (C2).
  */
+const NARROW = '(max-width: 900px)'
+
 export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false, paletteOpen = false, children, storageKey = 'hub-v2-rail' }: {
   active?: string
   rail?: boolean
@@ -647,34 +649,58 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  const toggle = () => { const next = !rail; setRail(next); window.localStorage.setItem(storageKey, next ? '1' : '0') }
-  return <div className={`v2-shell${rail ? ' is-rail' : ''}`} style={{ position: 'relative' }}>
-    <nav className="v2-side" aria-label="Main">
-      <div className="v2-brand"><span className="v2-brand-mark" aria-hidden="true" /><span className="v2-brand-name">Hub</span></div>
-      <button type="button" className="v2-workspace" aria-label="Workspace: Northgate, Default project. Switch workspace" title={rail ? 'Northgate, Default project' : undefined}>
-        <span className="v2-avatar" aria-hidden="true">N</span>
-        <span className="v2-workspace-text" aria-hidden="true"><b>Northgate</b><span>Default project</span></span>
-        <NavArrowDown aria-hidden="true" />
-      </button>
-      {NAV.map(({ group, items }, groupIndex) => <div key={group} role="group" aria-label={group}>
-        <div className="v2-nav-group" aria-hidden="true">{group}</div>
-        {groupIndex > 0 && <div className="v2-nav-group-sep" aria-hidden="true" />}
-        {items.map((item) => <a key={item.label} href={`#${item.label}`} onClick={(e) => e.preventDefault()} className="v2-nav-item" title={rail ? item.label : undefined}
-          aria-label={rail ? `${item.label}${item.count ? `, ${item.count}` : ''}` : undefined} aria-current={item.label === active ? 'page' : undefined}>
-          <span aria-hidden="true" style={{ display: 'contents' }}>{item.icon}</span><span>{item.label}</span>
-          {item.count !== undefined && !rail && <span className={`v2-count${item.alert ? ' is-alert' : ''}`}>{item.count}</span>}
-        </a>)}
-      </div>)}
-      <div className="v2-side-foot">
-        <div className="v2-user">
-          <span className="v2-avatar is-round" aria-hidden="true">SJ</span>
-          <span className="v2-workspace-text v2-user-text"><b>Sam Janssens</b><span>Owner</span></span>
-        </div>
+  // At 900px and below the sidebar is hidden; the same button opens it as a drawer instead of toggling the rail.
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(NARROW).matches)
+  const [drawer, setDrawer] = useState(false)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const drawerRef = useRef<HTMLDialogElement>(null)
+  const drawerWasOpen = useRef(false)
+  useEffect(() => {
+    const query = window.matchMedia(NARROW)
+    const onChange = () => { setNarrow(query.matches); if (!query.matches) setDrawer(false) }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  useEffect(() => {
+    if (drawer) { drawerWasOpen.current = true; if (!drawerRef.current?.open) drawerRef.current?.showModal(); return }
+    if (drawerWasOpen.current) { drawerWasOpen.current = false; shellRef.current?.querySelector<HTMLButtonElement>('[data-nav-toggle]')?.focus() }
+  }, [drawer])
+  const railOn = rail && !narrow
+  const toggle = () => {
+    if (narrow) { setDrawer(true); return }
+    const next = !rail; setRail(next); window.localStorage.setItem(storageKey, next ? '1' : '0')
+  }
+  // The sidebar's content: full, or the compact 64px rail (C1).
+  const navBody = (compact: boolean) => <>
+    <div className="v2-brand"><span className="v2-brand-mark" aria-hidden="true" /><span className="v2-brand-name">Hub</span></div>
+    <button type="button" className="v2-workspace" aria-label="Workspace: Northgate, Default project. Switch workspace" title={compact ? 'Northgate, Default project' : undefined}>
+      <span className="v2-avatar" aria-hidden="true">N</span>
+      <span className="v2-workspace-text" aria-hidden="true"><b>Northgate</b><span>Default project</span></span>
+      <NavArrowDown aria-hidden="true" />
+    </button>
+    {NAV.map(({ group, items }, groupIndex) => <div key={group} role="group" aria-label={group}>
+      <div className="v2-nav-group" aria-hidden="true">{group}</div>
+      {groupIndex > 0 && <div className="v2-nav-group-sep" aria-hidden="true" />}
+      {items.map((item) => <a key={item.label} href={`#${item.label}`} onClick={(e) => { e.preventDefault(); setDrawer(false) }} className="v2-nav-item" title={compact ? item.label : undefined}
+        aria-label={compact ? `${item.label}${item.count ? `, ${item.count}` : ''}` : undefined} aria-current={item.label === active ? 'page' : undefined}>
+        <span aria-hidden="true" style={{ display: 'contents' }}>{item.icon}</span><span>{item.label}</span>
+        {item.count !== undefined && !compact && <span className={`v2-count${item.alert ? ' is-alert' : ''}`}>{item.count}</span>}
+      </a>)}
+    </div>)}
+    <div className="v2-side-foot">
+      <div className="v2-user">
+        <span className="v2-avatar is-round" aria-hidden="true">SJ</span>
+        <span className="v2-workspace-text v2-user-text"><b>Sam Janssens</b><span>Owner</span></span>
       </div>
-    </nav>
+    </div>
+  </>
+  return <div ref={shellRef} className={`v2-shell${railOn ? ' is-rail' : ''}`} style={{ position: 'relative' }}>
+    <nav className="v2-side" aria-label="Main">{navBody(railOn)}</nav>
     <div className="v2-main">
       <div className="v2-top">
-        <HubButton variant="ghost" icon={rail ? <SidebarExpand /> : <SidebarCollapse />} aria-label={rail ? 'Expand navigation' : 'Collapse navigation'} aria-pressed={rail} onClick={toggle} />
+        {narrow
+          ? <HubButton variant="ghost" icon={<Menu />} aria-label="Open navigation" aria-expanded={drawer} data-nav-toggle onClick={toggle} />
+          : <HubButton variant="ghost" icon={rail ? <SidebarExpand /> : <SidebarCollapse />} aria-label={rail ? 'Expand navigation' : 'Collapse navigation'} aria-pressed={rail} data-nav-toggle onClick={toggle} />}
         <button type="button" className="v2-search" ref={searchRef} onClick={() => setPalette(true)} aria-label="Search Hub (⌘K)" style={{ textAlign: 'left' }}>
           <Search aria-hidden="true" /><span style={{ flex: 1 }}>Search cameras, sites, cases…</span><span className="v2-kbd" aria-hidden="true">⌘K</span>
         </button>
@@ -686,6 +712,10 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
       </div>
       <main className={`v2-content${wide ? ' is-wide' : ''}`}>{children}</main>
     </div>
+    {drawer && <dialog ref={drawerRef} className="v2-drawer" aria-label="Navigation"
+      onCancel={(e) => { e.preventDefault(); setDrawer(false) }} onMouseDown={(e) => { if (e.target === e.currentTarget) setDrawer(false) }}>
+      <nav className="v2-side" aria-label="Main">{navBody(false)}</nav>
+    </dialog>}
     {palette && <dialog ref={paletteRef} className="v2-palette-layer" aria-label="Search Hub"
       onCancel={(e) => { e.preventDefault(); closePalette() }} onMouseDown={(e) => { if (e.target === e.currentTarget) closePalette() }}>
       <HubCommandPalette embedded items={PALETTE_DEMO} defaultQuery={paletteOpen ? 'load' : ''} onClose={closePalette}

@@ -8,7 +8,7 @@ import { HubBreadcrumb } from '../../navigation'
 import { V2SwitcherCompare } from '../demos'
 import { V2Compare, V2Doc, V2Section } from '../docs'
 import {
-  HubButton, HubCameraTile, HubCard, HubCommandPalette, HubDateTime, HubEmptyState, HubFilterToolbar, HubInlineEmpty, HubKpi,
+  HubButton, HubConfirm, HubCameraTile, HubCard, HubCommandPalette, HubDateTime, HubEmptyState, HubFilterToolbar, HubInlineEmpty, HubKpi,
   HubMenu, HubPageHeader, HubPlayer, HubStatus, HubV2, HubWorkspaceSwitcher,
 } from '../widgets'
 import { V2AddAgentDialog, V2CamerasTable } from '../screens'
@@ -87,6 +87,9 @@ export const Table: Story = {
     <V2Section title="Compact"><V2CamerasTable compact /></V2Section>
     <V2Section title="Row menu open">
       <div style={{ paddingBottom: 140 }}><HubMenu label="More actions for Loading dock" defaultOpen items={[{ label: 'Edit', icon: <EditPencil /> }, { label: 'Restart Agent', icon: <Refresh /> }, { separator: true, label: '-' }, { label: 'Remove', icon: <Trash />, danger: true }]} align="left" /></div>
+    </V2Section>
+    <V2Section title="Delete asks first" note="Delete in a row menu opens this, naming the row. Cancel has focus, Escape closes, and focus goes back to the row's menu.">
+      <HubConfirm action="Delete" name="Warehouse" />
     </V2Section>
   </V2Doc>,
 }

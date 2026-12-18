@@ -475,6 +475,7 @@
 .hub-v2 .v2-content { display: grid; gap: 24px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 32px 40px; align-content: start; }
 .hub-v2 .v2-content.is-wide { max-width: none; }
 .hub-v2 .v2-two { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+.hub-v2 .v2-confirm-layer { position: fixed; inset: 0; z-index: var(--v2-z-overlay); display: grid; place-items: center; padding: 16px; background: var(--v2-scrim); }
 .hub-v2 .v2-palette-layer { position: absolute; inset: 0; z-index: var(--v2-z-overlay); display: grid; justify-items: center; align-content: start; padding-top: 96px; background: var(--v2-scrim); }
 
 /* ---------- attention, ask, map, floor plan (F1, G2) ---------- */

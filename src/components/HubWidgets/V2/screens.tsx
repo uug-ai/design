@@ -65,7 +65,7 @@ export function V2FloorPlan() {
 }
 
 export function V2DashboardScreen({ rail, paletteOpen }: { rail?: boolean; paletteOpen?: boolean }) {
-  return <HubAppFrame active="Dashboard" rail={rail ?? false} paletteOpen={paletteOpen} storageKey="hub-v2-story-rail">
+  return <HubAppFrame active="Dashboard" rail={rail} paletteOpen={paletteOpen} storageKey="hub-v2-story-rail">
     <HubPageHeader title="Good evening, Sam" description="Northgate · Default project" />
     <div className="v2-summary" role="status">
       <span className="v2-summary-icon" aria-hidden="true"><WarningTriangle /></span>

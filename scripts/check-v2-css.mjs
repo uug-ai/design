@@ -29,6 +29,7 @@ lines.forEach((raw, index) => {
     if (prop === 'border-radius' && /\d+px|%/.test(value.replace(/var\([^)]*\)/g, '').replace(/\b0\b/g, ''))) at('radius not from a token (B4)')
     if (prop === 'box-shadow' && !/^(var\(|none|inset 0 0 0 \dpx var\()/.test(value.trim())) at('shadow not from a token (B4)')
     if (prop.startsWith('transition') && !/^1ms !important/.test(value.trim()) && /\b\d+(\.\d+)?m?s\b/.test(value)) at('transition duration not from a token (B5)')
+    if ((prop === 'transition' || prop === 'transition-property') && /(^|[\s,])all\b/.test(value)) at('transition names "all"; name the properties that change (B5)')
     if (prop === 'z-index' && !/^var\(--v2-z-/.test(value.trim())) at('z-index not from a named layer (B6)')
   }
 })

@@ -7,7 +7,7 @@ import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from 'react'
 import {
   ArrowDown, ArrowUp, Bell, Check, CheckCircle, Circle, Expand, FilterList, HalfMoon, Journal, MapPin, MediaVideoList,
   MoreHoriz, NavArrowDown, Pause, Play, ReportColumns, Search, Settings, SidebarCollapse, SidebarExpand, Sparks,
-  VideoCamera, ViewGrid, WarningTriangle, WifiOff, Xmark, Walking, Menu,
+  Trash, VideoCamera, ViewGrid, WarningTriangle, WifiOff, Xmark, Walking, Menu,
 } from 'iconoir-react'
 import { formatHubDate } from './format'
 import './v2.css'
@@ -228,7 +228,7 @@ export interface HubTableColumn<T> {
  * One bordered table instead of a card per row (C3): aligned columns, 52px rows with a 40px compact density,
  * row actions on hover and focus, and destructive actions inside the row menu. Every action names its row (I1).
  */
-export function HubTable<T extends { id: string; name: string }>({ label, columns, rows, rowActions, toolbar, compact: compactProp, onDensityChange, footer }: {
+export function HubTable<T extends { id: string; name: string }>({ label, columns, rows, rowActions, toolbar, compact: compactProp, onDensityChange, footer, storageKey = `hub-v2-density:${label}` }: {
   label: string
   columns: HubTableColumn<T>[]
   rows: T[]
@@ -237,11 +237,22 @@ export function HubTable<T extends { id: string; name: string }>({ label, column
   compact?: boolean
   onDensityChange?: (compact: boolean) => void
   footer?: ReactNode
+  /** Where the density choice is remembered (C3). */
+  storageKey?: string
 }) {
-  const [compactState, setCompact] = useState(false)
+  const [compactState, setCompact] = useState(() => typeof window !== 'undefined' && window.localStorage.getItem(storageKey) === 'compact')
   const compact = compactProp ?? compactState
-  const setDensity = (value: boolean) => { setCompact(value); onDensityChange?.(value) }
-  return <div className="v2-table-card">
+  const setDensity = (value: boolean) => { setCompact(value); window.localStorage.setItem(storageKey, value ? 'compact' : 'comfortable'); onDensityChange?.(value) }
+  const [confirm, setConfirm] = useState<{ row: T; item: HubMenuItem } | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const closeConfirm = () => {
+    const row = confirm?.row
+    setConfirm(null)
+    if (row) ref.current?.querySelector<HTMLButtonElement>(`[aria-label="More actions for ${CSS.escape(row.name)}"]`)?.focus()
+  }
+  /** A destructive row action asks first (C3). */
+  const guard = (row: T, items: HubMenuItem[]) => items.map((item) => item.danger ? { ...item, onSelect: () => setConfirm({ row, item }) } : item)
+  return <div className="v2-table-card" ref={ref}>
     <div className="v2-table-bar">
       {toolbar}
       <div className="v2-toolbar-end">
@@ -266,14 +277,25 @@ export function HubTable<T extends { id: string; name: string }>({ label, column
             </td>)}
             {actions && <td className="is-actions"><div className="v2-row-actions">
               {actions.primary && <HubButton variant="ghost" size="sm" icon={actions.primary.icon} aria-label={`${actions.primary.label} ${row.name}`} />}
-              <HubMenu label={`More actions for ${row.name}`} items={actions.menu} />
+              <HubMenu label={`More actions for ${row.name}`} items={guard(row, actions.menu)} />
             </div></td>}
           </tr>
         })}</tbody>
       </table>
     </div>
     {footer && <div className="v2-table-foot">{footer}</div>}
+    {confirm && <div className="v2-confirm-layer" onKeyDown={(e) => { if (e.key === 'Escape') closeConfirm() }}>
+      <HubConfirm action={confirm.item.label} name={confirm.row.name} inline={false} onCancel={closeConfirm} onConfirm={() => { confirm.item.onSelect?.(); closeConfirm() }} />
+    </div>}
   </div>
+}
+
+/** Asks before a destructive action, naming what it acts on (C3, E7). Cancel has focus, so Enter does not delete by accident. */
+export function HubConfirm({ action, name, inline = true, onCancel, onConfirm }: { action: string; name: string; inline?: boolean; onCancel?: () => void; onConfirm?: () => void }) {
+  return <HubDialog title={`${action} ${name}?`} inline={inline} onClose={onCancel}
+    footer={<><HubButton variant="secondary" autoFocus={!inline} onClick={onCancel}>Cancel</HubButton><HubButton variant="danger" icon={<Trash />} onClick={onConfirm}>{action}</HubButton></>}>
+    <p>This can't be undone.</p>
+  </HubDialog>
 }
 
 /** A dash for "nothing here", read as "none" by screen readers (F4, J2). */
@@ -490,7 +512,7 @@ export function HubCommandPalette({ items, defaultQuery = '', onClose }: { items
   return <div className="v2-palette" role="dialog" aria-label="Search Hub">
     <div className="v2-palette-input">
       <Search aria-hidden="true" />
-      <input value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={onKey} aria-label="Search cameras, sites, cases and pages"
+      <input autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={onKey} aria-label="Search cameras, sites, cases and pages"
         placeholder="Search cameras, sites, cases and pages" role="combobox" aria-expanded="true" aria-controls={listId}
         aria-activedescendant={flat[active] ? `${listId}-${active}` : undefined} />
       <HubButton variant="ghost" size="sm" icon={<Xmark />} aria-label="Close search" onClick={onClose} />
@@ -558,7 +580,14 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
   children: ReactNode
   storageKey?: string
 }) {
-  const [rail, setRail] = useState(() => railProp ?? (typeof window !== 'undefined' && window.localStorage.getItem(storageKey) === '1'))
+  const [rail, setRail] = useState(() => {
+    if (railProp !== undefined) return railProp
+    if (typeof window === 'undefined') return false
+    const stored = window.localStorage.getItem(storageKey)
+    return stored === null ? window.innerWidth < 1100 : stored === '1'
+  })
+  const searchRef = useRef<HTMLButtonElement>(null)
+  const closePalette = () => { setPalette(false); searchRef.current?.focus() }
   const [palette, setPalette] = useState(paletteOpen)
   useEffect(() => { if (railProp !== undefined) setRail(railProp) }, [railProp])
   useEffect(() => {
@@ -596,7 +625,7 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
     <div className="v2-main">
       <div className="v2-top">
         <HubButton variant="ghost" icon={rail ? <SidebarExpand /> : <SidebarCollapse />} aria-label={rail ? 'Expand navigation' : 'Collapse navigation'} aria-pressed={rail} onClick={toggle} />
-        <button type="button" className="v2-search" onClick={() => setPalette(true)} aria-label="Search Hub (⌘K)" style={{ textAlign: 'left' }}>
+        <button type="button" className="v2-search" ref={searchRef} onClick={() => setPalette(true)} aria-label="Search Hub (⌘K)" style={{ textAlign: 'left' }}>
           <Search aria-hidden="true" /><span style={{ flex: 1 }}>Search cameras, sites, cases…</span><span className="v2-kbd" aria-hidden="true">⌘K</span>
         </button>
         <div className="v2-top-right">
@@ -607,8 +636,8 @@ export function HubAppFrame({ active = 'Dashboard', rail: railProp, wide = false
       </div>
       <main className={`v2-content${wide ? ' is-wide' : ''}`}>{children}</main>
     </div>
-    {palette && <div className="v2-palette-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) setPalette(false) }}>
-      <HubCommandPalette items={PALETTE_DEMO} defaultQuery={paletteOpen ? 'load' : ''} onClose={() => setPalette(false)} />
+    {palette && <div className="v2-palette-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) closePalette() }}>
+      <HubCommandPalette items={PALETTE_DEMO} defaultQuery={paletteOpen ? 'load' : ''} onClose={closePalette} />
     </div>}
   </div>
 }

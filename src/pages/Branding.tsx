@@ -4,7 +4,7 @@ import Favicon from '../components/Favicon'
 import '../components/Button/component.css'
 import './Branding.css'
 
-function BrandStudio({ kind, title }: { kind: 'banner' | 'logo'; title: string }) {
+function BrandStudio({ kind, title }: { kind: 'banner' | 'logo' | 'signature'; title: string }) {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [error, setError] = useState('')
 
@@ -117,6 +117,16 @@ function Branding() {
         </ul>
 
         <CodeBlock code={logoUsage} language="html" />
+      </section>
+
+      <section className="branding-section">
+        <h2>Email Signature</h2>
+        <p>
+          The signature pairs the globe mark with plain, high-contrast text. It uses Arial
+          instead of Outfit and Inter, because most mail clients cannot load web fonts,
+          and keeps the brand colours inside the globe mark only.
+        </p>
+        <BrandStudio kind="signature" title="Email Signature Studio" />
       </section>
 
       <section className="branding-section">

@@ -5,10 +5,10 @@ name: hub-frontend usage
 # src/components/usage.json into a "Used in hub-frontend" section on each
 # element's page and the overview at /catalog/hub-frontend-usage.md.
 #
-# Needs the secret HUB_FRONTEND_READ_TOKEN: a fine-grained token with read
-# access to the contents of uug-ai/hub-frontend (a private repository). The
-# repository setting "Allow GitHub Actions to create and approve pull
-# requests" must be on for the pull request step.
+# Uses the organisation secret TOKEN to read uug-ai/hub-frontend (a private
+# repository) and to open the pull request. A pull request opened with it,
+# unlike one opened with the workflow's own token, runs the checks and needs
+# no "Allow GitHub Actions to create pull requests" setting.
 
 on:
   schedule:
@@ -35,7 +35,7 @@ jobs:
         with:
           repository: uug-ai/hub-frontend
           path: hub-frontend
-          token: ${{ secrets.HUB_FRONTEND_READ_TOKEN }}
+          token: ${{ secrets.TOKEN }}
           sparse-checkout: kerberos.ng/src/app
 
       - uses: actions/setup-node@v4
@@ -48,7 +48,7 @@ jobs:
 
       - name: Open or update the pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.TOKEN }}
         run: |
           if git diff --quiet -- src/components/usage.json && git ls-files --error-unmatch src/components/usage.json >/dev/null 2>&1; then
             echo "Usage unchanged"

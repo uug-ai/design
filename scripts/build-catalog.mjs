@@ -41,6 +41,13 @@ const EMAIL_SERVICES = {
 
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const summaries = JSON.parse(read('src/components/catalog.json'))
+// Where hub-frontend uses each element: written by scan-hub-frontend-usage.mjs
+// (a nightly workflow); the catalog builds without it.
+const USAGE_FILE = 'src/components/usage.json'
+const usage = existsSync(join(root, USAGE_FILE)) ? JSON.parse(read(USAGE_FILE)) : null
+const HUB_FRONTEND = 'https://github.com/uug-ai/hub-frontend/blob/main/kerberos.ng/src/app'
+const hubLink = (file, line) => `[${file}${line ? `#L${line}` : ''}](${HUB_FRONTEND}/${file}${line ? `#L${line}` : ''})`
+const MAX_FILES = 40
 const sourceUrl = (file, line) => `${SOURCE}/${file}${line ? `#L${line}` : ''}`
 const lineOf = (text, index) => text.slice(0, index).split('\n').length
 const firstSentence = (text) => {
@@ -327,6 +334,67 @@ function componentPage(c) {
     if (s.stories.length) lines.push(`States: ${s.stories.map((st) => `[${st.name}](${st.url})`).join(' · ')}`, '')
     if (s.description) lines.push(s.description, '')
   }
+  lines.push(...usageSection(c.name))
+  return lines.join('\n')
+}
+
+// Where hub-frontend uses the element, so a change here shows which pages it
+// reaches. Found through the `// design: <Name>` comment on the widget.
+function usageSection(name) {
+  if (!usage) return []
+  const e = usage.elements[name]
+  if (!e) {
+    return ['## Used in hub-frontend', '',
+      `No hub-frontend widget names this element yet (a \`// design: ${name}\` comment above its @Component). See [hub-frontend usage](hub-frontend-usage.md).`, '']
+  }
+  const lines = ['## Used in hub-frontend', '']
+  for (const w of e.widgets) lines.push(`- **Widget:** \`${w.class}\` (${w.selectors.map((x) => `\`<${x}>\``).join(', ')}), ${hubLink(w.file, w.line)}`)
+  if (e.parts.length) lines.push(`- **Parts:** ${e.parts.map((p) => `\`${p.class}\` (${p.total})`).join(', ')}`)
+  lines.push(`- **Uses:** ${e.total} in ${e.files.length} file${e.files.length === 1 ? '' : 's'}`, '')
+  if (!e.total) return lines
+  lines.push('| Area | Uses |', '| --- | --- |')
+  for (const [area, count] of Object.entries(e.areas)) lines.push(`| ${code(area)} | ${count} |`)
+  lines.push('', 'Files:', '')
+  for (const f of e.files.slice(0, MAX_FILES)) lines.push(`- ${hubLink(f.file)}${f.count > 1 ? ` (${f.count})` : ''}`)
+  if (e.files.length > MAX_FILES) lines.push(`- and ${e.files.length - MAX_FILES} more (all in [hub-frontend-usage.json](hub-frontend-usage.json))`)
+  lines.push('')
+  return lines
+}
+
+// The overview: every element by its uses, the widgets that have no design
+// element yet (candidates to bring into the design, most used first) and the
+// design-candidate comments.
+function usagePage(entries) {
+  const names = new Set(entries.map((e) => e.name))
+  const elements = Object.entries(usage.elements).sort(([, a], [, b]) => b.total - a.total)
+  const missing = entries.filter((e) => e.kind === 'component' && !usage.elements[e.name])
+  const lines = [
+    '# Design system usage in hub-frontend', '',
+    `How [uug-ai/hub-frontend](https://github.com/uug-ai/hub-frontend) uses the design system: ${usage.widgets} widgets, ${elements.length} of them linked to a design element by a \`// design: <Name>\` comment above their @Component, ${usage.unlinked.length} without one. Uses are counted in the templates (\`.html\` and inline). Written nightly by \`scripts/scan-hub-frontend-usage.mjs\`; the data is in [hub-frontend-usage.json](hub-frontend-usage.json).`, '',
+    '## Elements by use', '', '| Element | Widget | Uses | Files |', '| --- | --- | --- | --- |',
+  ]
+  for (const [name, e] of elements) {
+    lines.push(`| ${names.has(name) ? `[${name}](${name}.md)` : name} | ${e.widgets.map((w) => code(w.class)).join(', ')} | ${e.total} | ${e.files.length} |`)
+  }
+  lines.push('')
+  if (missing.length) {
+    lines.push('## Elements without a hub-frontend widget', '', 'In the design system, but no widget names them.', '')
+    for (const e of missing) lines.push(`- [${e.name}](${e.name}.md)`)
+    lines.push('')
+  }
+  lines.push('## Widgets without a design element', '',
+    'Hub widgets that are not in the design system yet, most used first: the first candidates to bring into Storybook. Once one is, add the `// design: <Name>` comment above the widget.', '',
+    '| Widget | Uses | Files | Areas | Source |', '| --- | --- | --- | --- | --- |')
+  for (const w of usage.unlinked) {
+    const areas = Object.entries(w.areas).sort(([, a], [, b]) => b - a).slice(0, 3).map(([a, n]) => `${a} (${n})`).join(', ')
+    lines.push(`| ${code(w.class)} | ${w.total} | ${w.files.length} | ${areas || '—'} | ${hubLink(w.file, w.line)} |`)
+  }
+  lines.push('')
+  lines.push('## Design candidates', '',
+    'UI built in a feature and marked `design-candidate:`, waiting for a second use before it becomes a design element. Before building something new, check whether one of these fits.', '')
+  if (!usage.candidates.length) lines.push('None.')
+  for (const c of usage.candidates) lines.push(`- ${c.purpose || '(no purpose given)'}: ${hubLink(c.file, c.line)}`)
+  lines.push('')
   return lines.join('\n')
 }
 
@@ -378,6 +446,7 @@ function index(entries, link) {
     '',
     'New and changed elements start in the design system, then move to Hub.',
     '',
+    ...(usage ? [`Where Hub uses each element, and which Hub widgets are not in the design system yet: [hub-frontend usage](${link('hub-frontend-usage')}).`, ''] : []),
     '## Components',
     '',
   ]
@@ -447,6 +516,10 @@ for (const e of entries) {
     writeFileSync(join(outDir, 'emails', `${e.key}.txt`), e.text)
   }
 }
+if (usage) {
+  writeFileSync(join(outDir, 'hub-frontend-usage.md'), usagePage(entries))
+  writeFileSync(join(outDir, 'hub-frontend-usage.json'), `${JSON.stringify(usage, null, 2)}\n`)
+}
 writeFileSync(join(outDir, 'index.md'), index(entries, (name) => `${name}.md`))
 writeFileSync(join(root, 'public', 'llms.txt'), index(entries, (name) => `${SITE}/catalog/${name}.md`)
   .replace('# UUG.AI design system catalog', `# UUG.AI design system\n\n> Catalog of the design system's components, areas, illustrations and emails. Data for scripts: ${SITE}/catalog/catalog.json`))
@@ -459,7 +532,9 @@ writeFileSync(join(outDir, 'catalog.json'), `${JSON.stringify(entries.map((e) =>
   storybook: (e.storybook || []).map((s) => s.url),
   source: e.source || sourceUrl(e.file, e.line),
   ...(e.props ? { props: e.props.map(({ name, type, required, default: def }) => ({ name, type, required, ...(def ? { default: def } : {}) })) } : {}),
+  ...(usage?.elements[e.name] ? { hubFrontend: { widgets: usage.elements[e.name].widgets.map((w) => w.class), uses: usage.elements[e.name].total, files: usage.elements[e.name].files.length } } : {}),
   ...(e.kind === 'email' ? { service: e.service.name, template: e.key, subject: e.subject, placeholders: e.placeholders, html: `${SITE}/catalog/emails/${e.key}.html`, text: `${SITE}/catalog/emails/${e.key}.txt` } : {}),
 })), null, 2)}\n`)
 
+if (usage) console.log(`hub-frontend usage: ${Object.keys(usage.elements).length} elements used, ${usage.unlinked.length} widgets without a design element`)
 console.log(`Catalog: ${components.filter((c) => c.kind === 'component').length} components, ${components.filter((c) => c.kind === 'area').length} area components, ${figures.length} illustrations, ${emails.length} emails`)

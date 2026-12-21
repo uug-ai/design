@@ -6,7 +6,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import type { ButtonHTMLAttributes, CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import {
   ArrowDown, ArrowUp, Bell, Check, CheckCircle, Circle, Expand, FilterList, HalfMoon, Journal, MapPin, MediaVideoList,
-  MoreHoriz, NavArrowDown, Pause, Play, ReportColumns, Search, Settings, SidebarCollapse, SidebarExpand, Sparks,
+  Minus, MoreHoriz, NavArrowDown, Pause, Play, ReportColumns, Search, Settings, SidebarCollapse, SidebarExpand, Sparks,
   Trash, VideoCamera, ViewGrid, WarningTriangle, WifiOff, Xmark, Walking, Menu,
 } from 'iconoir-react'
 import { formatHubDate } from './format'
@@ -368,6 +368,225 @@ export function HubFilterToolbar({ filters: initial, search, defaultExpanded = f
         </select></label>)}
     </div>}
   </div>
+}
+
+// ---------------------------------------------------------------- switch (E3, H1, I4)
+
+/**
+ * Turns one thing on or off, with immediate effect. A native checkbox with role="switch", so Space toggles it and a
+ * screen reader says "on" or "off". Its name says what it switches ("Security desk"), not the action, because the
+ * state is read out with it. When `onChange` returns a promise the switch shows that it is saving, and goes back
+ * and says so if the promise rejects.
+ */
+export function HubSwitch({ label, hideLabel = false, description, checked, defaultChecked = false, onChange, disabled = false, pending: pendingProp = false, error: errorProp, showState = false, stateLabels = ['On', 'Off'], failedText }: {
+  label: string
+  /** Keep the name for screen readers only, for a switch in a table row whose name is in the row. */
+  hideLabel?: boolean
+  description?: ReactNode
+  checked?: boolean
+  defaultChecked?: boolean
+  onChange?: (checked: boolean) => void | Promise<unknown>
+  disabled?: boolean
+  pending?: boolean
+  error?: string
+  /** Shows the state as a word beside the switch, for where nothing else on the row says it. */
+  showState?: boolean
+  stateLabels?: [on: string, off: string]
+  /** What to say when saving fails; by default "Security desk could not be turned off. Try again." */
+  failedText?: (wanted: boolean) => string
+}) {
+  const [on, setOn] = useState(checked ?? defaultChecked)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  useEffect(() => { if (checked !== undefined) setOn(checked) }, [checked])
+  const pending = pendingProp || saving
+  const descriptionId = useId()
+  const errorId = useId()
+  const error = errorProp ?? failed
+  const toggle = (next: boolean) => {
+    const previous = on
+    setOn(next)
+    setFailed(null)
+    const result = onChange?.(next)
+    if (!result || typeof (result as Promise<unknown>).then !== 'function') return
+    setSaving(true)
+    ;(result as Promise<unknown>).then(
+      () => setSaving(false),
+      () => {
+        setSaving(false)
+        setOn(previous)
+        setFailed(failedText ? failedText(next) : `${label} could not be turned ${next ? 'on' : 'off'}. Try again.`)
+      },
+    )
+  }
+  const describedBy = [description && descriptionId, error && errorId].filter(Boolean).join(' ') || undefined
+  return <div className={`v2-switch-field${disabled ? ' is-disabled' : ''}${pending ? ' is-pending' : ''}`}>
+    <label className="v2-switch-row">
+      <span className="v2-switch">
+        <input type="checkbox" role="switch" checked={on} disabled={disabled} aria-describedby={describedBy}
+          aria-busy={pending || undefined} aria-disabled={pending || undefined}
+          // While saving the switch stays focusable but ignores clicks, so focus is not lost and the change is not sent twice.
+          onClick={(event) => { if (pending) event.preventDefault() }}
+          onChange={(event) => { if (!pending) toggle(event.target.checked) }} />
+        <span className="v2-switch-track" aria-hidden="true"><span className="v2-switch-thumb">{pending && <span className="v2-spin" />}</span></span>
+      </span>
+      {showState && <span className="v2-switch-state" aria-hidden="true">{pending ? 'Saving' : on ? stateLabels[0] : stateLabels[1]}</span>}
+      <span className={hideLabel ? 'v2-sr-only' : 'v2-switch-copy'}>
+        <span className="v2-switch-label">{label}</span>
+        {description && <small id={descriptionId}>{description}</small>}
+      </span>
+    </label>
+    {error && <p className="v2-control-error" id={errorId} role="alert"><WarningTriangle aria-hidden="true" />{error}</p>}
+  </div>
+}
+
+// ---------------------------------------------------------------- checkbox and checkbox list (H1, I2, I4)
+
+/** One checkbox. The whole row is the click target; an icon and a second line are optional. */
+export function HubCheckbox({ label, description, icon, checked, defaultChecked, indeterminate = false, onChange, disabled, name, value }: {
+  label: ReactNode
+  description?: ReactNode
+  icon?: ReactNode
+  checked?: boolean
+  defaultChecked?: boolean
+  /** Some but not all of what it stands for are ticked, as on a "Select all" row. */
+  indeterminate?: boolean
+  onChange?: (checked: boolean) => void
+  disabled?: boolean
+  name?: string
+  value?: string
+}) {
+  const ref = useRef<HTMLInputElement>(null)
+  const descriptionId = useId()
+  useEffect(() => { if (ref.current) ref.current.indeterminate = indeterminate }, [indeterminate])
+  return <label className={`v2-check${disabled ? ' is-disabled' : ''}`}>
+    <span className="v2-check-box">
+      <input ref={ref} type="checkbox" checked={checked} defaultChecked={defaultChecked} disabled={disabled} name={name} value={value}
+        aria-describedby={description ? descriptionId : undefined} onChange={(event) => onChange?.(event.target.checked)} />
+      <span className="v2-check-mark" aria-hidden="true">{indeterminate ? <Minus /> : <Check />}</span>
+    </span>
+    {icon && <span className="v2-check-icon" aria-hidden="true">{icon}</span>}
+    <span className="v2-check-copy">
+      <span className="v2-check-label">{label}</span>
+      {description && <small id={descriptionId}>{description}</small>}
+    </span>
+  </label>
+}
+
+export interface HubCheckOption { value: string; label: string; description?: ReactNode; icon?: ReactNode; disabled?: boolean; /** Options with the same group are listed together under that heading, in order of first appearance. */ group?: string }
+
+/**
+ * Picks several items from a list, such as the channels an alert sends to. A fieldset with a legend, optional
+ * headings per group, an optional "Select all" row that shows the mixed state, one optional action after the list,
+ * and a quiet line when there is nothing to pick.
+ */
+export function HubCheckboxGroup({ legend, hideLegend = false, description, options, value, defaultValue = [], onChange, selectAll, empty = 'Nothing to choose from yet.', action, error }: {
+  legend: string
+  hideLegend?: boolean
+  description?: ReactNode
+  options: HubCheckOption[]
+  value?: string[]
+  defaultValue?: string[]
+  onChange?: (value: string[]) => void
+  /** Adds a first row that ticks or clears every option that can be changed. Pass its label, or true for "Select all". */
+  selectAll?: string | boolean
+  empty?: ReactNode
+  /** One action after the list, such as "+ New channel". Also shown when the list is empty. */
+  action?: ReactNode
+  error?: string
+}) {
+  const [own, setOwn] = useState(defaultValue)
+  const selected = value ?? own
+  const set = (next: string[]) => { if (value === undefined) setOwn(next); onChange?.(next) }
+  const descriptionId = useId()
+  const errorId = useId()
+  const groups = useMemo(() => {
+    const order: string[] = []
+    const byGroup = new Map<string, HubCheckOption[]>()
+    for (const option of options) {
+      const key = option.group ?? ''
+      if (!byGroup.has(key)) { byGroup.set(key, []); order.push(key) }
+      byGroup.get(key)!.push(option)
+    }
+    return order.map((key) => ({ heading: key, options: byGroup.get(key)! }))
+  }, [options])
+  const changeable = options.filter((o) => !o.disabled).map((o) => o.value)
+  const ticked = changeable.filter((v) => selected.includes(v))
+  const all = changeable.length > 0 && ticked.length === changeable.length
+  const toggle = (option: string, on: boolean) => set(on ? [...selected, option] : selected.filter((v) => v !== option))
+  const toggleAll = () => set(all ? selected.filter((v) => !changeable.includes(v)) : [...new Set([...selected, ...changeable])])
+  const describedBy = [description && descriptionId, error && errorId].filter(Boolean).join(' ') || undefined
+  const row = (o: HubCheckOption) => <HubCheckbox key={o.value} label={o.label} description={o.description} icon={o.icon} disabled={o.disabled} value={o.value}
+    checked={selected.includes(o.value)} onChange={(on) => toggle(o.value, on)} />
+  return <fieldset className="v2-group" aria-describedby={describedBy}>
+    <legend className={hideLegend ? 'v2-sr-only' : 'v2-group-legend'}>{legend}</legend>
+    {description && <p className="v2-field-hint" id={descriptionId}>{description}</p>}
+    {error && <p className="v2-control-error" id={errorId} role="alert"><WarningTriangle aria-hidden="true" />{error}</p>}
+    {options.length === 0
+      ? <HubInlineEmpty>{empty}</HubInlineEmpty>
+      : <div className="v2-check-list">
+        {selectAll && <div className="v2-check-all"><HubCheckbox label={selectAll === true ? 'Select all' : selectAll} checked={all} indeterminate={!all && ticked.length > 0}
+          disabled={changeable.length === 0} onChange={toggleAll} /></div>}
+        {groups.map((g) => g.heading
+          ? <GroupBlock key={g.heading} heading={g.heading}>{g.options.map(row)}</GroupBlock>
+          : <div key="" className="v2-check-group">{g.options.map(row)}</div>)}
+      </div>}
+    {action && <div className="v2-group-action">{action}</div>}
+  </fieldset>
+}
+
+function GroupBlock({ heading, children }: { heading: string; children: ReactNode }) {
+  const id = useId()
+  return <div className="v2-check-group" role="group" aria-labelledby={id}><span className="v2-eyebrow v2-check-heading" id={id}>{heading}</span>{children}</div>
+}
+
+// ---------------------------------------------------------------- choice tiles (H1, I2, I4)
+
+export interface HubChoiceOption { value: string; label: string; description?: ReactNode; icon?: ReactNode; disabled?: boolean; /** Why it cannot be picked, in words, such as "Coming later". Shown on the tile and read out with it. */ disabledReason?: string }
+
+/**
+ * Picks one option from a small set where an icon helps, such as the type of a new channel. Native radio buttons
+ * under the tiles: Tab reaches the group, the arrow keys move between tiles and pick, disabled tiles are skipped.
+ * The picked tile has a check mark as well as the accent, so it does not rely on colour.
+ */
+export function HubChoiceTiles({ label, hideLabel = false, options, value, defaultValue, onChange, name, minTileWidth = 160 }: {
+  label: string
+  hideLabel?: boolean
+  options: HubChoiceOption[]
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+  name?: string
+  /** Narrowest a tile gets before the grid drops a column. Below 420px wide the tiles always stack. */
+  minTileWidth?: number
+}) {
+  const [own, setOwn] = useState(defaultValue)
+  const picked = value ?? own
+  const autoName = useId()
+  const pick = (next: string) => { if (value === undefined) setOwn(next); onChange?.(next) }
+  return <div className="v2-tiles-wrap">
+    <fieldset className="v2-tiles-set">
+      <legend className={hideLabel ? 'v2-sr-only' : 'v2-group-legend'}>{label}</legend>
+      <div className="v2-tiles" style={{ '--v2-tile-min': `${minTileWidth}px` } as CSSProperties}>
+        {options.map((o) => <ChoiceTile key={o.value} option={o} name={name ?? autoName} checked={picked === o.value} onPick={pick} />)}
+      </div>
+    </fieldset>
+  </div>
+}
+
+function ChoiceTile({ option: o, name, checked, onPick }: { option: HubChoiceOption; name: string; checked: boolean; onPick: (value: string) => void }) {
+  const id = useId()
+  const note = o.disabled ? o.disabledReason : undefined
+  return <label className={`v2-tile${o.disabled ? ' is-disabled' : ''}`}>
+    <input className="v2-tile-input" type="radio" name={name} value={o.value} checked={checked} disabled={o.disabled}
+      aria-describedby={o.description || note ? id : undefined} onChange={() => onPick(o.value)} />
+    <span className="v2-tile-face">
+      {o.icon && <span className="v2-tile-icon" aria-hidden="true">{o.icon}</span>}
+      <span className="v2-tile-label">{o.label}</span>
+      {(o.description || note) && <span className="v2-tile-desc" id={id}>{note ?? o.description}</span>}
+      {checked && <span className="v2-tile-check" aria-hidden="true"><CheckCircle /></span>}
+    </span>
+  </label>
 }
 
 // ---------------------------------------------------------------- dialog (E7)

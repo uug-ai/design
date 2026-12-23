@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Download, EditPencil, Journal, Plus, Refresh, Trash, VideoCamera, CheckCircle, Bell } from 'iconoir-react'
-import { HubButton as HubButtonV1 } from '../../controls'
+import { Download, EditPencil, Journal, Plus, Refresh, Trash, VideoCamera, CheckCircle, Bell, ChatLines, Code, Flash, Group, Mail, MessageText, SendDiagonal, SoundHigh, Telegram } from 'iconoir-react'
+import { HubButton as HubButtonV1, HubCheckbox as HubCheckboxV1, HubToggle } from '../../controls'
 import { HubBadge, HubPlaceholder, HubStatus as HubStatusV1 } from '../../feedback'
 import { HubKpi as HubKpiV1, HubModal } from '../../surfaces'
 import { HubTable as HubTableV1 } from '../../data'
@@ -8,8 +8,8 @@ import { HubBreadcrumb } from '../../navigation'
 import { V2SwitcherCompare } from '../demos'
 import { V2Compare, V2Doc, V2Section } from '../docs'
 import {
-  HubButton, HubConfirm, HubCameraTile, HubCard, HubCommandPalette, HubDateTime, HubEmptyState, HubFilterToolbar, HubInlineEmpty, HubKpi,
-  HubMenu, HubPageHeader, HubPlayer, HubStatus, HubV2, HubWorkspaceSwitcher,
+  HubButton, HubConfirm, HubCameraTile, HubCard, HubCheckbox, HubCheckboxGroup, HubChoiceTiles, HubCommandPalette, HubDateTime, HubDialog, HubEmptyState,
+  HubFilterToolbar, HubInlineEmpty, HubKpi, HubMenu, HubPageHeader, HubPlayer, HubStatus, HubSwitch, HubTable, HubV2, HubWorkspaceSwitcher,
 } from '../widgets'
 import { V2AddAgentDialog, V2CamerasTable } from '../screens'
 import IsoIllustration from '../../../IsoIllustration'
@@ -220,5 +220,135 @@ export const Menus: Story = {
   render: () => <V2Doc title="Overflow menu" findings={['C3', 'H2']}
     intro="Secondary and destructive actions live in one menu: on table rows, on a camera's page and in the phone header.">
     <div style={{ paddingBottom: 180 }}><HubMenu label="More actions" defaultOpen align="left" items={[{ label: 'Download', icon: <Download /> }, { label: 'Add to case', icon: <Journal /> }, { label: 'Notify me', icon: <Bell /> }, { label: 'Mark reviewed', icon: <CheckCircle /> }, { separator: true, label: '-' }, { label: 'Delete', icon: <Trash />, danger: true }]} /></div>
+  </V2Doc>,
+}
+
+// ---------------------------------------------------------------- switch, checkbox list, choice tiles (design#76)
+
+const save = (fail = false) => () => new Promise((resolve, reject) => setTimeout(fail ? reject : resolve, 1200))
+
+type ChannelRow = { id: string; name: string; type: string; status: 'online' | 'neutral' | 'alert'; statusText: string; on: boolean; usedBy: string }
+const CHANNEL_ROWS: ChannelRow[] = [
+  { id: 'c1', name: 'Security desk', type: 'Email', status: 'online', statusText: 'Delivering', on: true, usedBy: '4 alerts' },
+  { id: 'c2', name: 'Facility manager', type: 'Email', status: 'online', statusText: 'Delivering', on: true, usedBy: '1 alert' },
+  { id: 'c3', name: '#ops-night', type: 'Slack', status: 'neutral', statusText: 'Off', on: false, usedBy: '2 alerts' },
+  { id: 'c4', name: 'VMS integration', type: 'Webhook', status: 'alert', statusText: 'Failed 10 min ago', on: true, usedBy: '3 alerts' },
+]
+
+export const Switch: Story = {
+  render: () => <V2Doc title="Switch" findings={['E3', 'H1', 'I4']}
+    intro="Turns one thing on or off, with immediate effect. Its name says what it switches, not the action, because a screen reader reads out on or off with it. While a change saves the switch says so; if saving fails it goes back and says why. For a choice that waits for a Save button, use a checkbox.">
+    <V2Compare
+      v1={<HubToggle label="Email" description="Send notifications by email" defaultChecked />}
+      v2={<HubSwitch label="Email digest" description="One email a day with every alert from this project." defaultChecked />}
+      changes={[
+        'The same native switch underneath; the track, focus ring and type now come from V2 tokens.',
+        'Off is a grey thumb on a light track and on is a white thumb on the accent, so the state reads from the thumb position as well as colour.',
+        'Saving, failure and a visible On or Off word are part of the widget, so pages stop inventing their own.',
+      ]} />
+    <V2Section title="States">
+      <div className="v2-stack" style={{ gap: 4 }}>
+        <HubSwitch label="Off" />
+        <HubSwitch label="On" defaultChecked />
+        <HubSwitch label="Saving" defaultChecked pending />
+        <HubSwitch label="Off, cannot be changed" disabled description="Only owners can turn this on." />
+        <HubSwitch label="On, cannot be changed" defaultChecked disabled />
+      </div>
+    </V2Section>
+    <V2Section title="Saving, and when saving fails" note="Try both. The first saves after a moment. The second fails: it goes back to on and says so. The switch keeps focus throughout and ignores clicks while it saves.">
+      <div className="v2-stack" style={{ gap: 4 }}>
+        <HubSwitch label="Security desk" defaultChecked showState onChange={save()} />
+        <HubSwitch label="VMS integration" defaultChecked showState onChange={save(true)} />
+      </div>
+    </V2Section>
+    <V2Section title="In a table row" note="The row already names the channel and the Status column says whether it delivers, so the switch hides its name for screen readers only and shows no word.">
+      <HubTable<ChannelRow> label="Channels" rows={CHANNEL_ROWS}
+        columns={[
+          { key: 'name', label: 'Name', main: true },
+          { key: 'type', label: 'Type' },
+          { key: 'status', label: 'Status', render: (r) => <HubStatus tone={r.status}>{r.statusText}</HubStatus> },
+          { key: 'usedBy', label: 'Used by' },
+          { key: 'on', label: 'On', render: (r) => <HubSwitch label={r.name} hideLabel defaultChecked={r.on} onChange={save()} /> },
+        ]}
+        rowActions={() => ({ primary: { label: 'Send a test to', icon: <SendDiagonal /> }, menu: [{ label: 'Edit', icon: <EditPencil /> }, { separator: true, label: '-' }, { label: 'Delete', icon: <Trash />, danger: true }] })} />
+    </V2Section>
+    <V2Section title="On a touch screen" note="The hit area grows to 44px; the drawn switch keeps its size.">
+      <HubV2 touch><div className="v2-stack" style={{ gap: 4 }}><HubSwitch label="Security desk" defaultChecked showState /><HubSwitch label="#ops-night" showState /></div></HubV2>
+    </V2Section>
+  </V2Doc>,
+}
+
+const SEND_TO = [
+  { value: 'c1', label: 'Security desk', description: 'security@northgate.example', icon: <Mail />, group: 'Email' },
+  { value: 'c2', label: 'Facility manager', description: 'facilities@northgate.example', icon: <Mail />, group: 'Email' },
+  { value: 'c3', label: '#ops-night', description: 'Turned off on the Channels page', icon: <ChatLines />, group: 'Slack', disabled: true },
+  { value: 'c5', label: '#security', icon: <ChatLines />, group: 'Slack' },
+  { value: 'c4', label: 'VMS integration', icon: <Code />, group: 'Webhook' },
+]
+
+export const CheckboxList: Story = {
+  name: 'Checkbox list',
+  render: () => <V2Doc title="Checkbox and checkbox list" findings={['H1', 'I2', 'I4']}
+    intro="Picks several items from a list, such as the channels an alert sends to. The whole row is the target. A list has a legend, optional headings per group, an optional Select all row that shows when only some are ticked, and one action after the list.">
+    <V2Compare
+      v1={<div className="v2-stack" style={{ gap: 8 }}><HubCheckboxV1 defaultChecked>Security desk</HubCheckboxV1><HubCheckboxV1>Facility manager</HubCheckboxV1></div>}
+      v2={<div className="v2-stack" style={{ gap: 0 }}><HubCheckbox label="Security desk" description="security@northgate.example" icon={<Mail />} defaultChecked /><HubCheckbox label="Facility manager" description="facilities@northgate.example" icon={<Mail />} /></div>}
+      changes={[
+        'The box comes first and the label follows, with an optional icon and a second line, so a long list scans down one edge.',
+        'The row grows to 44px on touch and highlights on hover; the box border has 3:1 contrast against the surface.',
+        'A mixed state for "some of these", drawn as a dash.',
+      ]} />
+    <V2Section title="Send to, grouped by type">
+      <div style={{ maxWidth: 480 }}><HubCard title="Send to">
+        <HubCheckboxGroup legend="Channels this alert sends to" hideLegend options={SEND_TO} defaultValue={['c1', 'c4']} selectAll="Select all"
+          action={<HubButton variant="ghost" size="sm" icon={<Plus />}>New channel</HubButton>} />
+      </HubCard></div>
+    </V2Section>
+    <V2Section title="Nothing to pick yet" note="The legend stays, one quiet line says why the list is empty, and the action is still there.">
+      <div style={{ maxWidth: 480 }}><HubCard title="Send to">
+        <HubCheckboxGroup legend="Channels this alert sends to" hideLegend options={[]} empty="This project has no channels yet."
+          action={<HubButton variant="secondary" size="sm" icon={<Plus />}>New channel</HubButton>} />
+      </HubCard></div>
+    </V2Section>
+    <V2Section title="With an error">
+      <div style={{ maxWidth: 480 }}>
+        <HubCheckboxGroup legend="Send to" description="Pick at least one channel." error="This alert has nowhere to go. Pick a channel." options={SEND_TO.filter((o) => o.group === 'Email')} />
+      </div>
+    </V2Section>
+    <V2Section title="On a touch screen">
+      <HubV2 touch><div style={{ maxWidth: 480 }}><HubCheckboxGroup legend="Send to" options={SEND_TO.slice(0, 2)} defaultValue={['c1']} /></div></HubV2>
+    </V2Section>
+  </V2Doc>,
+}
+
+const CHANNEL_TYPES = [
+  { value: 'email', label: 'Email', description: 'To one address or a shared inbox', icon: <Mail /> },
+  { value: 'slack', label: 'Slack', description: 'Into a Slack channel', icon: <ChatLines /> },
+  { value: 'webhook', label: 'Webhook', description: 'To your own system or VMS', icon: <Code /> },
+  { value: 'sms', label: 'SMS', description: 'A text to one phone number', icon: <MessageText /> },
+  { value: 'telegram', label: 'Telegram', description: 'Into a Telegram chat', icon: <Telegram /> },
+  { value: 'pushover', label: 'Pushover', description: 'A push to the Pushover app', icon: <Bell /> },
+  { value: 'pushbullet', label: 'Pushbullet', description: 'A push to the Pushbullet app', icon: <SendDiagonal /> },
+  { value: 'ifttt', label: 'IFTTT', description: 'Starts an IFTTT applet', icon: <Flash /> },
+  { value: 'alexa', label: 'Alexa', description: 'Spoken on an Echo device', icon: <SoundHigh /> },
+  { value: 'members', label: 'Members or a team', icon: <Group />, disabled: true, disabledReason: 'Coming later' },
+]
+
+export const ChoiceTiles: Story = {
+  name: 'Choice tiles',
+  render: () => <V2Doc title="Choice tiles" findings={['H1', 'I2', 'I4']}
+    intro="Picks one option from a small set where an icon helps, such as the type of a new channel. Radio buttons underneath: Tab reaches the group, the arrow keys move and pick, and disabled tiles are skipped. The picked tile shows a check mark, not only the accent. A tile that cannot be picked says why. There is no v1 widget; today's Channels page shows a card per provider instead.">
+    <V2Section title="Pick a channel type, in a dialog">
+      <HubDialog title="Add a channel" description="Pick how this channel delivers. You can add several of the same type."
+        footer={<><HubButton variant="ghost">Cancel</HubButton><HubButton variant="primary">Next</HubButton></>}>
+        <HubChoiceTiles label="Channel type" hideLabel options={CHANNEL_TYPES} defaultValue="email" minTileWidth={180} />
+      </HubDialog>
+    </V2Section>
+    <V2Section title="Nothing picked yet" note="Tab lands on the first tile that can be picked; an arrow key picks.">
+      <HubChoiceTiles label="Channel type" options={CHANNEL_TYPES.slice(0, 4)} />
+    </V2Section>
+    <V2Section title="In a narrow space" note="Below 420px of width the tiles stack, whatever the screen size, so they also fit a side panel or a phone.">
+      <div style={{ maxWidth: 360 }}><HubChoiceTiles label="Channel type" options={CHANNEL_TYPES.slice(0, 3)} defaultValue="slack" /></div>
+    </V2Section>
   </V2Doc>,
 }

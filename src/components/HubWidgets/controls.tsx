@@ -98,16 +98,24 @@ export function HubToggle({ label, description, ...props }: Omit<InputHTMLAttrib
   )
 }
 
-export function HubMultiToggle({ label, options, value, onChange, hideText = false, disabled = false }: {
+export function HubMultiToggle({ label, options, value, onChange, hideText = false, disabled = false, size = 'medium', quietValue }: {
   label: string
   options: HubOption[]
-  value: string
+  // The pressed option. null, or a value no option has, presses none: for a
+  // choice set some other way, such as permissions picked one by one.
+  value: string | null
   onChange: (value: string) => void
   hideText?: boolean
   disabled?: boolean
+  // small: 12px text in a 28px row, for a choice on every line of a list.
+  size?: 'medium' | 'small'
+  // The option that stays neutral when pressed (No access, None), so the
+  // lines with a real choice stand out.
+  quietValue?: string
 }) {
-  return <div className="hub-multi-toggle" role="group" aria-label={label}>
+  return <div className={`hub-multi-toggle${size === 'small' ? ' hub-multi-toggle--small' : ''}`} role="group" aria-label={label}>
     {options.map(option => <button key={option.value} type="button" aria-pressed={option.value === value}
+      className={option.value === quietValue ? 'is-quiet' : undefined}
       disabled={disabled || option.disabled} aria-label={hideText ? option.text : undefined} title={hideText ? option.text : undefined}
       onClick={() => onChange(option.value)}>{option.icon && <span aria-hidden="true">{option.icon}</span>}{!hideText && option.text}</button>)}
   </div>

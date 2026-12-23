@@ -281,6 +281,45 @@ export const SelectionControls: Story = {
     </div>
   },
 }
+// One choice per line of a list (the role editor's features, an access
+// token's areas): small, the quiet None, and no choice for a line set by hand.
+const accessOptions = [
+  { value: 'none', text: 'No access' }, { value: 'view', text: 'View' }, { value: 'full', text: 'Full access' },
+]
+export const SegmentedChoices: Story = {
+  render: function SegmentedChoicesStory() {
+    const [features, setFeatures] = useState<{ name: string; value: string | null; note?: string }[]>([
+      { name: 'Devices', value: 'view' },
+      { name: 'Recordings', value: null, note: 'Custom: 5 of 13' },
+      { name: 'Cases', value: 'full' },
+      { name: 'Inputs and outputs', value: 'none' },
+    ])
+    const [token, setToken] = useState<string | null>('read')
+    const set = (name: string) => (value: string) => setFeatures(list => list.map(f => f.name === name ? { ...f, value, note: undefined } : f))
+    return <div className="hub-stack">
+      <div style={{ display: 'grid', gap: 8, maxWidth: 560 }}>
+        {features.map(f => <div key={f.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <span>{f.name}{f.note && <small style={{ marginInlineStart: 8, color: 'var(--hub)' }}>{f.note}</small>}</span>
+          <HubMultiToggle label={`${f.name} access`} size="small" quietValue="none" value={f.value} onChange={set(f.name)} options={accessOptions} />
+        </div>)}
+      </div>
+      <div><HubMultiToggle label="Token permissions" size="small" quietValue="none" value={token} onChange={setToken} options={[
+        { value: 'all', text: 'Select all' }, { value: 'read', text: 'Read only' }, { value: 'none', text: 'Clear' },
+      ]} /></div>
+      <div><HubMultiToggle label="Camera control" size="small" value="pan" onChange={() => undefined} options={[
+        { value: 'off', text: 'No access' }, { value: 'zoom', text: 'Zoom' }, { value: 'pan', text: 'Pan and tilt' },
+        { value: 'full', text: 'Full control', disabled: true },
+      ]} /></div>
+    </div>
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'HubMultiToggle with `size="small"` for a choice on every line of a list. `quietValue` keeps No access neutral when pressed, so lines with access stand out. A `value` of `null` presses nothing: the line was set another way (here, permissions picked one by one) and says so beside its name. Options can be disabled one by one.',
+      },
+    },
+  },
+}
 export const FieldStates: Story = {
   render: () => <div className="hub-demo-grid">
     <HubInput label="Camera name" placeholder="Enter a camera name" />

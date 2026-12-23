@@ -10,17 +10,36 @@ import { HubLoadMore, HubTable } from './data'
 import { HubBlockStatus } from './feedback'
 import { HubIdentityBadge, HubLabelTag, HubToastContainer } from './notifications'
 import type { HubToastItem } from './notifications'
+import type { HubOption } from './controls'
 import type { HubRangeSegment, HubScheduleDay } from './widget-utils'
 import { HubModal } from './surfaces'
 
 const sites = [{ value: 'ghent', text: 'Ghent - Bijlokehof' }, { value: 'new-york', text: 'New York - Midtown' },
   { value: 'cape-town', text: 'Cape Town - Waterfront' }, { value: 'locked', text: 'Managed site', disabled: true }]
 
-export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false }: {
-  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean
+const statusDot = (color: string, ring = false) => <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
+  ...(ring ? { boxShadow: `inset 0 0 0 ${color === 'var(--alert)' ? 2 : 1}px ${color}` } : { background: color }) }} />
+const caseStatuses: HubOption[] = [
+  { value: 'all', text: 'All', icon: statusDot('var(--text-muted)', true), count: 57 },
+  { value: 'open', text: 'Open', icon: statusDot('rgba(128, 128, 128, 0.45)', true), count: 54 },
+  { value: 'approved', text: 'Approved', icon: statusDot('var(--success)'), count: 2 },
+  { value: 'rejected', text: 'Rejected', icon: statusDot('var(--alert)'), count: 1 },
+]
+
+export function SelectionExample({ disabled = false, readOnly = false, loading = false, error = '', searchable = true, locked = false, counts = false }: {
+  disabled?: boolean; readOnly?: boolean; loading?: boolean; error?: string; searchable?: boolean; locked?: boolean; counts?: boolean
 }) {
   const [site, setSite] = useState('ghent')
   const [selected, setSelected] = useState(['ghent', 'new-york'])
+  const [status, setStatus] = useState('all')
+  if (counts) {
+    // A status filter: each option with its colour dot and how many items it holds.
+    return <div className="hub-stack">
+      <HubSelect label="Status" options={caseStatuses} value={status} onChange={setStatus} variant="filter" size="small"
+        searchable={false} disabled={disabled} readOnly={readOnly} loading={loading} />
+      <output>Status: {status}</output>
+    </div>
+  }
   return <div className="hub-stack">
     <HubSelect label="Primary site" options={sites} value={site} onChange={setSite} disabled={disabled}
       readOnly={readOnly} error={error} searchable={searchable} clearable loading={loading} />

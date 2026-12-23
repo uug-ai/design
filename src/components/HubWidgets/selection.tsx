@@ -38,12 +38,14 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
     {variant === 'field' && <span id={`${id}-label`} className="hub-select-label">{label}{readOnly ? ' (readonly)' : ''}</span>}
     <div className="hub-selection-trigger">
       <button ref={popup.triggerRef} type="button" className="hub-select-trigger" disabled={disabled || loading}
-        aria-label={`${label}: ${text}${selectedOptions.length > 1 ? ` and ${selectedOptions.length - 1} more` : ''}`}
+        aria-label={`${label}: ${text}${!multiple && selectedOptions[0]?.count !== undefined ? ` (${selectedOptions[0].count})` : ''}${selectedOptions.length > 1 ? ` and ${selectedOptions.length - 1} more` : ''}`}
         aria-readonly={readOnly || undefined} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
         aria-expanded={popup.open} aria-haspopup="dialog" aria-controls={popup.open ? `${id}-popup` : undefined}
         onClick={() => { if (!readOnly) { popup.setOpen(!popup.open); setSearch('') } }}>
         {loading && <span className="hub-button-spinner" aria-hidden="true" />}
+        {!multiple && selectedOptions[0]?.icon && <span className="hub-select-trigger-icon" aria-hidden="true">{selectedOptions[0].icon}</span>}
         <span>{text}{selectedOptions.length > 1 && <span className="hub-selection-count">+{selectedOptions.length - 1}</span>}</span>
+        {!multiple && selectedOptions[0]?.count !== undefined && <span className="hub-select-trigger-count">{selectedOptions[0].count}</span>}
         <NavArrowDown width={12} height={12} aria-hidden="true" />
       </button>
       {clearable && selected.some(item => !locked.includes(item)) && <button type="button" className="hub-selection-clear"
@@ -60,6 +62,7 @@ function Selection({ label, options, value, onChange, multiple = false, locked =
         {filtered.map(option => <label key={option.value}
           className={`hub-select-option ${selected.includes(option.value) ? 'is-selected' : ''}`}>
           {option.icon && <span aria-hidden="true">{option.icon}</span>}<span>{option.text}</span>
+          {option.count !== undefined && <span className="hub-select-option-count">{option.count}</span>}
           <input type={multiple ? 'checkbox' : 'radio'} name={id} value={option.value}
             checked={selected.includes(option.value)} disabled={option.disabled || locked.includes(option.value)}
             onChange={() => {

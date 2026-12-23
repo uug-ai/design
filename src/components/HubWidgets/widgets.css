@@ -178,6 +178,11 @@
 .hub-widgets[data-hub-theme='dark'] .hub-multi-toggle,
 .hub-widgets[data-hub-theme='dark'] .hub-multi-toggle button { border-color: hsla(var(--text-muted-hsl), 0.25); }
 .hub-widgets[data-hub-theme='dark'] .hub-multi-toggle button[aria-pressed='true'] { background: hsla(var(--hub-hsl), 0.45); color: var(--text-darker); }
+.hub-widgets .hub-multi-toggle--small button { padding: 4px 10px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.hub-widgets .hub-multi-toggle--small button > span svg { width: 14px; height: 14px; }
+/* Quiet: pressed, the option reads as set but not as a choice worth seeing. */
+.hub-widgets .hub-multi-toggle button.is-quiet[aria-pressed='true'] { background: hsla(var(--bg-muted-hsl), 0.6); color: var(--text); }
+.hub-widgets[data-hub-theme='dark'] .hub-multi-toggle button.is-quiet[aria-pressed='true'] { background: hsla(var(--text-muted-hsl), 0.25); color: var(--text); }
 
 .hub-widgets :is(.hub-badge, .hub-status) { --hub-tone: var(--text-light); --hub-tone-hsl: var(--bg-muted-hsl); }
 .hub-widgets .hub-badge--success { --hub-tone: var(--success); --hub-tone-hsl: var(--success-hsl); }

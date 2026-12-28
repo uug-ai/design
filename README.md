@@ -338,7 +338,7 @@ import { HubButton, HubTheme } from './components/HubWidgets'
 </HubTheme>
 ```
 
-The reusable-component catalog includes 137 stories in 15 groups (Illustrations is described above):
+The reusable-component catalog includes 141 stories in 16 groups (Illustrations is described above):
 
 | Story group | Hub source widgets |
 | --- | --- |
@@ -349,6 +349,7 @@ The reusable-component catalog includes 137 stories in 15 groups (Illustrations 
 | Scheduling | `range-slider`, `weekly-schedule`; pointer/keyboard editing, exact-minute readouts, add/remove and non-overlapping segments |
 | Menus | `actions-menu`, `controls-popup`; single/no-action behavior, disabled/hidden/destructive items and keyboard focus |
 | Data | `table` with pagination, emphasis/alignment and empty/loading states, plus `loadmore` |
+| Logs | `factory-logs` (Factory and device page): search, level filters, copy, details per line |
 | Navigation | `breadcrumb`, `gridtoggle`, `aspectratiotoggle`, language selection/switcher presentations |
 | Notifications | `toast-container`, `label`, `sitebadge`, `groupbadge`, `camerabadge`; actions, dismissal and pausable timers |
 | Feedback | `badge`, `status`, `infobox`, `block-status`, `progressbar`, `spinner`, `placeholder` |

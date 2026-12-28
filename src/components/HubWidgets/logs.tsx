@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { Check, Copy } from 'iconoir-react'
+import { Check, Copy, Xmark } from 'iconoir-react'
 import { HubButton, HubSearch } from './controls'
 
 export type HubLogLevel = 'error' | 'warn' | 'info' | 'debug' | 'other'
@@ -34,17 +34,18 @@ const fullTime = (time: Date) =>
   `${time.getFullYear()}-${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${clock(time)}.${pad(time.getMilliseconds(), 3)}`
 
 const rawLine = (line: HubLogLine) => line.raw
-  ?? [line.time && fullTime(line.time), line.level, line.source, line.message, line.error].filter(Boolean).join(' ')
+  ?? [line.time && fullTime(line.time), line.level, line.source, line.message, line.error,
+    ...(line.details ?? []).map(detail => `${detail.name}=${detail.value}`)].filter(Boolean).join(' ')
 
 // Read-only log of a program, newest line at the bottom, with a search, level
 // filters and a copy button for the lines on screen. A click opens a line.
 export function HubLogs({ label = 'Logs', lines }: { label?: string; lines: HubLogLine[] }) {
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<HubLogLevel | 'all'>('all')
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'done' | 'failed' | ''>('')
   useEffect(() => {
     if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    const timer = window.setTimeout(() => setCopied(''), 2000)
     return () => window.clearTimeout(timer)
   }, [copied])
 
@@ -62,8 +63,13 @@ export function HubLogs({ label = 'Logs', lines }: { label?: string; lines: HubL
       .some(text => text?.toLowerCase().includes(needle))))
 
   const copy = async () => {
-    await navigator.clipboard.writeText(shown.map(rawLine).join('\n'))
-    setCopied(true)
+    // Without permission, or without a clipboard on a page served over http.
+    try {
+      await navigator.clipboard.writeText(shown.map(rawLine).join('\n'))
+      setCopied('done')
+    } catch {
+      setCopied('failed')
+    }
   }
 
   return <div className="hub-logs">
@@ -75,9 +81,10 @@ export function HubLogs({ label = 'Logs', lines }: { label?: string; lines: HubL
           {item.text} <span>{item.count}</span>
         </button>)}
       </div>
-      <HubButton className="hub-logs-copy" variant="outlined" icon={copied ? <Check /> : <Copy />} aria-label="Copy logs" title="Copy logs"
+      <HubButton className="hub-logs-copy" variant="outlined" icon={copied === 'done' ? <Check /> : copied ? <Xmark /> : <Copy />} aria-label="Copy logs"
+        title={copied === 'failed' ? 'Could not copy the logs' : 'Copy logs'}
         disabled={!shown.length} onClick={copy} />
-      <span className="hub-sr-only" role="status">{copied ? 'Copied' : ''}</span>
+      <span className="hub-sr-only" role="status">{copied === 'done' ? 'Copied' : copied ? 'Could not copy the logs' : ''}</span>
     </div>
     {shown.length ? <>
       <div className="hub-logs-columns" aria-hidden="true"><span>Time</span><span>Level</span><span>Source</span><span>Message</span></div>

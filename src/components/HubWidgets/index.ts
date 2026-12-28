@@ -12,6 +12,8 @@ export { HubActionsMenu, HubControlsPopup, HubBreadcrumb, HubGridToggle, HubAspe
 export type { HubMenuItem } from './navigation'
 export { HubTable, HubLoadMore } from './data'
 export type { HubTableColumn } from './data'
+export { HubLogs } from './logs'
+export type { HubLogLevel, HubLogLine } from './logs'
 export { HubToastContainer, HubLabelTag, HubIdentityBadge } from './notifications'
 export type { HubToastItem } from './notifications'
 export { HubActivation, HubPinInput } from './activation'

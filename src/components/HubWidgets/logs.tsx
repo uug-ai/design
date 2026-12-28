@@ -84,7 +84,7 @@ export function HubLogs({ label = 'Logs', lines }: { label?: string; lines: HubL
       <HubButton className="hub-logs-copy" variant="outlined" icon={copied === 'done' ? <Check /> : copied ? <Xmark /> : <Copy />} aria-label="Copy logs"
         title={copied === 'failed' ? 'Could not copy the logs' : 'Copy logs'}
         disabled={!shown.length} onClick={copy} />
-      <span className="hub-sr-only" role="status">{copied === 'done' ? 'Copied' : copied ? 'Could not copy the logs' : ''}</span>
+      <span className={copied === 'failed' ? 'hub-logs-status' : 'hub-sr-only'} role="status">{copied === 'done' ? 'Copied' : copied ? 'Could not copy the logs' : ''}</span>
     </div>
     {shown.length ? <>
       <div className="hub-logs-columns" aria-hidden="true"><span>Time</span><span>Level</span><span>Source</span><span>Message</span></div>

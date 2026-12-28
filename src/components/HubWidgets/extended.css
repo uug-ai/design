@@ -230,6 +230,7 @@
 .hub-widgets .hub-logs-tools .hub-search { min-height: 38px; border: 1px solid var(--bg-muted); border-radius: var(--radius); }
 .hub-widgets .hub-logs-tools .hub-search input { padding: 6px 0; }
 .hub-widgets .hub-button.hub-logs-copy { grid-column: 2; grid-row: 1; margin: 0; border: 1px solid var(--bg-muted); border-radius: var(--radius); }
+.hub-widgets .hub-logs-status { grid-column: 1 / -1; color: var(--alert); font-size: 13px; }
 .hub-widgets .hub-logs-levels { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .hub-widgets .hub-logs-levels button { padding: 6px 12px; border: 1px solid var(--bg-muted); border-radius: 999px; background: transparent; color: var(--text-muted); font-size: 13px; line-height: 20px; }
 .hub-widgets .hub-logs-levels button:hover { color: var(--text); }

@@ -564,7 +564,7 @@ test('logs open at the newest line, filter by level and text, and copy what is s
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('attempt=')
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')) })
   await page.getByRole('button', { name: 'Copy logs' }).click()
-  await expect(page.getByText('Could not copy the logs', { exact: true })).toBeAttached()
+  await expect(page.locator('.hub-logs-status')).toHaveText('Could not copy the logs')
   await expect(page.getByText('attempt', { exact: true })).toBeHidden()
   await lines.first().locator('summary').click()
   await expect(page.getByText('attempt', { exact: true })).toBeVisible()

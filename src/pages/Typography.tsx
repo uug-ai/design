@@ -16,7 +16,7 @@ function Typography() {
     {
       name: 'Outfit',
       role: 'Titles',
-      sample: 'AUGMENT VISION',
+      sample: 'Scaling the future',
       description: 'Use for display headlines, section titles, and high-impact numeric callouts.',
       className: 'heading-family',
     },

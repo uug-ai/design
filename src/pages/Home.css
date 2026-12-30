@@ -1,52 +1,46 @@
 .home-page {
-  padding: 60px 20px;
+  padding: 0 20px 60px;
 }
 
+/* The same hero as uug.ai: the copy starts under the logo, the drawing is on the
+   right, and together they fill the first screen below the header. */
 .hero {
-  text-align: center;
-  margin: 80px;
-}
-
-.hero-title-block {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  padding: 36px 0 42px;
+  gap: 64px;
+  min-height: max(520px, calc(100svh - 77px));
+  padding: 32px 0;
+}
+
+.home-page .hero h1 {
   margin-bottom: 24px;
-}
-
-.home-page .hero-title-main {
-  font-family: var(--font-family-heading);
-  font-size: clamp(4rem, 9vw, 6rem);
-  font-weight: 900;
-  letter-spacing: 0.02rem;
+  font-size: clamp(2rem, 3vw, 3rem);
   line-height: 1;
-  color: var(--text-primary);
-  margin-bottom: 0.45rem;
-  padding: 0.12em 0 0.16em;
-  text-align: center;
+  letter-spacing: -0.04em;
 }
 
-.hero-title-sub {
-  font-family: var(--font-family-heading);
-  font-size: clamp(2rem, 4.5vw, 43px);
-  font-weight: 900;
-  letter-spacing: 0.015em;
-  line-height: 1;
-  padding: 0.14em 0 0.2em;
-  text-align: center;
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.home-page .hero p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
-.hero-description {
-  font-size: 1.25rem;
-  max-width: 720px;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.hero-drawing {
+  width: 100%;
+  max-width: 640px;
   margin: 0 auto;
-  color: var(--text-secondary);
+}
+
+.hero-drawing svg {
+  max-height: calc(100svh - 141px);
 }
 
 .section {
@@ -54,7 +48,7 @@
 }
 
 .foundations-section {
-  margin-top: 184px;
+  margin-top: 96px;
 }
 
 .section h2 {
@@ -79,45 +73,24 @@
 
 @media (min-width: 900px) {
   .foundations-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: stretch;
-  }
-
-  .foundations-grid .foundation-card {
-    grid-column: span 2;
-  }
-
-  .foundations-grid .foundation-card:nth-child(4) {
-    grid-column: 2 / span 2;
-  }
-
-  .foundations-grid .foundation-card:nth-child(5) {
-    grid-column: 4 / span 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .benefit-card {
-  padding: 32px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: transform 0.2s, box-shadow 0.2s;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
-.benefit-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px var(--shadow);
+.home-page .benefit-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
 }
 
-.benefit-card h3 {
-  font-size: 1.5rem;
-  color: var(--primary-color);
-  margin: 0 0 12px 0;
-}
-
-.benefit-card p {
+.home-page .benefit-card p {
   margin: 0;
   font-size: 1rem;
+  line-height: 1.7;
 }
 
 .foundation-card {
@@ -136,41 +109,9 @@
   box-shadow: 0 8px 24px var(--shadow);
 }
 
-.foundation-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  margin-bottom: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(11, 11, 18, 0.08);
-  color: #4f5463;
-  background: linear-gradient(135deg, rgba(11, 11, 18, 0.05), rgba(11, 11, 18, 0.025));
-}
-
-.foundation-icon svg {
-  flex: 0 0 auto;
-}
-
-.foundation-icon-colors {
-  color: #4f5463;
-}
-
-.foundation-icon-typography {
-  color: #4f5463;
-}
-
-.foundation-icon-spacing {
-  color: #4f5463;
-}
-
-.foundation-icon-branding {
-  color: #4f5463;
-}
-
-.foundation-icon-components {
-  color: #4f5463;
+.foundation-drawing {
+  max-width: 250px;
+  margin: 0 auto 24px;
 }
 
 .foundation-card h3 {
@@ -200,13 +141,27 @@
   margin-top: 32px;
 }
 
-@media (max-width: 768px) {
-  .hero-description {
-    font-size: 1.125rem;
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 40px;
+    text-align: center;
   }
 
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-drawing {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 768px) {
   .foundations-section {
-    margin-top: 120px;
+    margin-top: 64px;
   }
 
   .cta-buttons {
@@ -222,4 +177,9 @@
     width: 100%;
     max-width: 300px;
   }
+}
+
+.cta-section > .btn {
+  display: inline-block;
+  margin-top: 8px;
 }

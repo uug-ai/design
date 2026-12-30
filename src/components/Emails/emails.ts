@@ -208,7 +208,7 @@ const renewal = 'Reply to this email to renew it; you will receive a new license
 export const LICENSE_EMAILS: Record<LicenseFigure, EmailContent> = {
   license: {
     figure: 'license', category: 'license',
-    subject: 'Your Augment Vision license for $company',
+    subject: 'Your UUG license for $company',
     title: 'Your Hub license',
     intro: 'Your Hub license for $company is ready to use.<br>It is attached to this email as license.yaml.',
     rows: [['Devices', '$cameras'], ['Issued', '$issued'], ['Valid', '$validity']],
@@ -219,7 +219,7 @@ export const LICENSE_EMAILS: Record<LicenseFigure, EmailContent> = {
   },
   license_expiring: {
     figure: 'license_expiring', category: 'license_expiring',
-    subject: 'Your Augment Vision license for $company expires on $expires',
+    subject: 'Your UUG license for $company expires on $expires',
     title: 'Your license expires in a month',
     intro: 'The Hub license for $company expires<br>on $expires.',
     rows: [['Devices', '$cameras'], ['Expires', '$expires']],
@@ -229,7 +229,7 @@ export const LICENSE_EMAILS: Record<LicenseFigure, EmailContent> = {
   },
   license_expired: {
     figure: 'license_expired', category: 'license_expired',
-    subject: 'Your Augment Vision license for $company has expired',
+    subject: 'Your UUG license for $company has expired',
     title: 'Your license has expired',
     intro: 'The Hub license for $company expired<br>on $expires.',
     rows: [['Devices', '$cameras'], ['Expired', '$expires']],
@@ -300,7 +300,7 @@ ${block}
 ${body}
 ${command}
 ${cta}
-<p style="margin:0 0 32px;font-size:15px;line-height:24px;color:#626676;">Questions? Just reply to this email.<br>The Augment Vision team</p>
+<p style="margin:0 0 32px;font-size:15px;line-height:24px;color:#626676;">Questions? Just reply to this email.<br>The UUG team</p>
 </td></tr>
 <tr><td style="padding:24px 4px 0;font-size:12px;line-height:18px;color:#8a8d9c;">${email.footer ?? NOTIFICATION_FOOTER} &middot; <a href="https://uug.ai" style="color:#8a8d9c;">uug.ai</a></td></tr>
 </table>
@@ -324,7 +324,7 @@ export function emailText(email: EmailContent) {
     email.command && `    ${email.command}`,
     email.cta && `${email.cta.label}: ${email.cta.href}`,
     email.secondary && `${email.secondary.label}: ${email.secondary.href}`,
-    'Questions? Just reply to this email.\nThe Augment Vision team',
+    'Questions? Just reply to this email.\nThe UUG team',
     `--\n${email.footer ?? NOTIFICATION_FOOTER} https://uug.ai`,
   ]
   return parts.filter(Boolean).join('\n\n') + '\n'

@@ -1,0 +1,82 @@
+.design-illustration {
+  --iso-accent: var(--accent-color);
+}
+
+.design-illustration .design-block rect {
+  stroke: var(--iso-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.design-illustration .design-letter,
+.design-illustration .design-sign {
+  font-family: var(--font-family-heading);
+  font-weight: 700;
+}
+
+.design-illustration .design-letter-edge {
+  fill: none;
+  stroke: var(--iso-line);
+  stroke-width: 2;
+}
+
+.design-illustration .design-letter-side {
+  fill: var(--iso-side);
+}
+
+/* The outline is painted under the fill: Outfit's glyphs have overlapping parts. */
+.design-illustration .design-letter-face {
+  fill: var(--iso-top);
+  stroke: var(--iso-line);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.design-illustration .design-sign {
+  fill: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.design-illustration .design-text-line {
+  fill: color-mix(in srgb, var(--text-primary) 18%, transparent);
+}
+
+.design-illustration .design-measure {
+  fill: none;
+  stroke: var(--secondary-color);
+  stroke-width: 1.5;
+}
+
+.design-illustration .design-drop {
+  fill: color-mix(in srgb, var(--primary-color) 8%, transparent);
+  stroke: var(--primary-color);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.design-illustration .design-wire {
+  fill: none;
+  stroke: var(--iso-color);
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .design-float {
+    animation: design-float 7s ease-in-out infinite;
+  }
+
+  .design-float--2 {
+    animation-delay: -1.2s;
+  }
+
+  .design-float--3 {
+    animation-delay: -2.4s;
+  }
+}
+
+@keyframes design-float {
+  50% {
+    transform: translateY(-4px);
+  }
+}

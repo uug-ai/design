@@ -40,9 +40,11 @@ function Layout({ children }: LayoutProps) {
     <div className="app-container">
       <header className="header">
         <div className="header-content">
-          <Link to="/" className="header-logo" aria-label="UUG home">
-            UUG
-          </Link>
+          <div className="header-logo">
+            <a href="https://uug.ai/" aria-label="UUG website">UUG</a>
+            <span className="header-logo-rule" />
+            <Link to="/" aria-label="UUG Design home">DESIGN</Link>
+          </div>
           <nav id="primary-navigation" className={`nav ${isMenuOpen ? 'nav-open' : ''}`} aria-label="Primary navigation">
             {navItems.map((item) => (
               <Link

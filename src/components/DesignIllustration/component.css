@@ -8,6 +8,12 @@
   stroke-linejoin: round;
 }
 
+.design-illustration .design-floor-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--iso-color) 22%, transparent);
+  stroke-width: 1;
+}
+
 .design-illustration .design-letter,
 .design-illustration .design-sign {
   font-family: var(--font-family-heading);

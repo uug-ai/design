@@ -54,6 +54,11 @@ function camera(x: number, y: number, z: number, height: number) {
     + onPlane(FRONT(x - 6, y + 8, top + 10), '<circle class="iso-face iso-top" cx="6" cy="5" r="3.6"/><circle class="iso-led" cx="6" cy="5" r="1.7"/>')
 }
 
+function person(x: number, y: number, z: number, color: string) {
+  const [hx, hy] = P(x + 3, y + 2.5, z + 25)
+  return block(x, y, z, 6, 5, 18, color) + `<circle class="iso-face iso-top" cx="${hx}" cy="${hy}" r="4"/>`
+}
+
 /** A window with a title bar, standing up and facing the lower left. */
 function screen(x: number, y: number, z: number, w: number, h: number, content: string) {
   return box(x, y, z, w, 5, h)
@@ -61,51 +66,54 @@ function screen(x: number, y: number, z: number, w: number, h: number, content: 
       + `<circle style="fill:${MAGENTA}" cx="6" cy="4.5" r="1.4"/><circle style="fill:${VIOLET}" cx="11" cy="4.5" r="1.4"/><circle style="fill:${BLUE}" cx="16" cy="4.5" r="1.4"/>${content}`)
 }
 
-/** What a design system is: spacing, colours, type and, on top, the components. */
-function layers(): Drawing {
-  const size = 210
-  const gap = 92
-  const level = (n: number) => n * gap
-  const plate = (n: number, name: string) => {
-    const z = level(n)
-    return box(0, 0, z, size, size, 9)
-      + onPlane(FRONT(0, size, z + 9), `<text class="iso-label" x="8" y="6.8" font-size="6">${name}</text>`)
-  }
-  const top = (n: number) => level(n) + 9
-  const posts = (n: number) => [[4, size - 4], [size - 4, 4]]
-    .map(([x, y]) => line([x, y, top(n)], [x, y, level(n + 1)], 'iso-wire iso-wire--dashed')).join('')
+/** A tower crane with its mast at (x, y); the jib runs along -x to `reach`. */
+function crane(x: number, y: number, z: number, jib: number, reach: number) {
+  const c = y + 6
+  const truss = (from: number, to: number) => range(from, to - 12, 12).map((a, i) =>
+    line([a, c, i % 2 ? jib : jib + 12], [a + 12, c, i % 2 ? jib + 12 : jib])).join('')
+    + line([from, c, jib], [to, c, jib]) + line([from, c, jib + 12], [to, c, jib + 12])
+  const bay = 17
+  const brace = range(0, Math.floor((jib - z - 8) / bay) - 1, 1).map((i) => `<path class="iso-detail" d="M0 ${i * bay}L12 ${(i + 1) * bay}"/>`).join('')
+  return box(x - 8, y - 8, z, 28, 28, 8) + box(x, y, z + 8, 12, 12, jib - z - 8)
+    + onPlane(FRONT(x, y + 12, jib), brace) + onPlane(SIDE(x + 12, y + 12, jib), brace)
+    + truss(reach, x) + truss(x + 12, x + 48)
+    + box(x - 4, y - 4, jib, 20, 20, 20)
+    + onPlane(FRONT(x - 4, y + 16, jib + 20), '<rect class="iso-window" x="3" y="4" width="14" height="9"/>')
+    + block(x + 36, y - 3, jib - 16, 16, 18, 16, INK)
+    + line([x + 6, c, jib + 38], [reach + 24, c, jib + 12]) + line([x + 6, c, jib + 38], [x + 46, c, jib + 12]) + line([x + 6, c, jib + 20], [x + 6, c, jib + 38])
+}
+/** A load on the crane: a cable, a hook and two slings to (from, to) at height z. */
+const hanging = (hook: Vec3, from: number, to: number, z: number, jib: number, load: string) =>
+  line([hook[0], hook[1], jib], hook) + '<g class="design-lift">' + line([hook[0], hook[1], jib - 20], hook)
+  + line(hook, [from, hook[1], z]) + line(hook, [to, hook[1], z]) + load + '</g>'
+const base = (w: number, d: number) => box(0, 0, 0, w, d, 9)
+  + onPlane(FRONT(0, d, 9), '<text class="iso-label" x="8" y="6.8" font-size="6">DESIGN.UUG.AI</text>')
+const fit = (w: number, d: number, crx: number, cry: number, top: number, reach: number) =>
+  frame([[reach, cry, top + 14], [0, d, 0], [w, 0, 0], [w, d, 0], [crx, cry, top + 40]], 8)
+const mix = (t: number) => `color-mix(in oklab, ${BLUE} ${Math.round((1 - t) * 100)}%, ${MAGENTA})`
 
-  const spacing = plate(0, 'SPACING')
-    + onTop(0, 0, top(0), grid(size, size, 15))
-    + box(150, 15, top(0), 45, 30, 16) + box(150, 60, top(0), 45, 30, 16)
-    + box(15, 150, top(0), 30, 30, 16) + box(60, 150, top(0), 45, 30, 16) + box(135, 150, top(0), 60, 30, 16)
-    + onTop(0, 0, top(0), measure(45, 60, 192) + measure(105, 135, 192))
-  const colors = plate(1, 'COLORS')
-    + range(0, 2, 1).map((i) => block(155, 15 + i * 42, top(1), 34, 34, 7 + (2 - i) * 7, [MAGENTA, PLUM, VIOLET][i])).join('')
-    + range(0, 3, 1).map((i) => block(15 + i * 46.7, 155, top(1), 34, 34, 7 + (3 - i) * 5, [INK, 'var(--text-secondary)', VIOLET, BLUE][i])).join('')
-  const type = plate(2, 'TYPOGRAPHY')
-    + onTop(150, 20, top(2), range(0, 5, 1).map((i) => `<rect class="design-text-line" x="0" y="${i * 15}" width="${[44, 44, 30, 44, 44, 20][i]}" height="5" rx="2.5"/>`).join(''))
-    + letters('Aa', 16, 185, top(2), 62, 12, BLUE)
-    + letters('Bb', 118, 185, top(2), 42, 9)
-  const bars = [16, 27, 21, 36, 30]
-  const components = plate(3, 'COMPONENTS')
-    + screen(22, 24, top(3), 124, 84, '<rect class="iso-pane" x="7" y="16" width="72" height="60" rx="2"/>'
-      + '<path class="iso-detail" d="M7 62L30 40L46 54L60 44L79 60"/>'
-      + `<rect style="fill:none;stroke:${MAGENTA};stroke-width:1.5" x="32" y="34" width="17" height="32"/>`
-      + '<circle class="iso-led" cx="40.5" cy="42" r="4"/><path class="iso-led" d="M34 62c0-16 13-16 13 0z"/>'
-      + range(0, 3, 1).map((i) => `<rect class="design-text-line" x="86" y="${18 + i * 15}" width="${[30, 22, 30, 16][i]}" height="5" rx="2.5"/>`).join(''))
-    + camera(180, 40, top(3), 48)
-    + bars.map((h, i) => block(24 + i * 17, 128, top(3), 11, 11, h, BRAND[Math.min(i, 3)])).join('')
-    + block(24, 164, top(3), 62, 26, 8, BLUE)
-    + onTop(24, 164, top(3) + 8, '<rect fill="#fff" x="15" y="10.5" width="32" height="5" rx="2.5"/>')
-    + box(104, 164, top(3), 50, 26, 6)
-    + onTop(104, 164, top(3) + 6, '<rect class="iso-window" x="6" y="4" width="38" height="18" rx="9"/><circle fill="#fff" cx="35" cy="13" r="6.5"/>')
-    + box(128, 128, top(3), 60, 14, 5)
-    + block(158, 125, top(3) + 5, 10, 20, 9, VIOLET)
+/** The brand built from small blocks, the last one still hanging from the crane. */
+function blocks(): Drawing {
+  const jib = 236
+  const c = 21
+  const rows = ['X..X.X..X..XXX', 'X..X.X..X.X...', 'X..X.X..X.X.XX', 'X..X.X..X.X..X', 'XXXX.XXXX..XXX']
+  const y = 64
+  const cubes: string[] = []
+  // Back to front: columns from left to right, each from the ground up.
+  range(0, 13, 1).forEach((col) => range(0, 4, 1).forEach((row) => {
+    if (rows[4 - row][col] !== 'X' || (col === 13 && row === 4)) return
+    cubes.push(block(20 + col * c, y, 9 + row * c, c, 11, c, mix(col / 13)))
+  }))
+  const x = 20 + 13 * c
   return {
-    viewBox: frame([[0, size, 0], [size, 0, 0], [size, size, 0], [0, 0, top(3)], [22, 24, top(3) + 92]], 10),
-    markup: spacing + posts(0) + `<g class="design-float">${colors}</g>` + posts(1)
-      + `<g class="design-float design-float--2">${type}</g>` + posts(2) + `<g class="design-float design-float--3">${components}</g>`,
+    viewBox: fit(410, 160, 356, 70, jib, 214),
+    markup: base(410, 160) + onTop(0, 0, 9, grid(410, 160, 20)) + cubes.join('')
+      + hanging([x + 10, y + 5, 176], x + 2, x + 19, 149, jib, block(x, y, 128, c, 11, c, MAGENTA))
+      + crane(356, 70, 9, jib, 214)
+      + block(24, 118, 9, c, 11, c, mix(0)) + block(24 + c, 118, 9, c, 11, c, mix(0.5)) + block(35, 118, 9 + c, c, 11, c, mix(1))
+      + person(108, 124, 9, VIOLET) + person(128, 132, 9, INK)
+      + onTop(170, 116, 9, '<rect class="iso-face iso-top" width="66" height="40"/>' + rows.map((r, j) => [...r].map((v, i) => v === 'X' ? `<rect class="design-measure" style="stroke-width:1" x="${5 + i * 4}" y="${9 + j * 4}" width="4" height="4"/>` : '').join('')).join(''))
+      + camera(286, 142, 9, 44),
   }
 }
 
@@ -142,7 +150,7 @@ function cardStorybook() {
 }
 
 export const DRAWINGS = {
-  layers,
+  blocks,
   colors: cardColors, typography: cardTypography, spacing: cardSpacing,
   branding: cardBranding, draw: cardDraw, storybook: cardStorybook,
 } satisfies Record<string, () => Drawing>

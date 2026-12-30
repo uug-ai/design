@@ -47,7 +47,7 @@ function Home() {
     <div className="page home-page">
       <section className="hero">
         <div className="hero-copy">
-          <h1>The design system behind UUG</h1>
+          <h1>Design system</h1>
           <p>
             One set of colors, type, spacing and components for everything we make, from
             the website to Agent, Vault, Factory and Hub.
@@ -57,7 +57,7 @@ function Home() {
             <Link to="/components" className="btn btn-secondary">Browse components</Link>
           </div>
         </div>
-        <DesignIllustration drawing="layers" className="hero-drawing" />
+        <DesignIllustration drawing="blocks" className="hero-drawing" />
       </section>
 
       <section className="section foundations-section">

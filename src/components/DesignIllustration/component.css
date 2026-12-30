@@ -62,21 +62,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .design-float {
-    animation: design-float 7s ease-in-out infinite;
-  }
-
-  .design-float--2 {
-    animation-delay: -1.2s;
-  }
-
-  .design-float--3 {
-    animation-delay: -2.4s;
+  .design-lift {
+    animation: design-lift 7s ease-in-out infinite;
   }
 }
 
-@keyframes design-float {
+@keyframes design-lift {
   50% {
-    transform: translateY(-4px);
+    transform: translateY(10px);
   }
 }

@@ -240,20 +240,36 @@ for (const theme of ['light', 'dark']) {
 test('following a link opens the page at its top, and going back keeps the position', async ({ page }) => {
   await page.goto('/')
   const position = () => page.evaluate(() => Math.round(window.scrollY))
+  // Repeated until it sticks: a page that is still rendering is too short to scroll.
+  const scrollTo = (y: number) => expect.poll(() => page.evaluate(top => {
+    window.scrollTo(0, top)
+    return Math.round(window.scrollY)
+  }, y)).toBe(y)
   const navigation = page.getByRole('navigation', { name: 'Primary navigation' })
   for (const [label, path] of [['Colors', '/colors'], ['Typography', '/typography'], ['Colors', '/colors']]) {
-    await page.evaluate(() => window.scrollTo(0, 600))
-    expect(await position()).toBe(600)
+    await scrollTo(600)
     await navigation.getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${path}$`))
     await expect.poll(position).toBe(0)
   }
 
-  await page.evaluate(() => window.scrollTo(0, 500))
+  await scrollTo(500)
   await navigation.getByRole('link', { name: 'Spacing', exact: true }).click()
   await expect.poll(position).toBe(0)
   await page.goBack()
   await expect(page).toHaveURL(/\/colors$/)
   // Late content can shift the restored position by a few pixels.
   await expect.poll(position).toBeGreaterThan(450)
+})
+
+test('the logo links to uug.ai and to the home page, on one row at every width', async ({ page }) => {
+  await page.goto('/colors')
+  const header = page.getByRole('banner')
+  await expect(header.getByRole('link', { name: 'UUG website' })).toHaveAttribute('href', 'https://uug.ai/')
+  for (const width of [320, 350, 351, 390, 901, 1000, 1101, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect.poll(async () => (await header.boundingBox())?.height).toBeLessThan(80)
+  }
+  await header.getByRole('link', { name: 'UUG Design home' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design system')
 })

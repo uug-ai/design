@@ -74,8 +74,15 @@ function crane(x: number, y: number, z: number, jib: number, reach: number) {
 const hanging = (hook: Vec3, from: number, to: number, z: number, jib: number, load: string) =>
   line([hook[0], hook[1], jib], hook) + '<g class="design-lift">' + line([hook[0], hook[1], jib - 20], hook)
   + line(hook, [from, hook[1], z]) + line(hook, [to, hook[1], z]) + load + '</g>'
-const base = (w: number, d: number) => box(0, 0, 0, w, d, 9)
-  + onPlane(FRONT(0, d, 9), '<text class="iso-label" x="8" y="6.8" font-size="6">DESIGN.UUG.AI</text>')
+/** A floor without edges: its grid fades out in a circle around (cx, cy). */
+function floor(cx: number, cy: number, r: number, step: number) {
+  const lines = range(-r, r, step)
+  const area = `x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}"`
+  return onTop(cx, cy, 9, '<defs>'
+    + `<radialGradient id="design-floor-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r}"><stop offset="0.4" stop-color="#fff"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+    + `<mask id="design-floor-mask" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="url(#design-floor-fade)"/></mask></defs>`
+    + `<g mask="url(#design-floor-mask)">${lines.map((a) => `<path class="design-floor-line" d="M${a} ${-r}V${r}M${-r} ${a}H${r}"/>`).join('')}</g>`)
+}
 const fit = (w: number, d: number, crx: number, cry: number, top: number, reach: number) =>
   frame([[reach, cry, top + 14], [0, d, 0], [w, 0, 0], [w, d, 0], [crx, cry, top + 40]], 8)
 const mix = (t: number) => `color-mix(in oklab, ${BLUE} ${Math.round((1 - t) * 100)}%, ${MAGENTA})`
@@ -95,7 +102,7 @@ function blocks(): Drawing {
   const x = 20 + 13 * c
   return {
     viewBox: fit(410, 130, 356, 70, jib, 214),
-    markup: base(410, 130) + onTop(0, 0, 9, grid(410, 130, 20)) + cubes.join('')
+    markup: floor(210, 70, 320, 20) + cubes.join('')
       + hanging([x + 10, y + 5, 176], x + 2, x + 19, 149, jib, block(x, y, 128, c, 11, c, MAGENTA))
       + crane(356, 70, 9, jib, 214),
   }

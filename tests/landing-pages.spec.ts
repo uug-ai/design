@@ -63,7 +63,7 @@ test('footer website destinations are canonical and Design system stays local', 
   await expect(footer.getByRole('link', { name: 'UUG.AI on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/uug-ai')
   await navigation.getByRole('link', { name: 'Design system', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AUGMENT VISION')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design system')
 })
 
 for (const theme of ['light', 'dark']) {

@@ -1,62 +1,80 @@
-import { BadgeCheck, Component, Palette, RulerArrows, Text } from 'iconoir-react'
 import { Link } from 'react-router-dom'
+import DesignIllustration, { type DesignDrawing } from '../components/DesignIllustration'
 import '../components/Button/component.css'
 import './Home.css'
 
 function Home() {
-  const foundations = [
+  const foundations: { to: string; title: string; description: string; drawing: DesignDrawing }[] = [
     {
       to: '/colors',
       title: 'Colors',
       description: 'Thoughtful color palettes for accessibility and brand expression.',
-      icon: Palette,
-      iconClassName: 'foundation-icon-colors',
+      drawing: 'colors',
     },
     {
       to: '/typography',
       title: 'Typography',
       description: 'Type scales, font families, and text styles for clear communication.',
-      icon: Text,
-      iconClassName: 'foundation-icon-typography',
+      drawing: 'typography',
     },
     {
       to: '/spacing',
       title: 'Spacing',
       description: 'Consistent spacing system for layout harmony and visual rhythm.',
-      icon: RulerArrows,
-      iconClassName: 'foundation-icon-spacing',
+      drawing: 'spacing',
     },
     {
       to: '/branding',
       title: 'Branding',
       description: 'Logo usage, brand values, and visual identity guidelines.',
-      icon: BadgeCheck,
-      iconClassName: 'foundation-icon-branding',
+      drawing: 'branding',
+    },
+    {
+      to: '/draw',
+      title: 'Draw',
+      description: 'Blocks and templates to draw architectures the same way.',
+      drawing: 'draw',
     },
     {
       to: '/components',
       title: 'Storybook',
       description: 'One component library for Agent, Vault, Factory and Hub.',
-      icon: Component,
-      iconClassName: 'foundation-icon-components',
+      drawing: 'storybook',
     },
   ]
 
   return (
     <div className="page home-page">
-      <div className="hero">
-        <div className="hero-title-block">
-          <h1 className="hero-title-main">AUGMENT VISION</h1>
-          <div className="hero-title-sub">Design system</div>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>Design system</h1>
+          <p>
+            One set of colors, type, spacing and components for everything we make, from
+            the website to Agent, Vault, Factory and Hub.
+          </p>
+          <div className="hero-actions">
+            <Link to="/branding" className="btn btn-primary">Explore the brand</Link>
+            <Link to="/components" className="btn btn-secondary">Browse components</Link>
+          </div>
         </div>
-        <p className="hero-description">
-          A design system is a collection of reusable components, guided by clear standards,
-          that can be assembled together to build any number of applications. It serves as
-          a single source of truth for design and development teams, ensuring consistency
-          and efficiency across all digital products.
-        </p>
-      </div>
+        <DesignIllustration drawing="blocks" className="hero-drawing" />
+      </section>
 
+      <section className="section foundations-section">
+        <h2>Design system foundations</h2>
+        <p>
+          Our design system is built on fundamental principles that guide every decision:
+        </p>
+        <div className="foundations-grid">
+          {foundations.map((foundation) => (
+            <Link key={foundation.title} to={foundation.to} className="foundation-card">
+              <DesignIllustration drawing={foundation.drawing} className="foundation-drawing" />
+              <h3>{foundation.title}</h3>
+              <p>{foundation.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="section">
         <div className="benefits-grid">
@@ -87,33 +105,6 @@ function Home() {
         </div>
       </section>
 
-      <section className="section foundations-section">
-        <h2>Design System Foundations</h2>
-        <p>
-          Our design system is built on fundamental principles that guide every decision:
-        </p>
-        <div className="foundations-grid">
-          {foundations.map((foundation) => {
-            const Icon = foundation.icon
-            const content = (
-              <>
-                <div className={`foundation-icon ${foundation.iconClassName}`}>
-                  <Icon width={28} height={28} />
-                </div>
-                <h3>{foundation.title}</h3>
-                <p>{foundation.description}</p>
-              </>
-            )
-
-            return (
-              <Link key={foundation.title} to={foundation.to} className="foundation-card">
-                {content}
-              </Link>
-            )
-          })}
-        </div>
-      </section>
-
       <section className="section cta-section">
         <h2>Design architectures with Draw</h2>
         <p>Our way to design and draw architectures. Explore real deployment templates, then launch Draw to bring your own system into view.</p>
@@ -121,10 +112,10 @@ function Home() {
       </section>
 
       <section className="section cta-section">
-        <h2>Get Started</h2>
+        <h2>Get started</h2>
         <p>
           Explore our design foundations and component library to start building with
-          the UUG.AI design system.
+          the UUG design system.
         </p>
         <div className="cta-buttons">
           <Link to="/colors" className="btn btn-primary">

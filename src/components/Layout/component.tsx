@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigationType } from 'react-router-dom'
 import ThemeToggle from '../ThemeToggle'
 import SiteFooter from '../SiteFooter'
 import CookieConsentNotice from '../CookieConsent/component'
@@ -11,6 +11,7 @@ interface LayoutProps {
 
 function Layout({ children }: LayoutProps) {
   const location = useLocation()
+  const navigationType = useNavigationType()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const githubUrl = 'https://github.com/uug-ai/design'
 
@@ -27,6 +28,13 @@ function Layout({ children }: LayoutProps) {
   useEffect(() => {
     setIsMenuOpen(false)
   }, [location.pathname])
+
+  // Following a link opens the page at its top. Back and forward (POP) keep the
+  // position the browser restores.
+  useLayoutEffect(() => {
+    if (navigationType === 'POP' || location.hash) return
+    window.scrollTo(0, 0)
+  }, [location.key, location.hash, navigationType])
 
   return (
     <div className="app-container">

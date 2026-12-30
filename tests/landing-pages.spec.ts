@@ -236,3 +236,24 @@ for (const theme of ['light', 'dark']) {
     })
   }
 }
+
+test('following a link opens the page at its top, and going back keeps the position', async ({ page }) => {
+  await page.goto('/')
+  const position = () => page.evaluate(() => Math.round(window.scrollY))
+  const navigation = page.getByRole('navigation', { name: 'Primary navigation' })
+  for (const [label, path] of [['Colors', '/colors'], ['Typography', '/typography'], ['Colors', '/colors']]) {
+    await page.evaluate(() => window.scrollTo(0, 600))
+    expect(await position()).toBe(600)
+    await navigation.getByRole('link', { name: label, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect.poll(position).toBe(0)
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await navigation.getByRole('link', { name: 'Spacing', exact: true }).click()
+  await expect.poll(position).toBe(0)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/colors$/)
+  // Late content can shift the restored position by a few pixels.
+  await expect.poll(position).toBeGreaterThan(450)
+})

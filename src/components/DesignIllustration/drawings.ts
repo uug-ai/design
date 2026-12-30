@@ -112,7 +112,6 @@ function blocks(): Drawing {
       + crane(356, 70, 9, jib, 214)
       + block(24, 118, 9, c, 11, c, mix(0)) + block(24 + c, 118, 9, c, 11, c, mix(0.5)) + block(35, 118, 9 + c, c, 11, c, mix(1))
       + person(108, 124, 9, VIOLET) + person(128, 132, 9, INK)
-      + onTop(170, 116, 9, '<rect class="iso-face iso-top" width="66" height="40"/>' + rows.map((r, j) => [...r].map((v, i) => v === 'X' ? `<rect class="design-measure" style="stroke-width:1" x="${5 + i * 4}" y="${9 + j * 4}" width="4" height="4"/>` : '').join('')).join(''))
       + camera(286, 142, 9, 44),
   }
 }

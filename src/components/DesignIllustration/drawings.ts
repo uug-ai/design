@@ -47,18 +47,6 @@ const grid = (w: number, d: number, step: number) =>
 const measure = (from: number, to: number, y: number) =>
   `<path class="design-measure" d="M${from} ${y - 5}V${y + 5}M${to} ${y - 5}V${y + 5}M${from} ${y}H${to}"/>`
 
-/** A camera on a pole, its lens towards the lower left. */
-function camera(x: number, y: number, z: number, height: number) {
-  const top = z + height
-  return box(x - 5, y - 5, z, 10, 10, 2) + box(x - 1.5, y - 1.5, z + 2, 3, 3, height - 2) + box(x - 6, y - 12, top, 12, 20, 10)
-    + onPlane(FRONT(x - 6, y + 8, top + 10), '<circle class="iso-face iso-top" cx="6" cy="5" r="3.6"/><circle class="iso-led" cx="6" cy="5" r="1.7"/>')
-}
-
-function person(x: number, y: number, z: number, color: string) {
-  const [hx, hy] = P(x + 3, y + 2.5, z + 25)
-  return block(x, y, z, 6, 5, 18, color) + `<circle class="iso-face iso-top" cx="${hx}" cy="${hy}" r="4"/>`
-}
-
 /** A window with a title bar, standing up and facing the lower left. */
 function screen(x: number, y: number, z: number, w: number, h: number, content: string) {
   return box(x, y, z, w, 5, h)
@@ -106,13 +94,10 @@ function blocks(): Drawing {
   }))
   const x = 20 + 13 * c
   return {
-    viewBox: fit(410, 160, 356, 70, jib, 214),
-    markup: base(410, 160) + onTop(0, 0, 9, grid(410, 160, 20)) + cubes.join('')
+    viewBox: fit(410, 130, 356, 70, jib, 214),
+    markup: base(410, 130) + onTop(0, 0, 9, grid(410, 130, 20)) + cubes.join('')
       + hanging([x + 10, y + 5, 176], x + 2, x + 19, 149, jib, block(x, y, 128, c, 11, c, MAGENTA))
-      + crane(356, 70, 9, jib, 214)
-      + block(24, 118, 9, c, 11, c, mix(0)) + block(24 + c, 118, 9, c, 11, c, mix(0.5)) + block(35, 118, 9 + c, c, 11, c, mix(1))
-      + person(108, 124, 9, VIOLET) + person(128, 132, 9, INK)
-      + camera(286, 142, 9, 44),
+      + crane(356, 70, 9, jib, 214),
   }
 }
 

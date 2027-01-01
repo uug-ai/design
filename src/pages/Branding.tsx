@@ -71,6 +71,13 @@ function Branding() {
     },
   ]
 
+  const logoFiles = [
+    { file: 'uug-logo-white', text: 'UUG', tone: 'white', width: 2275, height: 724 },
+    { file: 'uug-ai-logo-white', text: 'UUG.AI', tone: 'white', width: 3775, height: 724 },
+    { file: 'uug-logo-dark', text: 'UUG', tone: 'dark', width: 2275, height: 724 },
+    { file: 'uug-ai-logo-dark', text: 'UUG.AI', tone: 'dark', width: 3775, height: 724 },
+  ]
+
   const logoUsage = `.brand-mark {
   font-family: var(--font-family-heading);
   font-size: 300px;
@@ -105,36 +112,43 @@ function Branding() {
           </div>
         </div>
 
-        <h3>White logo for dark surfaces</h3>
+        <h3>Logo files</h3>
         <p>
-          Use the plain white wordmark on anything dark, such as a T-shirt, a banner or a
-          dark slide. Both files have a transparent background and a single flat colour.
-          For print, send the SVG: it scales to any size and needs no font.
+          The logo comes as <strong>UUG</strong> and as <strong>UUG.AI</strong>. Take the white one
+          for anything dark, such as a T-shirt or a dark slide. Every file has a transparent
+          background and a single flat colour. For print, send the SVG: it scales to any size
+          and needs no font.
         </p>
-        <div className="logo-showcase logo-showcase--dark">
-          <img
-            className="logo-white"
-            src={`${import.meta.env.BASE_URL}brand/press/uug-logo-white.svg`}
-            width={2275}
-            height={724}
-            alt="White UUG logo on a dark background"
-          />
-        </div>
-        <div className="brand-downloads">
-          <a
-            className="btn btn-primary"
-            href={`${import.meta.env.BASE_URL}brand/press/uug-logo-white.svg`}
-            download="uug-logo-white.svg"
-          >
-            Download white logo (.svg)
-          </a>
-          <a
-            className="btn btn-secondary"
-            href={`${import.meta.env.BASE_URL}brand/press/uug-logo-white-4096.png`}
-            download="uug-logo-white-4096.png"
-          >
-            Download PNG (4096 px wide)
-          </a>
+        <div className="logo-files">
+          {logoFiles.map(({ file, text, tone, width, height }) => (
+            <div key={file} className="logo-file">
+              <div className={`logo-file-preview logo-file-preview--${tone}`}>
+                <img
+                  src={`${import.meta.env.BASE_URL}brand/press/${file}.svg`}
+                  width={width}
+                  height={height}
+                  alt={`${text} logo in ${tone}`}
+                />
+              </div>
+              <div className="logo-file-footer">
+                <span>{text}, {tone}</span>
+                <a
+                  href={`${import.meta.env.BASE_URL}brand/press/${file}.svg`}
+                  download={`${file}.svg`}
+                  aria-label={`Download the ${tone} ${text} logo as SVG`}
+                >
+                  SVG
+                </a>
+                <a
+                  href={`${import.meta.env.BASE_URL}brand/press/${file}-4096.png`}
+                  download={`${file}-4096.png`}
+                  aria-label={`Download the ${tone} ${text} logo as PNG, 4096 pixels wide`}
+                >
+                  PNG
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
 
         <BrandStudio kind="logo" title="UUG Logo Studio" />

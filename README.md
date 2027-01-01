@@ -613,15 +613,22 @@ Ready-made images for directories and partners that ask for a logo and cover ima
 | [uug-banner-4200x700.png](public/brand/press/uug-banner-4200x700.png) | 4200 x 700 | `https://design.uug.ai/brand/press/uug-banner-4200x700.png` |
 | [uug-logo-white.svg](public/brand/press/uug-logo-white.svg) | vector, 2275 x 724 | `https://design.uug.ai/brand/press/uug-logo-white.svg` |
 | [uug-logo-white-4096.png](public/brand/press/uug-logo-white-4096.png) | 4096 x 1304 | `https://design.uug.ai/brand/press/uug-logo-white-4096.png` |
+| [uug-logo-dark.svg](public/brand/press/uug-logo-dark.svg) | vector, 2275 x 724 | `https://design.uug.ai/brand/press/uug-logo-dark.svg` |
+| [uug-logo-dark-4096.png](public/brand/press/uug-logo-dark-4096.png) | 4096 x 1304 | `https://design.uug.ai/brand/press/uug-logo-dark-4096.png` |
+| [uug-ai-logo-white.svg](public/brand/press/uug-ai-logo-white.svg) | vector, 3775 x 724 | `https://design.uug.ai/brand/press/uug-ai-logo-white.svg` |
+| [uug-ai-logo-white-4096.png](public/brand/press/uug-ai-logo-white-4096.png) | 4096 x 786 | `https://design.uug.ai/brand/press/uug-ai-logo-white-4096.png` |
+| [uug-ai-logo-dark.svg](public/brand/press/uug-ai-logo-dark.svg) | vector, 3775 x 724 | `https://design.uug.ai/brand/press/uug-ai-logo-dark.svg` |
+| [uug-ai-logo-dark-4096.png](public/brand/press/uug-ai-logo-dark-4096.png) | 4096 x 786 | `https://design.uug.ai/brand/press/uug-ai-logo-dark-4096.png` |
 
 `uug-logo-1024.png` is the Logo Studio's full-square Midnight variant; the banner is the
 Social Banner Studio's LinkedIn company cover. Re-export from the studios and
 replace the files under the same names to update them everywhere they are linked.
 
-The white logo is for dark surfaces such as T-shirts. It is the Branding page's
-wordmark (Outfit 600, 0.1em letter spacing) converted to outlines, in flat `#ffffff`
-on a transparent background, so a printer needs no font. The PNG is rendered from
-the SVG; keep the two in step.
+The `uug-logo-*` and `uug-ai-logo-*` files are the Branding page's wordmark (Outfit
+600, 0.1em letter spacing), as **UUG** and as **UUG.AI**, converted to outlines so a
+printer needs no font. White (`#ffffff`) is for dark surfaces such as T-shirts, dark
+(`#0b0b12`) for light ones; the background is always transparent. Each PNG is rendered
+from the SVG with the same name; keep the two in step.
 
 ## Technology Stack
 

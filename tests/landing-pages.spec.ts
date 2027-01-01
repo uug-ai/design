@@ -299,3 +299,29 @@ test('the merchandise page switches shirt colour and model, and nothing is for s
     expect(response.headers()['content-type']).toContain('image/')
   }
 })
+
+test('Merchandise is in the dropdown menu of Branding', async ({ page }) => {
+  await page.goto('/')
+  const navigation = page.getByRole('navigation', { name: 'Primary navigation' })
+  const merchandise = navigation.getByRole('link', { name: /^Merchandise/ })
+  const toggle = navigation.getByRole('button', { name: 'More in Branding' })
+  await expect(merchandise).toBeHidden()
+
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(merchandise).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(merchandise).toBeHidden()
+
+  await navigation.getByRole('link', { name: 'Branding', exact: true }).hover()
+  await merchandise.click()
+  await expect(page).toHaveURL(/\/merchandise$/)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(navigation).toHaveCSS('opacity', '0')
+  await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click()
+  await expect(navigation).toHaveCSS('opacity', '1')
+  await expect(merchandise).toBeVisible()
+  await expect(toggle).toBeHidden()
+})

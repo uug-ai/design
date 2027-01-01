@@ -632,7 +632,7 @@ from the SVG with the same name; keep the two in step.
 
 ### Merchandise
 
-The **Merchandise** page at `/merchandise` looks like a shop, but nothing is for sale. It
+The **Merchandise** page at `/merchandise`, in the dropdown menu of Branding, looks like a shop, but nothing is for sale. It
 shows each T-shirt design in black and white, on its own and worn by a drawn woman or boy
 ([ShirtPreview](src/components/ShirtPreview/component.tsx)), with the files for a printer
 from [public/brand/merchandise/](public/brand/merchandise):

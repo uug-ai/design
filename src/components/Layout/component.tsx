@@ -5,6 +5,13 @@ import SiteFooter from '../SiteFooter'
 import CookieConsentNotice from '../CookieConsent/component'
 import './component.css'
 
+interface NavItem {
+  path: string
+  label: string
+  /** Pages in the dropdown menu below this link. */
+  children?: NavItem[]
+}
+
 interface LayoutProps {
   children: React.ReactNode
 }
@@ -13,26 +20,27 @@ function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const navigationType = useNavigationType()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null)
   const githubUrl = 'https://github.com/uug-ai/design'
 
-  const navItems = [
+  const navItems: NavItem[] = [
     { path: '/', label: 'Home' },
     { path: '/colors', label: 'Colors' },
     { path: '/typography', label: 'Typography' },
     { path: '/spacing', label: 'Spacing' },
-    { path: '/branding', label: 'Branding' },
-    { path: '/merchandise', label: 'Merchandise' },
+    { path: '/branding', label: 'Branding', children: [{ path: '/merchandise', label: 'Merchandise' }] },
     { path: '/draw', label: 'Draw' },
     { path: '/components', label: 'Storybook' },
   ]
 
   useEffect(() => {
     setIsMenuOpen(false)
+    setOpenSubmenu(null)
   }, [location.pathname])
 
   // Browser tab, in the same form as the other UUG sites: "UUG | Design - Branding".
   // index.html has the home title for the first paint.
-  const pageLabel = navItems.find((item) => item.path === location.pathname)?.label
+  const pageLabel = navItems.flatMap((item) => [item, ...(item.children ?? [])]).find((item) => item.path === location.pathname)?.label
   useEffect(() => {
     const page = !pageLabel || location.pathname === '/' ? 'Colors, type and components' : pageLabel
     document.title = `UUG | Design - ${page}`
@@ -45,6 +53,21 @@ function Layout({ children }: LayoutProps) {
     window.scrollTo(0, 0)
   }, [location.key, location.hash, navigationType])
 
+  const navLink = (item: NavItem, hasOpenChild = false) => (
+    <Link
+      key={item.path}
+      to={item.path}
+      className={`nav-link ${location.pathname === item.path || hasOpenChild ? 'active' : ''}`}
+      aria-current={location.pathname === item.path ? 'page' : undefined}
+      onClick={() => {
+        setIsMenuOpen(false)
+        setOpenSubmenu(null)
+      }}
+    >
+      {item.label}
+    </Link>
+  )
+
   return (
     <div className="app-container">
       <header className="header">
@@ -55,17 +78,35 @@ function Layout({ children }: LayoutProps) {
             <Link to="/" aria-label="UUG Design home">DESIGN</Link>
           </div>
           <nav id="primary-navigation" className={`nav ${isMenuOpen ? 'nav-open' : ''}`} aria-label="Primary navigation">
-            {navItems.map((item) => (
-              <Link
+            {navItems.map((item) => item.children ? (
+              <div
                 key={item.path}
-                to={item.path}
-                className={`nav-link ${location.pathname === item.path ? 'active' : ''}`}
-                aria-current={location.pathname === item.path ? 'page' : undefined}
-                onClick={() => setIsMenuOpen(false)}
+                className={`nav-group ${openSubmenu === item.path ? 'nav-group-open' : ''}`}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && setOpenSubmenu(item.path)}
+                onPointerLeave={(event) => event.pointerType === 'mouse' && setOpenSubmenu(null)}
+                onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpenSubmenu(null)}
+                onKeyDown={(event) => event.key === 'Escape' && setOpenSubmenu(null)}
               >
-                {item.label}
-              </Link>
-            ))}
+                {navLink(item, item.children.some((child) => child.path === location.pathname))}
+                <button
+                  type="button"
+                  className="nav-submenu-toggle"
+                  aria-expanded={openSubmenu === item.path}
+                  aria-controls={`submenu${item.path.replace('/', '-')}`}
+                  aria-label={`More in ${item.label}`}
+                  onClick={() => setOpenSubmenu((open) => open === item.path ? null : item.path)}
+                >
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M1 1l4 4 4-4" />
+                  </svg>
+                </button>
+                <div id={`submenu${item.path.replace('/', '-')}`} className="nav-submenu">
+                  <div className="nav-submenu-panel">
+                    {item.children.map((child) => navLink(child))}
+                  </div>
+                </div>
+              </div>
+            ) : navLink(item))}
           </nav>
           <div className="header-actions">
             <ThemeToggle />

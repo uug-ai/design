@@ -119,10 +119,10 @@ function DesignCard({ design }: { design: ShirtDesign }) {
             <span>{tone === 'black' ? 'Black' : 'White'}</span>
           </div>
           <div className="shop-card-links">
-            <a href={`${print}.svg`} download aria-label={`Download the ${title} print for a ${tone} shirt as SVG`}>
+            <a href={`${print}.svg`} download aria-label={`Download the ${title} print file for a ${tone} shirt as SVG`}>
               Print file
             </a>
-            <a href={`${print}-4096.png`} download aria-label={`Download the ${title} print for a ${tone} shirt as PNG`}>
+            <a href={`${print}-4096.png`} download aria-label={`Download the ${title} print file for a ${tone} shirt as PNG`}>
               PNG
             </a>
           </div>

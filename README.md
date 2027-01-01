@@ -602,7 +602,7 @@ the HTML if serving the studios independently. The studios link back to `/brandi
 
 ### Press images
 
-Ready-made PNGs for directories and partners that ask for a logo and cover image
+Ready-made images for directories and partners that ask for a logo and cover image
 (for example StartupMapOne). They live in
 [public/brand/press/](public/brand/press) and are copied unchanged into
 `dist/brand/press/`, so they have stable public URLs:
@@ -611,10 +611,17 @@ Ready-made PNGs for directories and partners that ask for a logo and cover image
 | --- | --- | --- |
 | [uug-logo-1024.png](public/brand/press/uug-logo-1024.png) | 1024 x 1024 | `https://design.uug.ai/brand/press/uug-logo-1024.png` |
 | [uug-banner-4200x700.png](public/brand/press/uug-banner-4200x700.png) | 4200 x 700 | `https://design.uug.ai/brand/press/uug-banner-4200x700.png` |
+| [uug-logo-white.svg](public/brand/press/uug-logo-white.svg) | vector, 2275 x 724 | `https://design.uug.ai/brand/press/uug-logo-white.svg` |
+| [uug-logo-white-4096.png](public/brand/press/uug-logo-white-4096.png) | 4096 x 1304 | `https://design.uug.ai/brand/press/uug-logo-white-4096.png` |
 
-The logo is the Logo Studio's full-square Midnight variant; the banner is the
+`uug-logo-1024.png` is the Logo Studio's full-square Midnight variant; the banner is the
 Social Banner Studio's LinkedIn company cover. Re-export from the studios and
 replace the files under the same names to update them everywhere they are linked.
+
+The white logo is for dark surfaces such as T-shirts. It is the Branding page's
+wordmark (Outfit 600, 0.1em letter spacing) converted to outlines, in flat `#ffffff`
+on a transparent background, so a printer needs no font. The PNG is rendered from
+the SVG; keep the two in step.
 
 ## Technology Stack
 

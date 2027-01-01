@@ -53,6 +53,7 @@ All routes are wrapped in <Layout> (persistent header/nav/footer).
 | /typography  | Typography      | Type scale, font weights, usage examples     |
 | /spacing     | Spacing         | Spacing scale, visual demos, CSS variables   |
 | /branding    | Branding        | Logo, brand colors, brand values, embed code |
+| /merchandise | Merchandise     | T-shirt designs in black and white, on models, with print files |
 | /components  | Components      | Buttons, Inputs, Cards — live + code         |
 
 ---

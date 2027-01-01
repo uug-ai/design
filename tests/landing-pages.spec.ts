@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('all design routes share the public website footer', async ({ page }) => {
-  for (const route of ['/', '/draw', '/components', '/colors', '/typography', '/spacing', '/branding']) {
+  for (const route of ['/', '/draw', '/components', '/colors', '/typography', '/spacing', '/branding', '/merchandise']) {
     await page.goto(route)
     const footer = page.getByRole('contentinfo')
     await expect(footer).toHaveCount(1)
@@ -266,7 +266,7 @@ test('the logo links to uug.ai and to the home page, on one row at every width',
   await page.goto('/colors')
   const header = page.getByRole('banner')
   await expect(header.getByRole('link', { name: 'UUG website' })).toHaveAttribute('href', 'https://uug.ai/')
-  for (const width of [320, 350, 351, 390, 901, 1000, 1101, 1440]) {
+  for (const width of [320, 350, 351, 390, 901, 1000, 1001, 1101, 1201, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await expect.poll(async () => (await header.boundingBox())?.height).toBeLessThan(80)
   }
@@ -281,4 +281,21 @@ test('the browser tab names the site and the open page', async ({ page }) => {
   await expect(page).toHaveTitle('UUG | Design - Branding')
   await page.goto('/colors')
   await expect(page).toHaveTitle('UUG | Design - Colors')
+})
+
+test('the merchandise page switches shirt colour and model, and nothing is for sale', async ({ page }) => {
+  await page.goto('/merchandise')
+  await expect(page).toHaveTitle('UUG | Design - Merchandise')
+  const card = page.locator('.shop-card').first()
+  await expect(card.getByRole('img', { name: 'Upside-down astronaut on a black T-shirt, worn by a woman' })).toBeVisible()
+  await expect(card).toContainText('Not for sale')
+  await card.getByRole('button', { name: 'White' }).click()
+  await card.getByRole('button', { name: 'Boy' }).click()
+  await expect(card.getByRole('img', { name: 'Upside-down astronaut on a white T-shirt, worn by a boy' })).toBeVisible()
+  await expect(card.getByRole('link', { name: /as SVG/ })).toHaveAttribute('href', '/brand/merchandise/uug-astronaut-print-white-shirt.svg')
+
+  for (const link of await page.locator('.shop-card-links a').all()) {
+    const response = await page.request.get((await link.getAttribute('href'))!)
+    expect(response.headers()['content-type']).toContain('image/')
+  }
 })

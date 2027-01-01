@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ShirtPreview from '../components/ShirtPreview'
 import type { ShirtTone, ShirtView } from '../components/ShirtPreview'
 import './Merchandise.css'
@@ -53,6 +53,33 @@ const designs: ShirtDesign[] = [
     tone: 'black',
     view: 'boy',
   },
+  {
+    file: 'uug-launch-pad',
+    title: 'Launch pad',
+    description: 'A rocket leaves from the second U, on four stripes.',
+    widthCm: 22,
+    ratio: 0.5862,
+    tone: 'white',
+    view: 'woman',
+  },
+  {
+    file: 'uug-balloons',
+    title: 'Balloons',
+    description: 'An astronaut holds on to the letters like balloons.',
+    widthCm: 20,
+    ratio: 0.8624,
+    tone: 'black',
+    view: 'boy',
+  },
+  {
+    file: 'uug-black-hole',
+    title: 'Black hole',
+    description: 'The logo in the middle of four rings of light.',
+    widthCm: 22,
+    ratio: 0.555,
+    tone: 'black',
+    view: 'woman',
+  },
 ]
 
 const toneOptions: { value: ShirtTone; label: string }[] = [
@@ -72,31 +99,105 @@ const wornBy: Record<ShirtView, string> = {
   boy: ', worn by a boy',
 }
 
+const iconStroke = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const
+
 function DesignCard({ design }: { design: ShirtDesign }) {
   const [tone, setTone] = useState(design.tone)
   const [view, setView] = useState(design.view)
   const { file, title, description, widthCm, ratio } = design
   const print = `${import.meta.env.BASE_URL}brand/merchandise/${file}-print${tone === 'white' ? '-white-shirt' : ''}`
 
+  const fullScreen = useRef<HTMLDialogElement>(null)
+  const [isFullScreen, setIsFullScreen] = useState(false)
+
+  const preview = (
+    <ShirtPreview
+      view={view}
+      tone={tone}
+      print={`${print}.svg`}
+      ratio={ratio}
+      widthCm={widthCm}
+      label={`${title} on a ${tone} T-shirt${wornBy[view]}`}
+    />
+  )
+  const viewButtons = (
+    <div className="shop-card-views" role="group" aria-label={`Show ${title} on`}>
+      {viewOptions.map(({ value, label }) => (
+        <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+  const toneButtons = (
+    <div className="shop-card-tones" role="group" aria-label={`${title} shirt colour`}>
+      {toneOptions.map(({ value, label }) => (
+        <button
+          key={value}
+          type="button"
+          className={`shop-card-tone shop-card-tone--${value}`}
+          aria-pressed={tone === value}
+          aria-label={label}
+          title={label}
+          onClick={() => setTone(value)}
+        />
+      ))}
+    </div>
+  )
+
   return (
     <article className="shop-card">
       <div className="shop-card-preview">
-        <ShirtPreview
-          view={view}
-          tone={tone}
-          print={`${print}.svg`}
-          ratio={ratio}
-          widthCm={widthCm}
-          label={`${title} on a ${tone} T-shirt${wornBy[view]}`}
-        />
-        <div className="shop-card-views" role="group" aria-label={`Show ${title} on`}>
-          {viewOptions.map(({ value, label }) => (
-            <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        {preview}
+        <button
+          type="button"
+          className="shop-card-expand"
+          aria-label={`Show ${title} full screen`}
+          title="Full screen"
+          onClick={() => {
+            setIsFullScreen(true)
+            fullScreen.current?.showModal()
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" {...iconStroke} aria-hidden="true">
+            <path d="M11 2h5v5M16 2l-5.5 5.5M7 16H2v-5M2 16l5.5-5.5" />
+          </svg>
+        </button>
+        {viewButtons}
       </div>
+      <dialog
+        ref={fullScreen}
+        className="shop-full-screen"
+        aria-label={`${title}, full screen`}
+        onClose={() => setIsFullScreen(false)}
+      >
+        {isFullScreen && (
+          <>
+            {preview}
+            <div className="shop-full-screen-controls">
+              {viewButtons}
+              {toneButtons}
+            </div>
+            <button
+              type="button"
+              className="shop-full-screen-close"
+              aria-label="Close full screen"
+              title="Close"
+              onClick={() => fullScreen.current?.close()}
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" {...iconStroke} aria-hidden="true">
+                <path d="M3 3l12 12M15 3L3 15" />
+              </svg>
+            </button>
+          </>
+        )}
+      </dialog>
       <div className="shop-card-body">
         <div className="shop-card-heading">
           <h2>{title}</h2>
@@ -104,19 +205,7 @@ function DesignCard({ design }: { design: ShirtDesign }) {
         </div>
         <p>{description} {widthCm} cm wide.</p>
         <div className="shop-card-footer">
-          <div className="shop-card-tones" role="group" aria-label={`${title} shirt colour`}>
-            {toneOptions.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                className={`shop-card-tone shop-card-tone--${value}`}
-                aria-pressed={tone === value}
-                aria-label={label}
-                title={label}
-                onClick={() => setTone(value)}
-              />
-            ))}
-          </div>
+          {toneButtons}
           <div className="shop-card-links">
             <a href={`${print}.svg`} download aria-label={`Download the ${title} print file for a ${tone} shirt as SVG`}>
               SVG

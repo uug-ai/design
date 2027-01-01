@@ -29,6 +29,14 @@ function Layout({ children }: LayoutProps) {
     setIsMenuOpen(false)
   }, [location.pathname])
 
+  // Browser tab, in the same form as the other UUG sites: "UUG | Design - Branding".
+  // index.html has the home title for the first paint.
+  const pageLabel = navItems.find((item) => item.path === location.pathname)?.label
+  useEffect(() => {
+    const page = !pageLabel || location.pathname === '/' ? 'Colors, type and components' : pageLabel
+    document.title = `UUG | Design - ${page}`
+  }, [pageLabel, location.pathname])
+
   // Following a link opens the page at its top. Back and forward (POP) keep the
   // position the browser restores.
   useLayoutEffect(() => {

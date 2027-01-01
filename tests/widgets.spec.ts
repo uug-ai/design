@@ -46,7 +46,8 @@ test('multi-select preserves locked options and single-select restores focus', a
   await page.getByRole('button', { name: /^Monitored sites:/ }).click()
   await expect(page.getByRole('checkbox', { name: 'Ghent - Bijlokehof' })).toBeDisabled()
   await page.getByRole('checkbox', { name: 'Cape Town - Waterfront' }).check()
-  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  // No Done button, as in Hub: Escape (or a click outside) closes it.
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Clear Monitored sites', exact: true }).click()
   await expect(page.getByText('Selected sites: ghent', { exact: true })).toBeVisible()
   const trigger = page.getByRole('button', { name: /^Primary site:/ })

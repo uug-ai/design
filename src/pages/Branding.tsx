@@ -78,28 +78,6 @@ function Branding() {
     { file: 'uug-ai-logo-dark', text: 'UUG.AI', tone: 'dark', width: 3775, height: 724 },
   ]
 
-  const shirtPrints = [
-    {
-      file: 'uug-astronaut',
-      title: 'Upside-down astronaut',
-      description: 'The legs of the astronaut are the second U of the logo, and a line leads to a satellite.',
-      width: 30,
-    },
-    {
-      file: 'uug-retro-sun',
-      title: 'Retro sun',
-      description: 'The logo in three lines, in front of a striped sun.',
-      width: 24,
-    },
-  ]
-
-  const printInks = [
-    { name: 'White', value: '#ffffff' },
-    { name: 'Lilac', value: '#a69cff' },
-    { name: 'Blue', value: '#5b3dff' },
-    { name: 'Pink', value: '#ff2d78' },
-  ]
-
   const logoUsage = `.brand-mark {
   font-family: var(--font-family-heading);
   font-size: 300px;
@@ -197,58 +175,6 @@ function Branding() {
           and keeps the brand colours inside the globe mark only.
         </p>
         <BrandStudio kind="signature" title="Email Signature Studio" />
-      </section>
-
-      <section className="branding-section">
-        <h2>Merchandise</h2>
-        <p>
-          Our T-shirt prints, made for black and other very dark shirts. The background is
-          transparent, and each print uses flat colours without overlaps, ready for screen
-          printing. Send the SVG to the printer, and use the PNG only if they cannot take SVG.
-        </p>
-        <div className="merchandise-grid">
-          {shirtPrints.map(({ file, title, description, width }) => (
-            <article key={file} className="merchandise-item">
-              <div className="merchandise-preview">
-                <img
-                  src={`${import.meta.env.BASE_URL}brand/merchandise/${file}-tshirt.svg`}
-                  width={820}
-                  height={760}
-                  loading="lazy"
-                  alt={`Dark T-shirt with the ${title} print`}
-                />
-              </div>
-              <div className="merchandise-details">
-                <h3>{title}</h3>
-                <p>{description} Print it {width} cm wide on the chest.</p>
-                <div className="merchandise-links">
-                  <a
-                    href={`${import.meta.env.BASE_URL}brand/merchandise/${file}-print.svg`}
-                    download={`${file}-print.svg`}
-                    aria-label={`Download the ${title} print file as SVG`}
-                  >
-                    Print file (SVG)
-                  </a>
-                  <a
-                    href={`${import.meta.env.BASE_URL}brand/merchandise/${file}-print-4096.png`}
-                    download={`${file}-print-4096.png`}
-                    aria-label={`Download the ${title} print as PNG, 4096 pixels wide`}
-                  >
-                    PNG
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <ul className="merchandise-inks" aria-label="Print colours">
-          {printInks.map(({ name, value }) => (
-            <li key={value}>
-              <span style={{ backgroundColor: value }} aria-hidden="true" />
-              {name} {value}
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="branding-section">

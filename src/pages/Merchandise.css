@@ -1,0 +1,152 @@
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  margin: 32px 0 56px;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--surface);
+}
+
+/* The same in both themes: black and white shirts both need to stand out. */
+.shop-card-preview {
+  position: relative;
+  background-color: #d9d3ff;
+}
+
+.shop-card:nth-child(4n + 2) .shop-card-preview {
+  background-color: #ffc9da;
+}
+
+.shop-card:nth-child(4n + 3) .shop-card-preview {
+  background-color: #c9d4ff;
+}
+
+.shop-card:nth-child(4n) .shop-card-preview {
+  background-color: #e3e0ee;
+}
+
+.shirt-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shop-card-views {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 16px rgb(11 11 18 / 18%);
+  transform: translateX(-50%);
+}
+
+.shop-card-views button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #4a4758;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-card-views button[aria-pressed='true'] {
+  background-color: #0b0b12;
+  color: #ffffff;
+}
+
+.shop-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 24px 24px;
+}
+
+.shop-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.merchandise-page .shop-card-heading h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.shop-card-price {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.shop-card-body > p {
+  margin: 8px 0 20px;
+}
+
+.shop-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: auto;
+}
+
+.shop-card-tones,
+.shop-card-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-card-links {
+  gap: 20px;
+}
+
+.shop-card-tones span {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.shop-card-tone {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #8f8b9f;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.shop-card-tone--black {
+  background-color: #14141b;
+}
+
+.shop-card-tone--white {
+  background-color: #ffffff;
+}
+
+.shop-card-tone[aria-pressed='true'] {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.shop-card-views button:focus-visible,
+.shop-card-tone:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}

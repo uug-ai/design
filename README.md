@@ -632,15 +632,16 @@ from the SVG with the same name; keep the two in step.
 
 ### Merchandise
 
-The **Merchandise** section of the Branding page offers T-shirt prints for dark shirts
-from [public/brand/merchandise/](public/brand/merchandise). Each print has three files:
+The **Merchandise** page at `/merchandise` looks like a shop, but nothing is for sale. It
+shows each T-shirt design in black and white, on its own and worn by a drawn woman or boy
+([ShirtPreview](src/components/ShirtPreview/component.tsx)), with the files for a printer
+from [public/brand/merchandise/](public/brand/merchandise):
 
-- `<name>-print.svg`: the print file, with outlines only, in its real size, with one path
-  per colour and no overlaps.
-- `<name>-print-4096.png`: rendered from the print file.
-- `<name>-tshirt.svg`: the preview on a shirt.
+- `<name>-print.svg` for black shirts and `<name>-print-white-shirt.svg` for white ones:
+  outlines only, in the real size, with one path per colour and no overlaps.
+- `-4096.png` next to each: rendered from the SVG.
 
-Keep the three in step, and add a new print to `shirtPrints` in `src/pages/Branding.tsx`.
+Add a new design to `designs` in [Merchandise.tsx](src/pages/Merchandise.tsx).
 
 ## Technology Stack
 

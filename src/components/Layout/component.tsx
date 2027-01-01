@@ -38,6 +38,19 @@ function Layout({ children }: LayoutProps) {
     setOpenSubmenu(null)
   }, [location.pathname])
 
+  // On the document, because a menu opened with the mouse has no focus inside it.
+  useEffect(() => {
+    if (!openSubmenu) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const submenu = document.activeElement?.closest('.nav-submenu')
+      submenu?.parentElement?.querySelector<HTMLElement>('.nav-submenu-toggle')?.focus()
+      setOpenSubmenu(null)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [openSubmenu])
+
   // Browser tab, in the same form as the other UUG sites: "UUG | Design - Branding".
   // index.html has the home title for the first paint.
   const pageLabel = navItems.flatMap((item) => [item, ...(item.children ?? [])]).find((item) => item.path === location.pathname)?.label
@@ -85,7 +98,6 @@ function Layout({ children }: LayoutProps) {
                 onPointerEnter={(event) => event.pointerType === 'mouse' && setOpenSubmenu(item.path)}
                 onPointerLeave={(event) => event.pointerType === 'mouse' && setOpenSubmenu(null)}
                 onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpenSubmenu(null)}
-                onKeyDown={(event) => event.key === 'Escape' && setOpenSubmenu(null)}
               >
                 {navLink(item, item.children.some((child) => child.path === location.pathname))}
                 <button

@@ -77,7 +77,8 @@ export function HubTextarea({ label, error, ...props }: {
   )
 }
 
-export type HubOption = { value: string; text: string; icon?: ReactNode; disabled?: boolean }
+/** An option of a select or toggle. `icon` can be a colour dot (a status); `count` is shown at the end of the row, and in a single select's button while it is the one chosen. */
+export type HubOption = { value: string; text: string; icon?: ReactNode; count?: number; disabled?: boolean }
 
 export function HubCheckbox({ children, icon, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { icon?: ReactNode }) {
   return <label className="hub-checkbox">{icon && <span aria-hidden="true">{icon}</span>}{children}<input {...props} type="checkbox" /></label>

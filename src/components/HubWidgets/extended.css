@@ -7,6 +7,10 @@
 .hub-widgets .hub-selection-clear:is(:hover, :focus-visible) { background: var(--bg-muted); }
 .hub-widgets .hub-selection-count { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 12px; background: var(--bg-muted); font-size: 12px; }
 .hub-widgets .hub-select-option > span:not(:first-child) { flex: 1; }
+.hub-widgets .hub-select-option > span.hub-select-option-count { flex: 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.hub-widgets .hub-select-trigger > span.hub-select-trigger-icon { display: flex; flex: 0 0 auto; overflow: visible; }
+.hub-widgets .hub-select-trigger > span:not(.hub-select-trigger-icon, .hub-select-trigger-count) { flex: 1; }
+.hub-widgets .hub-select-trigger > span.hub-select-trigger-count { flex: 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .hub-widgets .hub-select-option:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 .hub-widgets .hub-select-option input { accent-color: var(--hub); }
 .hub-widgets .hub-popup-done { width: 100%; padding: 10px; border: 0; border-top: 1px solid var(--bg-muted); background: var(--card-muted); color: var(--hub); font-weight: 600; }

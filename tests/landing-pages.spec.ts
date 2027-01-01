@@ -335,3 +335,24 @@ test('Merchandise is in the dropdown menu of Branding', async ({ page }) => {
   await expect(merchandise).toBeVisible()
   await expect(toggle).toBeHidden()
 })
+
+test('a shirt opens full screen and closes again', async ({ page }) => {
+  await page.goto('/merchandise')
+  const open = page.getByRole('button', { name: 'Show Balloons full screen' })
+  await open.click()
+  const dialog = page.getByRole('dialog', { name: 'Balloons, full screen' })
+  await expect(dialog.getByRole('img', { name: 'Balloons on a black T-shirt, worn by a boy' })).toBeVisible()
+  const box = (await dialog.boundingBox())!
+  const size = page.viewportSize()!
+  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, size.width, size.height])
+  await dialog.getByRole('button', { name: 'White' }).click()
+  await dialog.getByRole('button', { name: 'Shirt', exact: true }).click()
+  await expect(dialog.getByRole('img', { name: 'Balloons on a white T-shirt' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+
+  await open.click()
+  await dialog.getByRole('button', { name: 'Close full screen' }).click()
+  await expect(dialog).toBeHidden()
+})

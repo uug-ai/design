@@ -28,15 +28,54 @@
   box-shadow: 0 20px 40px var(--shadow);
 }
 
-/* Stays dark in both themes: it shows the white logo the way it is used. */
-.logo-showcase--dark {
+.logo-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 34%)), 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+
+.logo-file {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--surface);
+}
+
+/* The same in both themes: each logo is shown on the surface it is made for. */
+.logo-file-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 220px;
+  padding: 0 32px;
+  background-color: #ffffff;
+}
+
+.logo-file-preview--white {
   background-color: #0b0b12;
 }
 
-.logo-white {
-  display: block;
-  width: min(100%, 680px);
+/* One height for all, so UUG is equally large in every file. */
+.logo-file-preview img {
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: clamp(48px, 9vw, 72px);
+}
+
+.logo-file-footer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.logo-file-footer span {
+  margin-right: auto;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .logo-display {

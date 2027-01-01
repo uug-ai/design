@@ -273,3 +273,12 @@ test('the logo links to uug.ai and to the home page, on one row at every width',
   await header.getByRole('link', { name: 'UUG Design home' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design system')
 })
+
+test('the browser tab names the site and the open page', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('UUG | Design - Colors, type and components')
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Branding', exact: true }).click()
+  await expect(page).toHaveTitle('UUG | Design - Branding')
+  await page.goto('/colors')
+  await expect(page).toHaveTitle('UUG | Design - Colors')
+})

@@ -1,0 +1,69 @@
+name: hub-frontend usage
+
+# Nightly: scan hub-frontend for where the design system is used and propose
+# the result as a pull request when it changed. The catalog build turns
+# src/components/usage.json into a "Used in hub-frontend" section on each
+# element's page and the overview at /catalog/hub-frontend-usage.md.
+#
+# Uses the organisation secret TOKEN to read uug-ai/hub-frontend (a private
+# repository) and to open the pull request. A pull request opened with it,
+# unlike one opened with the workflow's own token, runs the checks and needs
+# no "Allow GitHub Actions to create pull requests" setting.
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: hub-frontend-usage
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out design
+        uses: actions/checkout@v4
+
+      - name: Check out hub-frontend
+        uses: actions/checkout@v4
+        with:
+          repository: uug-ai/hub-frontend
+          path: hub-frontend
+          token: ${{ secrets.TOKEN }}
+          sparse-checkout: kerberos.ng/src/app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Node built-ins only: no install needed.
+      - name: Scan
+        run: node scripts/scan-hub-frontend-usage.mjs hub-frontend
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.TOKEN }}
+        run: |
+          if git diff --quiet -- src/components/usage.json && git ls-files --error-unmatch src/components/usage.json >/dev/null 2>&1; then
+            echo "Usage unchanged"
+            exit 0
+          fi
+          branch=chore/hub-frontend-usage
+          commit=$(git -C hub-frontend rev-parse HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add src/components/usage.json
+          git commit -m "chore(catalog): update hub-frontend usage" -m "Scanned uug-ai/hub-frontend@${commit}."
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --base main \
+              --title "chore(catalog): update hub-frontend usage" \
+              --body "Where uug-ai/hub-frontend uses the design system changed (scanned at uug-ai/hub-frontend@${commit}). Merging updates each element's \"Used in hub-frontend\" section and /catalog/hub-frontend-usage.md with the next release. Opened by the nightly hub-frontend usage workflow."
+          fi

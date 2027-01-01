@@ -14,7 +14,7 @@ RUN mkdir .image-test && TMPDIR=/app/.image-test npm run test:favicons && npm ru
     find dist -type d -exec chmod 0555 {} + && \
     find dist -type f -exec chmod 0444 {} +
 
-FROM golang:1.26.10-bookworm@sha256:632dff7351799a5a9954a48dc06670ade72ee44e8c351cdc0e5a57af2fea21af AS launcher
+FROM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS launcher
 ENV GOTOOLCHAIN=local CGO_ENABLED=0
 WORKDIR /src
 COPY image/go.mod image/*.go ./
@@ -30,7 +30,7 @@ RUN go test ./... && test -s /dist/index.html && \
     test -s /dist/storybook/iframe.html && test -s /dist/storybook/index.json && \
     test -s /dist/catalog/index.md && test -s /dist/catalog/catalog.json && test -s /dist/llms.txt
 
-FROM cgr.dev/chainguard/nginx:latest@sha256:9708b6c879cb97b0641ce48891a0ced73e09624b717a256564710e6864a42a5f
+FROM cgr.dev/chainguard/nginx:latest@sha256:87f510fa94ad0a5b217424a61b974ba09e5a5a16918681b85c726e3303720d5d
 ARG VERSION=dev
 ARG REVISION=unknown
 ARG CREATED

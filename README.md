@@ -632,11 +632,15 @@ from the SVG with the same name; keep the two in step.
 
 ### Merchandise
 
-The **Merchandise** section of the Branding page offers the T-shirt print from
-[public/brand/merchandise/](public/brand/merchandise). `uug-astronaut-print.svg` is the
-print file: outlines only, 300 mm wide, one path per colour and no overlaps, for dark
-shirts. `uug-astronaut-print-4096.png` is rendered from it, and
-`uug-astronaut-tshirt.svg` is the preview on a shirt. Keep the three in step.
+The **Merchandise** section of the Branding page offers T-shirt prints for dark shirts
+from [public/brand/merchandise/](public/brand/merchandise). Each print has three files:
+
+- `<name>-print.svg`: the print file, with outlines only, in its real size, with one path
+  per colour and no overlaps.
+- `<name>-print-4096.png`: rendered from the print file.
+- `<name>-tshirt.svg`: the preview on a shirt.
+
+Keep the three in step, and add a new print to `shirtPrints` in `src/pages/Branding.tsx`.
 
 ## Technology Stack
 

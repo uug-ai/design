@@ -78,6 +78,13 @@ function Branding() {
     { file: 'uug-ai-logo-dark', text: 'UUG.AI', tone: 'dark', width: 3775, height: 724 },
   ]
 
+  const printInks = [
+    { name: 'White', value: '#ffffff' },
+    { name: 'Lilac', value: '#a69cff' },
+    { name: 'Blue', value: '#5b3dff' },
+    { name: 'Pink', value: '#ff2d78' },
+  ]
+
   const logoUsage = `.brand-mark {
   font-family: var(--font-family-heading);
   font-size: 300px;
@@ -175,6 +182,59 @@ function Branding() {
           and keeps the brand colours inside the globe mark only.
         </p>
         <BrandStudio kind="signature" title="Email Signature Studio" />
+      </section>
+
+      <section className="branding-section">
+        <h2>Merchandise</h2>
+        <p>
+          Our T-shirt print: an upside-down astronaut whose legs are the second U of the logo,
+          holding on to a satellite. It is made for black and other very dark shirts. The
+          background is transparent, and the print uses four flat colours without overlaps,
+          ready for screen printing.
+        </p>
+        <div className="merchandise-item">
+          <div className="merchandise-preview">
+            <img
+              src={`${import.meta.env.BASE_URL}brand/merchandise/uug-astronaut-tshirt.svg`}
+              width={820}
+              height={760}
+              loading="lazy"
+              alt="Dark T-shirt with the UUG logo, where an upside-down astronaut forms the second U and holds a line to a satellite"
+            />
+          </div>
+          <div className="merchandise-details">
+            <h3>Upside-down astronaut</h3>
+            <ul className="guidelines-list">
+              <li>Print it 30 cm wide on the chest</li>
+              <li>Send the SVG to the printer, and use the PNG only if they cannot take SVG</li>
+              <li>Keep the colours as they are and do not print it on light shirts</li>
+            </ul>
+            <ul className="merchandise-inks" aria-label="Print colours">
+              {printInks.map(({ name, value }) => (
+                <li key={value}>
+                  <span style={{ backgroundColor: value }} aria-hidden="true" />
+                  {name} {value}
+                </li>
+              ))}
+            </ul>
+            <div className="brand-downloads">
+              <a
+                className="btn btn-primary"
+                href={`${import.meta.env.BASE_URL}brand/merchandise/uug-astronaut-print.svg`}
+                download="uug-astronaut-print.svg"
+              >
+                Download print file (.svg)
+              </a>
+              <a
+                className="btn btn-secondary"
+                href={`${import.meta.env.BASE_URL}brand/merchandise/uug-astronaut-print-4096.png`}
+                download="uug-astronaut-print-4096.png"
+              >
+                Download PNG (4096 px wide)
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="branding-section">

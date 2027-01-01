@@ -624,11 +624,19 @@ Ready-made images for directories and partners that ask for a logo and cover ima
 Social Banner Studio's LinkedIn company cover. Re-export from the studios and
 replace the files under the same names to update them everywhere they are linked.
 
-The `uug-logo-*` and `uug-ai-logo-*` files are the Branding page's wordmark (Outfit
+The `uug-logo-white`, `uug-logo-dark`, `uug-ai-logo-white` and `uug-ai-logo-dark` files are the Branding page's wordmark (Outfit
 600, 0.1em letter spacing), as **UUG** and as **UUG.AI**, converted to outlines so a
 printer needs no font. White (`#ffffff`) is for dark surfaces such as T-shirts, dark
 (`#0b0b12`) for light ones; the background is always transparent. Each PNG is rendered
 from the SVG with the same name; keep the two in step.
+
+### Merchandise
+
+The **Merchandise** section of the Branding page offers the T-shirt print from
+[public/brand/merchandise/](public/brand/merchandise). `uug-astronaut-print.svg` is the
+print file: outlines only, 300 mm wide, one path per colour and no overlaps, for dark
+shirts. `uug-astronaut-print-4096.png` is rendered from it, and
+`uug-astronaut-tshirt.svg` is the preview on a shirt. Keep the three in step.
 
 ## Technology Stack
 

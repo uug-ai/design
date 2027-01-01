@@ -160,6 +160,56 @@
   margin: 24px 0;
 }
 
+.merchandise-item {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px;
+  align-items: center;
+  margin: 24px 0;
+}
+
+/* Light in both themes, so the dark shirt stays visible. */
+.merchandise-preview {
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: #eceaf3;
+}
+
+.merchandise-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.merchandise-details h3 {
+  margin-top: 0;
+}
+
+.merchandise-inks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.merchandise-inks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.merchandise-inks span {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
 .brand-downloads {
   display: flex;
   flex-wrap: wrap;

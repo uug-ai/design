@@ -170,22 +170,96 @@
   background: transparent;
 }
 
+.nav-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-group > .nav-link {
+  padding-right: 0.25rem;
+}
+
+.nav-submenu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.nav-group:hover .nav-submenu-toggle,
+.nav-group-open .nav-submenu-toggle {
+  color: var(--primary-color);
+}
+
+.nav-submenu-toggle svg {
+  transition: transform 0.2s;
+}
+
+.nav-group-open .nav-submenu-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* The space above the panel belongs to the menu, so the pointer can cross it. */
+.nav-submenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  padding-top: 8px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease, visibility 0.15s;
+}
+
+.nav-group-open .nav-submenu {
+  visibility: visible;
+  opacity: 1;
+}
+
+.nav-submenu-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  box-shadow: 0 12px 32px rgb(11 11 18 / 16%);
+}
+
+.nav-submenu .nav-link {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+}
+
+.nav-submenu .nav-link:hover {
+  background-color: color-mix(in srgb, var(--primary-color) 9%, transparent);
+}
+
 .main-content {
   flex: 1;
 }
 
 /* On a small laptop or tablet the links would push the icons to a second row. */
-@media (min-width: 1001px) and (max-width: 1200px) {
+@media (min-width: 901px) and (max-width: 1100px) {
   .nav {
     gap: 0;
   }
 
   .nav-link {
-    padding-inline: 0.45rem;
+    padding-inline: 0.5rem;
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .header-content {
     padding-bottom: 0;
     gap: 14px;
@@ -248,7 +322,37 @@
     transform: translateY(-1px);
   }
 
-  .nav-link:hover {
+  /* In the open menu the sub pages are always listed, a step to the right. */
+  .nav-group {
+    display: block;
+  }
+
+  .nav-submenu-toggle {
+    display: none;
+  }
+
+  .nav-submenu {
+    position: static;
+    padding: 0 0 0 20px;
+    visibility: inherit;
+    opacity: 1;
+  }
+
+  .nav-submenu-panel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .nav-group > .nav-link,
+  .nav-submenu .nav-link {
+    padding: 0.95rem 0;
+  }
+
+  .nav-link:hover,
+  .nav-submenu .nav-link:hover {
     background: transparent;
     color: var(--text-primary);
   }

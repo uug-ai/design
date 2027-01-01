@@ -28,6 +28,17 @@
   box-shadow: 0 20px 40px var(--shadow);
 }
 
+/* Stays dark in both themes: it shows the white logo the way it is used. */
+.logo-showcase--dark {
+  background-color: #0b0b12;
+}
+
+.logo-white {
+  display: block;
+  width: min(100%, 680px);
+  height: auto;
+}
+
 .logo-display {
   display: flex;
   justify-content: center;
@@ -110,7 +121,7 @@
   margin: 24px 0;
 }
 
-.favicon-downloads {
+.brand-downloads {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;

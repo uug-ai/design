@@ -104,6 +104,39 @@ function Branding() {
             UUG
           </div>
         </div>
+
+        <h3>White logo for dark surfaces</h3>
+        <p>
+          Use the plain white wordmark on anything dark, such as a T-shirt, a banner or a
+          dark slide. Both files have a transparent background and a single flat colour.
+          For print, send the SVG: it scales to any size and needs no font.
+        </p>
+        <div className="logo-showcase logo-showcase--dark">
+          <img
+            className="logo-white"
+            src={`${import.meta.env.BASE_URL}brand/press/uug-logo-white.svg`}
+            width={2275}
+            height={724}
+            alt="White UUG logo on a dark background"
+          />
+        </div>
+        <div className="brand-downloads">
+          <a
+            className="btn btn-primary"
+            href={`${import.meta.env.BASE_URL}brand/press/uug-logo-white.svg`}
+            download="uug-logo-white.svg"
+          >
+            Download white logo (.svg)
+          </a>
+          <a
+            className="btn btn-secondary"
+            href={`${import.meta.env.BASE_URL}brand/press/uug-logo-white-4096.png`}
+            download="uug-logo-white-4096.png"
+          >
+            Download PNG (4096 px wide)
+          </a>
+        </div>
+
         <BrandStudio kind="logo" title="UUG Logo Studio" />
         <BrandStudio kind="banner" title="Social Banner Studio" />
 
@@ -112,6 +145,7 @@ function Branding() {
           <li>Maintain minimum clear space of 16px around the logo</li>
           <li>Do not modify, rotate, or distort the logo</li>
           <li>Prefer the plain ink wordmark on light backgrounds</li>
+          <li>Use the plain white wordmark on dark backgrounds, without a box behind it</li>
           <li>Keep the letter spacing open and the form centered</li>
           <li>Ensure sufficient contrast with the background</li>
         </ul>
@@ -167,7 +201,7 @@ function Branding() {
           </div>
         </div>
 
-        <div className="favicon-downloads">
+        <div className="brand-downloads">
           <a
             className="btn btn-primary"
             href={`${import.meta.env.BASE_URL}brand/uug-favicon-set.zip?v=uug-midnight`}

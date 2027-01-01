@@ -19,9 +19,9 @@ interface ShirtDesign {
 const designs: ShirtDesign[] = [
   {
     file: 'uug-astronaut',
-    title: 'Upside-down astronaut',
-    description: 'The legs are the second U, and a line leads to a satellite.',
-    widthCm: 30,
+    title: 'Astronaut',
+    description: 'Upside down: the legs are the second U, on a line to a satellite.',
+    widthCm: 22,
     ratio: 0.5029,
     tone: 'black',
     view: 'woman',
@@ -30,7 +30,7 @@ const designs: ShirtDesign[] = [
     file: 'uug-retro-sun',
     title: 'Retro sun',
     description: 'The logo in three lines, in front of a striped sun.',
-    widthCm: 24,
+    widthCm: 18,
     ratio: 0.7595,
     tone: 'white',
     view: 'boy',
@@ -39,7 +39,7 @@ const designs: ShirtDesign[] = [
     file: 'uug-lift-off',
     title: 'Lift-off',
     description: 'A rocket leaves the logo behind on four stripes.',
-    widthCm: 28,
+    widthCm: 21,
     ratio: 0.4773,
     tone: 'white',
     view: 'woman',
@@ -48,7 +48,7 @@ const designs: ShirtDesign[] = [
     file: 'uug-orbits',
     title: 'Orbits',
     description: 'Every letter drawn as four orbits around the same point.',
-    widthCm: 30,
+    widthCm: 22,
     ratio: 0.3872,
     tone: 'black',
     view: 'boy',
@@ -116,11 +116,10 @@ function DesignCard({ design }: { design: ShirtDesign }) {
                 onClick={() => setTone(value)}
               />
             ))}
-            <span>{tone === 'black' ? 'Black' : 'White'}</span>
           </div>
           <div className="shop-card-links">
             <a href={`${print}.svg`} download aria-label={`Download the ${title} print file for a ${tone} shirt as SVG`}>
-              Print file
+              SVG
             </a>
             <a href={`${print}-4096.png`} download aria-label={`Download the ${title} print file for a ${tone} shirt as PNG`}>
               PNG

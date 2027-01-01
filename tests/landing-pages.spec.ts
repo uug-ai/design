@@ -287,11 +287,11 @@ test('the merchandise page switches shirt colour and model, and nothing is for s
   await page.goto('/merchandise')
   await expect(page).toHaveTitle('UUG | Design - Merchandise')
   const card = page.locator('.shop-card').first()
-  await expect(card.getByRole('img', { name: 'Upside-down astronaut on a black T-shirt, worn by a woman' })).toBeVisible()
+  await expect(card.getByRole('img', { name: 'Astronaut on a black T-shirt, worn by a woman' })).toBeVisible()
   await expect(card).toContainText('Not for sale')
   await card.getByRole('button', { name: 'White' }).click()
   await card.getByRole('button', { name: 'Boy' }).click()
-  await expect(card.getByRole('img', { name: 'Upside-down astronaut on a white T-shirt, worn by a boy' })).toBeVisible()
+  await expect(card.getByRole('img', { name: 'Astronaut on a white T-shirt, worn by a boy' })).toBeVisible()
   await expect(card.getByRole('link', { name: /as SVG/ })).toHaveAttribute('href', '/brand/merchandise/uug-astronaut-print-white-shirt.svg')
 
   for (const link of await page.locator('.shop-card-links a').all()) {

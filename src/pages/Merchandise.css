@@ -1,7 +1,7 @@
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   margin: 32px 0 56px;
 }
 
@@ -40,7 +40,7 @@
 
 .shop-card-views {
   position: absolute;
-  bottom: 16px;
+  bottom: 12px;
   left: 50%;
   display: flex;
   gap: 2px;
@@ -52,7 +52,7 @@
 }
 
 .shop-card-views button {
-  padding: 7px 14px;
+  padding: 6px 12px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -72,7 +72,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 20px 24px 24px;
+  padding: 16px 18px 18px;
 }
 
 .shop-card-heading {
@@ -85,7 +85,7 @@
 
 .merchandise-page .shop-card-heading h2 {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.125rem;
 }
 
 .shop-card-price {
@@ -95,7 +95,9 @@
 }
 
 .shop-card-body > p {
-  margin: 8px 0 20px;
+  margin: 6px 0 16px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .shop-card-footer {
@@ -116,11 +118,6 @@
 
 .shop-card-links {
   gap: 20px;
-}
-
-.shop-card-tones span {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
 }
 
 .shop-card-tone {
@@ -149,4 +146,16 @@
 .shop-card-tone:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -80,6 +80,24 @@ const designs: ShirtDesign[] = [
     tone: 'black',
     view: 'woman',
   },
+  {
+    file: 'uug-looking-out',
+    title: 'Looking out',
+    description: 'An astronaut waves from inside the second U.',
+    widthCm: 22,
+    ratio: 0.517,
+    tone: 'white',
+    view: 'boy',
+  },
+  {
+    file: 'uug-in-the-rings',
+    title: 'In the rings',
+    description: 'The logo stands in the middle of four rings.',
+    widthCm: 22,
+    ratio: 0.2932,
+    tone: 'black',
+    view: 'woman',
+  },
 ]
 
 const toneOptions: { value: ShirtTone; label: string }[] = [

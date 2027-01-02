@@ -98,6 +98,42 @@ const designs: ShirtDesign[] = [
     tone: 'black',
     view: 'woman',
   },
+  {
+    file: 'uug-cool-rex',
+    title: 'Cool rex',
+    description: 'A T-rex with sunglasses on a skateboard.',
+    widthCm: 17,
+    ratio: 1.2349,
+    tone: 'white',
+    view: 'boy',
+  },
+  {
+    file: 'uug-x-ray',
+    title: 'X-ray',
+    description: 'A T-rex with its bones showing.',
+    widthCm: 18,
+    ratio: 1.1242,
+    tone: 'black',
+    view: 'woman',
+  },
+  {
+    file: 'uug-space-ride',
+    title: 'Space ride',
+    description: 'An astronaut rides a long-necked dino.',
+    widthCm: 21,
+    ratio: 0.9701,
+    tone: 'black',
+    view: 'boy',
+  },
+  {
+    file: 'uug-on-camera',
+    title: 'On camera',
+    description: 'A T-rex in the picture of a camera.',
+    widthCm: 20,
+    ratio: 0.8755,
+    tone: 'white',
+    view: 'woman',
+  },
 ]
 
 const toneOptions: { value: ShirtTone; label: string }[] = [

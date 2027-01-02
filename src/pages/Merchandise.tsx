@@ -134,6 +134,15 @@ const designs: ShirtDesign[] = [
     tone: 'white',
     view: 'woman',
   },
+  {
+    file: 'uug-dino-sunset',
+    title: 'Dino sunset',
+    description: 'A T-rex in front of a striped setting sun.',
+    widthCm: 19,
+    ratio: 1.1606,
+    tone: 'black',
+    view: 'boy',
+  },
 ]
 
 const toneOptions: { value: ShirtTone; label: string }[] = [

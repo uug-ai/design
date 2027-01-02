@@ -130,7 +130,7 @@ const designs: ShirtDesign[] = [
     title: 'On camera',
     description: 'A T-rex in the picture of a camera.',
     widthCm: 20,
-    ratio: 0.8755,
+    ratio: 0.9721,
     tone: 'white',
     view: 'woman',
   },

@@ -641,7 +641,8 @@ from [public/brand/merchandise/](public/brand/merchandise):
   outlines only, in the real size, with one path per colour and no overlaps.
 - `-4096.png` next to each: rendered from the SVG.
 
-Add a new design to `designs` in [Merchandise.tsx](src/pages/Merchandise.tsx). When you change
+Add a new design to `designs` in [Merchandise.tsx](src/pages/Merchandise.tsx). Its first theme is the
+group it stands in; a filter shows every design that has its theme. When you change
 the files of an existing one, raise its `version`, so browsers do not show the old picture.
 
 ## Technology Stack

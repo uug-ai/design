@@ -300,6 +300,37 @@ test('the merchandise page switches shirt colour and model, and nothing is for s
   }
 })
 
+test('the merchandise page groups the shirts and filters them by theme', async ({ page }) => {
+  await page.goto('/merchandise')
+  const filters = page.getByRole('group', { name: 'Filter by theme' })
+  const sections = page.locator('.merchandise-page section h2')
+  const cards = page.locator('.shop-card')
+  await expect(sections).toHaveText(['Space', 'Dinos', 'AI and video', 'Skateboards'])
+  const all = await cards.count()
+  await expect(filters.getByRole('button', { name: /^All/ })).toHaveText(`All ${all}`)
+
+  for (const theme of ['Space', 'Dinos', 'AI and video', 'Skateboards']) {
+    const button = filters.getByRole('button', { name: theme })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(sections).toHaveText([theme])
+    await expect(button).toHaveText(`${theme} ${await cards.count()}`)
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 150))
+  await filters.getByRole('button', { name: 'Dinos' }).click()
+  await expect(sections).toHaveText(['Dinos'])
+  expect(await page.evaluate(() => window.scrollY)).toBe(150)
+  await filters.getByRole('button', { name: 'Skateboards' }).click()
+  await expect(page).toHaveURL(/\/merchandise\?theme=skateboards$/)
+  await page.reload()
+  await expect(sections).toHaveText(['Skateboards'])
+  await expect(cards.filter({ hasText: 'Cool rex' })).toBeVisible()
+  await filters.getByRole('button', { name: /^All/ }).click()
+  await expect(cards).toHaveCount(all)
+  await expect(page).toHaveURL(/\/merchandise$/)
+})
+
 test('Merchandise is in the dropdown menu of Branding', async ({ page }) => {
   await page.goto('/')
   const navigation = page.getByRole('navigation', { name: 'Primary navigation' })

@@ -60,9 +60,9 @@ function Layout({ children }: LayoutProps) {
   }, [pageLabel, location.pathname])
 
   // Following a link opens the page at its top. Back and forward (POP) keep the
-  // position the browser restores.
+  // position the browser restores, and a filter in the address (REPLACE) stays where it is.
   useLayoutEffect(() => {
-    if (navigationType === 'POP' || location.hash) return
+    if (navigationType !== 'PUSH' || location.hash) return
     window.scrollTo(0, 0)
   }, [location.key, location.hash, navigationType])
 
